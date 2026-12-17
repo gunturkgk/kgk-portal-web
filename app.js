@@ -87,6 +87,7 @@ function dataDemo() {
 // ---------------------------------------------------------------- state & muat data
 let S = null;
 let email = '';
+let namaAdmin = '';
 
 async function muat() {
   if (DEMO) { S = dataDemo(); return; }
@@ -182,7 +183,7 @@ function halRingkasan() {
   const pendapatan = S.pesanan.filter((p) => p.status === 'LUNAS' && fmt(p.lunas_pada, { year: 'numeric', month: '2-digit' }) === bulanIni).reduce((a, p) => a + p.harga_rp, 0);
   const menunggu = S.pesanan.filter((p) => p.status === 'BARU').length;
   const kodeBelum = S.kode.filter((c) => !c.dipakai_pada && !c.dicabut_pada && new Date(c.berlaku_sampai) > Date.now()).length;
-  const nama = (email.split('@')[0] || 'Admin').replace(/^./, (c) => c.toUpperCase());
+  const nama = namaAdmin || (email.split('@')[0] || 'Admin').replace(/^./, (c) => c.toUpperCase());
   return hero({
     judul: `${sapaan()}, ${esc(DEMO ? 'Guntur' : nama)}`,
     sub: `Portal Bisnis · ${aktif} klinik aktif, ${menunggu} pesanan menunggu dicek.`,
@@ -335,6 +336,8 @@ async function mulai() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return halMasuk();
   email = data.session.user.email || '';
+  const { data: adm } = await sb.from('admin_portal').select('nama').eq('email', email).maybeSingle();
+  namaAdmin = (adm && adm.nama) || '';
   tampilAkun();
   $('#tombolKeluar').onclick = async () => { await sb.auth.signOut(); S = null; location.hash = ''; location.reload(); };
   try { await muat(); } catch (e) { return halMasuk(/Hanya admin/.test(e.message) ? 'Email ini bukan admin portal.' : e.message); }
@@ -343,7 +346,7 @@ async function mulai() {
 function tampilAkun() {
   $('#akun').hidden = false;
   $('#akunInisial').textContent = (email[0] || 'A').toUpperCase();
-  $('#akunNama').textContent = DEMO ? 'Guntur (demo)' : email.split('@')[0];
+  $('#akunNama').textContent = DEMO ? 'Guntur (demo)' : namaAdmin || email.split('@')[0];
 }
 function jam() {
   $('#jamAngka').textContent = fmt(Date.now(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/:/g, '.');
