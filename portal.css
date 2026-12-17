@@ -173,3 +173,7 @@ label.isian input,label.isian select{height:44px;border:1px solid var(--garis-ku
   .bawah a[aria-current="page"] span.tab{background:var(--accent)}
   .bawah .lencana{position:absolute;top:6px;right:calc(50% - 26px);min-width:16px;height:16px;font-size:10px;padding:0 4px}
 }
+.tautan-masuk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.tautan-masuk a{color:var(--aksi-teks)}
+#formTim,#formSandi{display:flex;flex-direction:column;gap:14px}
+.grid-2>div>.kartu+.kartu{margin-top:14px}

@@ -35,6 +35,8 @@ const P = {
   kanan: '<path d="m9 18 6-6-6-6"/>',
   kiri: '<path d="m15 18-6-6 6-6"/>',
   peringatan: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  tim: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/>',
+  gembok: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   masuk: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
 };
 const ik = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}">${P[n] || ''}</svg>`;
@@ -81,13 +83,16 @@ function dataDemo() {
     { waktu: h(27), pelaku: 'INS-7HQM-W2XK', aksi: 'BUKA_LUAR_KOTA', objek: 'Surabaya', klinik_id: 'k2' },
     { waktu: h(1080), pelaku: 'INS-7HQM-W2XK', aksi: 'AKTIVASI', objek: 'KGK-…-LCB8', klinik_id: 'k2' },
   ];
-  return { klinik, pesanan, kode, bantuan, audit, infra: { db_bytes: 40054784, baris: 4812, koneksi: 6, koneksi_maks: 60 }, latensi: 142 };
+  return { klinik, pesanan, kode, bantuan, audit, infra: { db_bytes: 40054784, baris: 4812, koneksi: 6, koneksi_maks: 60 }, latensi: 142,
+    tim: [{ email: 'guntur@demo', nama: 'Guntur', peran: 'PEMILIK', aktif: true, sudah_daftar: true, terakhir_masuk: new Date().toISOString() }, { email: 'rina@contoh.id', nama: 'Rina (Admin Penjualan)', peran: 'STAF', aktif: true, sudah_daftar: true, terakhir_masuk: new Date(Date.now() - 864e5).toISOString() }, { email: 'dodi@contoh.id', nama: 'Dodi', peran: 'STAF', aktif: true, sudah_daftar: false, terakhir_masuk: null }] };
 }
 
 // ---------------------------------------------------------------- state & muat data
 let S = null;
 let email = '';
 let namaAdmin = '';
+let peran = '';
+const pemilik = () => DEMO || peran === 'PEMILIK';
 
 async function muat() {
   if (DEMO) { S = dataDemo(); return; }
@@ -102,7 +107,9 @@ async function muat() {
   ]);
   const galat = [infra, k, p, c, b].find((r) => r.error);
   if (galat) throw galat.error;
-  S = { klinik: k.data, pesanan: p.data, kode: c.data, bantuan: b.data, audit: [], infra: infra.data, latensi };
+  let tim = [];
+  if (pemilik()) { const t = await sb.rpc('admin_daftar_tim'); if (t.error) throw t.error; tim = t.data || []; }
+  S = { klinik: k.data, pesanan: p.data, kode: c.data, bantuan: b.data, audit: [], infra: infra.data, latensi, tim };
 }
 
 // ---------------------------------------------------------------- turunan
@@ -187,7 +194,7 @@ function halRingkasan() {
   return hero({
     judul: `${sapaan()}, ${esc(DEMO ? 'Guntur' : nama)}`,
     sub: `Portal Bisnis · ${aktif} klinik aktif, ${menunggu} pesanan menunggu dicek.`,
-    tombol: `<a class="btn btn-putih" href="#pesanan">${ik('plus')}Buat Kode Aktivasi</a><a class="btn btn-kaca" href="#pesanan">${ik('uang')}Cek Pembayaran</a><a class="btn btn-kaca" href="#bantuan">${ik('perisai')}Akses Bantuan</a>`,
+    tombol: `<a class="btn btn-putih" href="#pesanan">${ik('plus')}Buat Kode Aktivasi</a><a class="btn btn-kaca" href="#pesanan">${ik('uang')}Cek Pembayaran</a>${pemilik() ? `<a class="btn btn-kaca" href="#bantuan">${ik('perisai')}Akses Bantuan</a>` : ''}`,
     kpi: tileKpi('klinik', aktif, 'Klinik aktif') + tileKpi('uang', rp(pendapatan), 'Pendapatan bulan ini') + tileKpi('pesanan', menunggu, 'Pesanan menunggu cek') + tileKpi('kunci', kodeBelum, 'Kode belum dipakai'),
   }) + peringatan().map(strip).join('') + panelKuota() + kartu('klinik', 'Klinik Terbaru', tabelKlinik(S.klinik.slice(0, 6)), `<a class="pil-garis" href="#klinik">Semua ${S.klinik.length} klinik</a>`, 'tegas');
 }
@@ -240,13 +247,29 @@ function halBantuan() {
     kartu('perisai', 'Izin yang sedang aktif', isi, `<span class="pil-garis" style="cursor:default">${S.bantuan.length} aktif</span>`, 'tegas');
 }
 
+function halTim() {
+  const sandi = kartu('gembok', 'Kata sandi saya', `<form class="isi-kartu" id="formSandi"><p style="margin:0;color:var(--redup)">Buat atau ganti kata sandi supaya bisa masuk langsung dengan email dan sandi, tanpa menunggu tautan email.</p><label class="isian">Sandi baru (minimal 8 karakter)<input type="password" name="sandi" minlength="8" required autocomplete="new-password"></label><label class="isian">Ulangi sandi baru<input type="password" name="ulang" minlength="8" required autocomplete="new-password"></label><button class="btn btn-utama" type="submit">${ik('gembok')}Simpan sandi</button></form>`);
+  if (!pemilik()) return hero({ judul: 'Akun Saya', sub: `${esc(namaAdmin || email)} · Staf portal` }) + sandi;
+  const baris = S.tim.length ? `<div class="gulir"><table><thead><tr><th class="kiri">Nama</th><th>Peran</th><th>Status</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead><tbody>${S.tim.map((t) => {
+    const st = !t.aktif ? ['abu', 'Nonaktif'] : t.sudah_daftar ? ['hijau', 'Aktif'] : ['kuning', 'Belum daftar'];
+    const saya = t.email === email;
+    const aksi = saya ? '<small>Akun kamu</small>' : `<button class="btn btn-garis" style="min-height:36px" data-tim-aktif="${esc(t.email)}" data-nama="${esc(t.nama)}" data-peran="${esc(t.peran)}" data-aktif="${t.aktif ? 1 : 0}">${t.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button class="btn btn-bahaya" style="min-height:36px" data-tim-hapus="${esc(t.email)}">${ik('silang')}Hapus</button>`;
+    return `<tr><td class="kiri"><b>${esc(t.nama)}</b><small>${esc(t.email)}</small></td><td><span class="chip ${t.peran === 'PEMILIK' ? 'biru' : 'abu'}">${t.peran === 'PEMILIK' ? 'Pemilik' : 'Staf'}</span></td><td><span class="chip ${st[0]}">${st[1]}</span></td><td>${t.terakhir_masuk ? relatif(t.terakhir_masuk) : '—'}</td><td>${aksi}</td></tr>`;
+  }).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada anggota tim.</div>';
+  const form = `<form class="isi-kartu" id="formTim"><label class="isian">Nama karyawan<input name="nama" required autocomplete="off"></label><label class="isian">Email karyawan<input type="email" name="email" required autocomplete="off"></label><label class="isian">Peran<select name="peran"><option value="STAF">Staf: klinik, pesanan, kode aktivasi</option><option value="PEMILIK">Pemilik: semua, termasuk Akses Bantuan dan Tim</option></select></label><button class="btn btn-utama" type="submit">${ik('plus')}Tambah ke tim</button><p style="margin:0;color:var(--redup);font-size:13px">Setelah ditambahkan, karyawan buka portal, pilih <b>Karyawan baru? Buat sandi</b>, lalu konfirmasi sekali lewat email.</p></form>`;
+  return hero({ judul: 'Tim Portal', sub: 'Atur siapa saja yang boleh mengelola Portal Bisnis. Staf tidak bisa membuka Akses Bantuan (data pasien) dan menu Tim.' }) +
+    `<div class="grid-2">${kartu('tim', 'Anggota tim', baris, `<span class="pil-garis" style="cursor:default">${S.tim.length} orang</span>`, 'tegas')}<div>${kartu('plus', 'Tambah karyawan', form)}${sandi}</div></div>`;
+}
+
 // ---------------------------------------------------------------- menu & router
-const MENU = [
-  ['ringkasan', 'ringkasan', 'Ringkasan'], ['klinik', 'klinik', 'Klinik'], ['pesanan', 'pesanan', 'Pesanan'], ['pesanan', 'kunci', 'Kode'], ['bantuan', 'perisai', 'Akses Bantuan'],
+const MENU_SEMUA = [
+  ['ringkasan', 'ringkasan', 'Ringkasan'], ['klinik', 'klinik', 'Klinik'], ['pesanan', 'pesanan', 'Pesanan'], ['pesanan', 'kunci', 'Kode'], ['bantuan', 'perisai', 'Akses Bantuan'], ['tim', 'tim', 'Tim'],
 ];
 function gambarMenu(aktif) {
   const lenc = { klinik: S ? S.klinik.length : 0, pesanan: S ? S.pesanan.filter((p) => p.status === 'BARU').length : 0, bantuan: S ? S.bantuan.length : 0 };
+  const MENU = MENU_SEMUA.filter(([h]) => pemilik() || h !== 'bantuan');
   const item = (bawah) => MENU.map(([h, i, l], n) => {
+    if (bawah && n === 3 && MENU.length > 5) return '';
     const cur = h === aktif && (n !== 3) ? ' aria-current="page"' : '';
     const L = n === 3 ? '' : lenc[h] ? `<span class="lencana ${h === 'pesanan' || h === 'bantuan' ? 'biru' : ''}">${lenc[h]}</span>` : '';
     return bawah ? `<a href="#${h}"${cur}><span class="tab">${ik(i)}</span>${l === 'Akses Bantuan' ? 'Bantuan' : l}${L}</a>` : `<a href="#${h}"${cur} title="${l}">${ik(i)}<span class="teks">${l}</span>${L}</a>`;
@@ -261,7 +284,7 @@ async function router() {
   gambarMenu(hal);
   const isi = $('#isi');
   try {
-    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' ? halPesanan() : hal === 'bantuan' ? halBantuan() : halRingkasan();
+    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' ? halPesanan() : hal === 'bantuan' && pemilik() ? halBantuan() : hal === 'tim' ? halTim() : halRingkasan();
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
 }
@@ -295,10 +318,36 @@ document.addEventListener('click', async (e) => {
     } catch (er) { toast(er.message, true); }
     tok.disabled = false;
   }
+  const ta = e.target.closest('[data-tim-aktif]');
+  if (ta) {
+    try { await rpc('admin_simpan_tim', { p_email: ta.dataset.timAktif, p_nama: ta.dataset.nama, p_peran: ta.dataset.peran, p_aktif: ta.dataset.aktif !== '1' }); toast('Status anggota diperbarui.'); await muat(); router(); } catch (er) { toast(er.message, true); }
+    return;
+  }
+  const th = e.target.closest('[data-tim-hapus]');
+  if (th) {
+    if (!confirm('Hapus ' + th.dataset.timHapus + ' dari tim portal?')) return;
+    try { await rpc('admin_hapus_tim', { p_email: th.dataset.timHapus }); toast('Anggota dihapus dari tim.'); await muat(); router(); } catch (er) { toast(er.message, true); }
+    return;
+  }
   const salin = e.target.closest('[data-salin]');
   if (salin) { await navigator.clipboard.writeText(salin.dataset.salin); toast('Kode disalin.'); }
 });
 document.addEventListener('submit', async (e) => {
+  if (e.target.id === 'formTim') {
+    e.preventDefault();
+    const f = e.target;
+    try { await rpc('admin_simpan_tim', { p_email: f.email.value.trim(), p_nama: f.nama.value.trim(), p_peran: f.peran.value, p_aktif: true }); toast(f.nama.value.trim() + ' ditambahkan ke tim.'); await muat(); router(); } catch (er) { toast(er.message, true); }
+    return;
+  }
+  if (e.target.id === 'formSandi') {
+    e.preventDefault();
+    const f = e.target;
+    if (f.sandi.value !== f.ulang.value) { toast('Sandi dan ulangannya tidak sama.', true); return; }
+    if (DEMO) { toast('Mode demo: sandi tidak disimpan.', true); return; }
+    const r = await sb.auth.updateUser({ password: f.sandi.value });
+    if (r.error) toast('Gagal simpan sandi: ' + r.error.message, true); else { f.reset(); toast('Sandi tersimpan. Lain kali masuk pakai email dan sandi ini.'); }
+    return;
+  }
   if (e.target.id !== 'formLunas') return;
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button[type=submit]');
@@ -319,13 +368,39 @@ document.addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------------- login
-function halMasuk(pesan = '') {
+function halMasuk(pesan = '', mode = 'sandi') {
   $('#menu').innerHTML = ''; $('#menuBawah').innerHTML = '';
-  $('#isi').innerHTML = `<div class="masuk">${kartu('masuk', 'Masuk Portal Bisnis', `<form class="isi-kartu" id="formMasuk"><p style="margin:0;color:var(--redup)">Ketik email admin. Kami kirim tautan masuk ke email itu, tanpa kata sandi.</p><label class="isian">Email admin<input type="email" name="email" required autocomplete="email"></label><button class="btn btn-utama" type="submit">${ik('surat')}Kirim tautan masuk</button>${pesan ? `<p style="margin:0;color:var(--merah)">${esc(pesan)}</p>` : ''}<a href="?demo" style="font-weight:700">Lihat mode demo dengan data contoh</a></form>`, '', 'tegas')}</div>`;
+  const err = pesan ? `<p style="margin:0;color:var(--merah)">${esc(pesan)}</p>` : '';
+  const emailIn = `<label class="isian">Email<input type="email" name="email" required autocomplete="email"></label>`;
+  const isi = {
+    sandi: ['Masuk Portal Bisnis', `${emailIn}<label class="isian">Kata sandi<input type="password" name="sandi" required autocomplete="current-password"></label><button class="btn btn-utama" type="submit">${ik('masuk')}Masuk</button>${err}<div class="tautan-masuk"><a href="#" data-mode="tautan">Lupa sandi? Masuk lewat tautan email</a><a href="#" data-mode="daftar">Karyawan baru? Buat sandi</a></div>`],
+    tautan: ['Masuk lewat tautan email', `<p style="margin:0;color:var(--redup)">Kami kirim tautan masuk ke email kamu. Setelah masuk, buat sandi di menu Tim supaya lain kali bisa langsung masuk.</p>${emailIn}<button class="btn btn-utama" type="submit">${ik('surat')}Kirim tautan masuk</button>${err}<div class="tautan-masuk"><a href="#" data-mode="sandi">Kembali ke masuk dengan sandi</a></div>`],
+    daftar: ['Buat sandi karyawan', `<p style="margin:0;color:var(--redup)">Untuk email yang sudah ditambahkan Pemilik ke Tim. Kami kirim satu email konfirmasi, klik sekali, lalu kamu bisa masuk dengan sandi ini.</p>${emailIn}<label class="isian">Sandi baru (minimal 8 karakter)<input type="password" name="sandi" minlength="8" required autocomplete="new-password"></label><button class="btn btn-utama" type="submit">${ik('gembok')}Buat sandi</button>${err}<div class="tautan-masuk"><a href="#" data-mode="sandi">Sudah punya sandi? Masuk</a></div>`],
+  }[mode];
+  $('#isi').innerHTML = `<div class="masuk">${kartu(mode === 'daftar' ? 'gembok' : 'masuk', isi[0], `<form class="isi-kartu" id="formMasuk">${isi[1]}<a href="?demo" style="font-weight:700">Lihat mode demo dengan data contoh</a></form>`, '', 'tegas')}</div>`;
+  $('#isi').querySelectorAll('[data-mode]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); halMasuk('', a.dataset.mode); }));
   $('#formMasuk').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = await sb.auth.signInWithOtp({ email: e.target.email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    if (r.error) toast('Gagal kirim tautan: ' + r.error.message, true); else toast('Tautan masuk dikirim ke ' + e.target.email.value.trim() + '. Cek email kamu (juga folder Spam).');
+    const f = e.target, em = f.email.value.trim().toLowerCase(), btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      if (mode === 'sandi') {
+        const r = await sb.auth.signInWithPassword({ email: em, password: f.sandi.value });
+        if (r.error) throw new Error(/Invalid login/i.test(r.error.message) ? 'Email atau sandi salah. Belum punya sandi? Masuk lewat tautan email dulu.' : /not confirmed/i.test(r.error.message) ? 'Email belum dikonfirmasi. Cek email konfirmasi dari Supabase (juga Spam).' : r.error.message);
+        return mulaiSesi();
+      }
+      if (mode === 'tautan') {
+        const r = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+        if (r.error) throw new Error('Gagal kirim tautan: ' + r.error.message);
+        toast('Tautan masuk dikirim ke ' + em + '. Cek email kamu (juga folder Spam).');
+      } else {
+        const r = await sb.auth.signUp({ email: em, password: f.sandi.value, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (r.error) throw new Error(/already/i.test(r.error.message) ? 'Email ini sudah punya akun. Masuk dengan sandi, atau pakai Lupa sandi.' : 'Gagal buat sandi: ' + r.error.message);
+        if (r.data.session) return mulaiSesi();
+        toast('Cek email ' + em + ' dan klik tautan konfirmasi (juga folder Spam). Setelah itu masuk dengan sandimu.');
+      }
+    } catch (er) { toast(er.message, true); }
+    btn.disabled = false;
   });
 }
 
@@ -335,9 +410,14 @@ async function mulai() {
   if (DEMO) { email = 'guntur@demo'; tampilAkun(); await muat(); return router(); }
   const { data } = await sb.auth.getSession();
   if (!data.session) return halMasuk();
-  email = data.session.user.email || '';
-  const { data: adm } = await sb.from('admin_portal').select('nama').eq('email', email).maybeSingle();
-  namaAdmin = (adm && adm.nama) || '';
+  return mulaiSesi();
+}
+async function mulaiSesi() {
+  const { data } = await sb.auth.getSession();
+  email = (data.session && data.session.user.email || '').toLowerCase();
+  const saya = await sb.rpc('admin_saya');
+  if (saya.error) { await sb.auth.signOut(); return halMasuk(/Hanya admin/.test(saya.error.message) ? 'Email ini belum terdaftar di Tim Portal atau belum dikonfirmasi. Hubungi Pemilik.' : saya.error.message); }
+  namaAdmin = saya.data.nama || ''; peran = saya.data.peran || 'STAF';
   tampilAkun();
   $('#tombolKeluar').onclick = async () => { await sb.auth.signOut(); S = null; location.hash = ''; location.reload(); };
   try { await muat(); } catch (e) { return halMasuk(/Hanya admin/.test(e.message) ? 'Email ini bukan admin portal.' : e.message); }
@@ -347,6 +427,7 @@ function tampilAkun() {
   $('#akun').hidden = false;
   $('#akunInisial').textContent = (email[0] || 'A').toUpperCase();
   $('#akunNama').textContent = DEMO ? 'Guntur (demo)' : namaAdmin || email.split('@')[0];
+  $('#akunPeran').textContent = pemilik() ? 'Pemilik · Super Admin' : 'Staf portal';
 }
 function jam() {
   $('#jamAngka').textContent = fmt(Date.now(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/:/g, '.');
