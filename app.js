@@ -4,8 +4,9 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
-// supabase-js hanya dimuat bila bukan mode demo
-const { createClient } = DEMO ? {} : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+// supabase-js 2.49.4 disalin ke vendor/ (UMD, window.supabase) supaya tidak bergantung CDN.
+const createClient = DEMO ? null : window.supabase && window.supabase.createClient;
+if (!DEMO && !createClient) document.getElementById('isi').innerHTML = '<div class="kosong">Pustaka Supabase gagal dimuat. Muat ulang halaman.</div>';
 const sb = DEMO ? null : createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, detectSessionInUrl: true } });
 const $ = (s) => document.querySelector(s);
 const ZONA = 'Asia/Jakarta';
@@ -323,7 +324,7 @@ function halMasuk(pesan = '') {
   $('#formMasuk').addEventListener('submit', async (e) => {
     e.preventDefault();
     const r = await sb.auth.signInWithOtp({ email: e.target.email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    if (r.error) toast(r.error.message, true); else toast('Tautan masuk dikirim. Cek email kamu.');
+    if (r.error) toast('Gagal kirim tautan: ' + r.error.message, true); else toast('Tautan masuk dikirim ke ' + e.target.email.value.trim() + '. Cek email kamu (juga folder Spam).');
   });
 }
 
@@ -349,4 +350,4 @@ function jam() {
   $('#jamTanggal').textContent = fmt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 window.addEventListener('hashchange', router);
-mulai();
+mulai().catch((e) => { console.error(e); $('#isi').innerHTML = `<div class="kosong">Portal gagal dibuka: ${esc(e.message || e)}</div>`; });
