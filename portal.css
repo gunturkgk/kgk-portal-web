@@ -31,14 +31,20 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 
 /* layout */
 .badan{flex:1;display:flex;min-height:0}
-.samping{width:238px;flex:none;background:var(--brand);color:#dbe6f5;padding:24px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:64px;height:calc(100vh - 64px)}
+.samping{width:238px;flex:none;background:linear-gradient(180deg,#17345c 0%,#132c4f 60%,#11294a 100%);border-right:1px solid #ffffff14;color:#dbe6f5;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:64px;height:calc(100vh - 64px)}
 .samping a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;border-radius:10px;color:#dbe6f5;font-weight:600}
 .samping a:hover{background:#ffffff14}
-.samping a[aria-current="page"]{background:var(--accent);color:#fff;font-weight:700}
+.samping a{position:relative}
+.samping a[aria-current="page"]{background:linear-gradient(90deg,#3284e833,#3284e814);color:#fff;font-weight:700;box-shadow:inset 0 0 0 1px #3284e866}
+.samping a[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.samping a[aria-current="page"] svg{color:#7db6ff}
+.samping .grup{margin:12px 16px 6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#8fa9cc}
+.samping .grup:first-child{margin-top:4px}
+body.di-masuk .samping{display:none}
 .lencana{margin-left:auto;min-width:22px;height:22px;padding:0 7px;font-size:12px;font-weight:800;background:#ffffff22;border-radius:11px;display:grid;place-items:center}
 .lencana.biru{background:var(--accent);color:#fff}
-.samping a[aria-current="page"] .lencana.biru{background:#fff;color:var(--aksi-teks)}
-.versi{margin:14px 4px 0;border-top:1px solid #ffffff24;padding-top:14px;font-size:12px;font-weight:800;color:#fff;text-align:center}
+.samping a[aria-current="page"] .lencana.biru{background:var(--accent);color:#fff}
+.versi{margin:auto 4px 0;border-top:1px solid #ffffff24;padding-top:14px;font-size:12px;font-weight:800;color:#fff;text-align:center}
 main{flex:1;min-width:0;padding:24px 26px 40px;display:flex;flex-direction:column;gap:14px}
 .bawah{display:none}
 
@@ -177,3 +183,12 @@ label.isian input,label.isian select{height:44px;border:1px solid var(--garis-ku
 .tautan-masuk a{color:var(--aksi-teks)}
 #formTim,#formSandi{display:flex;flex-direction:column;gap:14px}
 .grid-2>div>.kartu+.kartu{margin-top:14px}
+
+.sandi-bungkus{position:relative;display:block}
+.sandi-bungkus input{width:100%;padding-right:48px !important}
+.intip{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--redup);display:grid;place-items:center;cursor:pointer}
+.intip:hover{background:#eef3f9;color:var(--brand)}
+.intip svg{width:20px;height:20px}
+.aksi-tim{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.aksi-tim .btn{min-height:34px;padding:0 10px;font-size:13px}
+@media (max-width:1100px){.samping .grup{display:none}.samping a[aria-current="page"]::before{left:-12px}}

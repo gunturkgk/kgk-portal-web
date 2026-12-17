@@ -37,6 +37,8 @@ const P = {
   peringatan: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
   tim: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/>',
   gembok: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mata: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  mataTutup: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   masuk: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
 };
 const ik = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}">${P[n] || ''}</svg>`;
@@ -253,7 +255,7 @@ function halTim() {
   const baris = S.tim.length ? `<div class="gulir"><table><thead><tr><th class="kiri">Nama</th><th>Peran</th><th>Status</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead><tbody>${S.tim.map((t) => {
     const st = !t.aktif ? ['abu', 'Nonaktif'] : t.sudah_daftar ? ['hijau', 'Aktif'] : ['kuning', 'Belum daftar'];
     const saya = t.email === email;
-    const aksi = saya ? '<small>Akun kamu</small>' : `<button class="btn btn-garis" style="min-height:36px" data-tim-aktif="${esc(t.email)}" data-nama="${esc(t.nama)}" data-peran="${esc(t.peran)}" data-aktif="${t.aktif ? 1 : 0}">${t.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button class="btn btn-bahaya" style="min-height:36px" data-tim-hapus="${esc(t.email)}">${ik('silang')}Hapus</button>`;
+    const aksi = saya ? '<small>Akun kamu</small>' : `<div class="aksi-tim"><button class="btn btn-garis" data-tim-aktif="${esc(t.email)}" data-nama="${esc(t.nama)}" data-peran="${esc(t.peran)}" data-aktif="${t.aktif ? 1 : 0}">${t.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button> <button class="btn btn-bahaya" data-tim-hapus="${esc(t.email)}">${ik('silang')}Hapus</button></div>`;
     return `<tr><td class="kiri"><b>${esc(t.nama)}</b><small>${esc(t.email)}</small></td><td><span class="chip ${t.peran === 'PEMILIK' ? 'biru' : 'abu'}">${t.peran === 'PEMILIK' ? 'Pemilik' : 'Staf'}</span></td><td><span class="chip ${st[0]}">${st[1]}</span></td><td>${t.terakhir_masuk ? relatif(t.terakhir_masuk) : '—'}</td><td>${aksi}</td></tr>`;
   }).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada anggota tim.</div>';
   const form = `<form class="isi-kartu" id="formTim"><label class="isian">Nama karyawan<input name="nama" required autocomplete="off"></label><label class="isian">Email karyawan<input type="email" name="email" required autocomplete="off"></label><label class="isian">Peran<select name="peran"><option value="STAF">Staf: klinik, pesanan, kode aktivasi</option><option value="PEMILIK">Pemilik: semua, termasuk Akses Bantuan dan Tim</option></select></label><button class="btn btn-utama" type="submit">${ik('plus')}Tambah ke tim</button><p style="margin:0;color:var(--redup);font-size:13px">Setelah ditambahkan, karyawan buka portal, pilih <b>Karyawan baru? Buat sandi</b>, lalu konfirmasi sekali lewat email.</p></form>`;
@@ -272,14 +274,18 @@ function gambarMenu(aktif) {
     if (bawah && n === 3 && MENU.length > 5) return '';
     const cur = h === aktif && (n !== 3) ? ' aria-current="page"' : '';
     const L = n === 3 ? '' : lenc[h] ? `<span class="lencana ${h === 'pesanan' || h === 'bantuan' ? 'biru' : ''}">${lenc[h]}</span>` : '';
-    return bawah ? `<a href="#${h}"${cur}><span class="tab">${ik(i)}</span>${l === 'Akses Bantuan' ? 'Bantuan' : l}${L}</a>` : `<a href="#${h}"${cur} title="${l}">${ik(i)}<span class="teks">${l}</span>${L}</a>`;
+    const pisah = !bawah && h === 'tim' ? '<!--pisah-->' : '';
+    return bawah ? `<a href="#${h}"${cur}><span class="tab">${ik(i)}</span>${l === 'Akses Bantuan' ? 'Bantuan' : l}${L}</a>` : pisah + `<a href="#${h}"${cur} title="${l}">${ik(i)}<span class="teks">${l}</span>${L}</a>`;
   }).join('');
-  $('#menu').innerHTML = item(false) + `<div class="versi">Portal V1.0${DEMO ? ' · demo' : ''}</div>`;
+  const grup = (t) => `<div class="grup">${t}</div>`;
+  const semua = item(false).split('<!--pisah-->');
+  $('#menu').innerHTML = grup('MENU UTAMA') + semua[0] + (semua[1] ? grup('PENGATURAN') + semua[1] : '') + `<div class="versi">Portal V1.0${DEMO ? ' · demo' : ''}</div>`;
   $('#menuBawah').innerHTML = item(true);
 }
 
 async function router() {
   if (!S) return;
+  document.body.classList.remove('di-masuk');
   const [hal, id] = (location.hash.slice(1) || 'ringkasan').split('/');
   gambarMenu(hal);
   const isi = $('#isi');
@@ -288,6 +294,19 @@ async function router() {
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
 }
+
+// tombol intip sandi untuk semua kolom sandi
+function pasangIntip(akar = document) {
+  akar.querySelectorAll('input[type=password]:not([data-intip])').forEach((inp) => {
+    inp.dataset.intip = '1';
+    const w = document.createElement('span'); w.className = 'sandi-bungkus';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'intip'; b.setAttribute('aria-label', 'Lihat sandi'); b.innerHTML = ik('mata');
+    b.onclick = () => { const lihat = inp.type === 'password'; inp.type = lihat ? 'text' : 'password'; b.innerHTML = ik(lihat ? 'mataTutup' : 'mata'); b.setAttribute('aria-label', lihat ? 'Sembunyikan sandi' : 'Lihat sandi'); };
+    w.appendChild(b);
+  });
+}
+new MutationObserver(() => pasangIntip()).observe(document.getElementById('isi'), { childList: true, subtree: true });
 
 // ---------------------------------------------------------------- aksi
 function toast(teks, galat = false) {
@@ -369,6 +388,7 @@ document.addEventListener('submit', async (e) => {
 
 // ---------------------------------------------------------------- login
 function halMasuk(pesan = '', mode = 'sandi') {
+  document.body.classList.add('di-masuk');
   $('#menu').innerHTML = ''; $('#menuBawah').innerHTML = '';
   const err = pesan ? `<p style="margin:0;color:var(--merah)">${esc(pesan)}</p>` : '';
   const emailIn = `<label class="isian">Email<input type="email" name="email" required autocomplete="email"></label>`;
