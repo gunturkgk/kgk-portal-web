@@ -9,7 +9,7 @@ const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const TEMA = { biru: ['#17345c', '#3284e8'], laut: ['#0b4a5e', '#14a3b8'], hijau: ['#0f4d3c', '#22a37a'], ungu: ['#3b2463', '#8b5cf6'], marun: ['#5c1a2b', '#e0566f'], cokelat: ['#4a3222', '#d08a3c'], grafit: ['#1f2937', '#3b82f6'] };
 const warnaOk = (w) => /^#[0-9a-f]{6}$/i.test(w || '');
 
-const DEMO_TOKO = { nama_portal: 'KGK', buka: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', paket: [
+const DEMO_TOKO = { nama_portal: 'KGK', buka: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', qris: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z" fill="#000"/><path d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z" fill="#fff"/><path d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 2h1v3h-1zM9 9h3v1H9zM13 10h2v2h-2zM10 13h4v1h-4zM16 14h3v3h-3zM12 17h2v2h-2z" fill="#000"/><text x="10.5" y="11.5" font-size="2" text-anchor="middle" fill="#c00">CONTOH</text></svg>'), paket: [
   { kode: 'LITE', nama: 'KGK Basic Lite (sekali bayar)', harga_rp: 1250000, bulan: null, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
   { kode: 'PREMIUM_BULANAN', nama: 'KGK Basic Premium bulanan', harga_rp: 299000, bulan: 1, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
   { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Basic Premium tahunan', harga_rp: 2990000, bulan: 12, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
@@ -54,12 +54,13 @@ function gambarForm(pilih) {
 }
 function gambarSukses(r, f) {
   const p = T.paket.find((x) => x.kode === f.paket) || {};
-  const teks = `Halo, saya sudah memesan KGK Basic.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\nTotal: ${rp(r.harga_rp)}\nBukti transfer saya lampirkan.`;
+  const teks = `Halo, saya sudah memesan KGK Basic.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\nTotal: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
   $('#bPesanIsi').innerHTML = `<div class="b-kotak"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
-    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}. Silakan transfer <b>${rp(r.harga_rp)}</b> ke rekening berikut:</p>
-    <div class="b-rek"><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i><span>Jumlah</span><b>${rp(r.harga_rp)}</b><button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin</button></div>
+    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}. Silakan bayar <b>${rp(r.harga_rp)}</b>${T.bank && T.rekening ? ' ke rekening berikut' : ''}${T.qris ? (T.bank && T.rekening ? ' atau lewat QRIS' : ' lewat QRIS di bawah') : ''}:</p>
+    ${T.bank && T.rekening ? `<div class="b-rek"><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i><span>Jumlah</span><b>${rp(r.harga_rp)}</b><button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin</button></div>` : `<p>Total: <b>${rp(r.harga_rp)}</b></p>`}
+    ${T.qris ? `<div class="b-qris"><b>Atau bayar dengan QRIS</b><img src="${esc(T.qris)}" alt="Kode QRIS pembayaran"><small>Masukkan nominal ${rp(r.harga_rp)} saat membayar.</small><a class="b-btn b-btn-biasa" href="${esc(T.qris)}" download="QRIS-${esc(r.nomor)}.png">Simpan gambar QRIS</a></div>` : ''}
     ${T.catatan ? `<p class="b-redup">${esc(T.catatan)}</p>` : ''}
-    <p class="b-redup">Setelah transfer, kirim bukti lewat WhatsApp. Kode aktivasi dikirim setelah pembayaran dicek.</p>
+    <p class="b-redup">Setelah membayar, kirim bukti lewat WhatsApp. Kode aktivasi dikirim setelah pembayaran dicek.</p>
     <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Kirim bukti lewat WhatsApp</a></div></div>`;
   $('#pesan').scrollIntoView({ block: 'start' });
 }

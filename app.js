@@ -18,6 +18,7 @@ const P = {
   pesanan: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
   kunci: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
   perisai: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
+  web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
   uang: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
   kalender: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -86,12 +87,13 @@ const MENU_DASAR = [
   { kunci: 'klinik', ikon: 'klinik', label: 'Klinik' },
   { kunci: 'pesanan', ikon: 'pesanan', label: 'Pesanan' },
   { kunci: 'kode', ikon: 'kunci', label: 'Kode' },
+  { kunci: 'toko', ikon: 'web', label: 'Website & Toko', pemilik: true },
   { kunci: 'bantuan', ikon: 'perisai', label: 'Akses Bantuan', pemilik: true },
   { kunci: 'tim', ikon: 'tim', label: 'Tim', atur: true },
   { kunci: 'pengaturan', ikon: 'atur', label: 'Pengaturan', atur: true, pemilik: true },
 ];
 const WAJIB_TAMPIL = ['beranda', 'pengaturan'];
-const PILIHAN_IKON = { ringkasan: 'Rumah', klinik: 'Klinik', pesanan: 'Tas belanja', kunci: 'Kunci', perisai: 'Perisai', tim: 'Orang', atur: 'Gerigi', uang: 'Uang', grafik: 'Grafik', kalender: 'Kalender', surat: 'Surat', wa: 'Chat', db: 'Database', server: 'Server', pin: 'Lokasi', bintang: 'Bintang', gembok: 'Gembok', denyut: 'Denyut' };
+const PILIHAN_IKON = { ringkasan: 'Rumah', web: 'Website', klinik: 'Klinik', pesanan: 'Tas belanja', kunci: 'Kunci', perisai: 'Perisai', tim: 'Orang', atur: 'Gerigi', uang: 'Uang', grafik: 'Grafik', kalender: 'Kalender', surat: 'Surat', wa: 'Chat', db: 'Database', server: 'Server', pin: 'Lokasi', bintang: 'Bintang', gembok: 'Gembok', denyut: 'Denyut' };
 const CFG_DASAR = { nama_portal: 'Portal Bisnis', sub_judul: 'KGK Basic · KGK Pro', logo: null, tema: { nama: 'biru' }, menu: [] };
 let CFG = (() => { try { return { ...CFG_DASAR, ...JSON.parse(localStorage.getItem(DEMO ? 'kgk-portal-cfg-demo' : 'kgk-portal-cfg') || '{}') }; } catch { return { ...CFG_DASAR }; } })();
 function susunMenu(cfg = CFG) {
@@ -379,7 +381,7 @@ async function router() {
   gambarMenu(hal);
   const isi = $('#isi');
   try {
-    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : halRingkasan();
+    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : hal === 'toko' ? halToko() : halRingkasan();
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   gambarNotif(); tutupPanel();
   window.scrollTo(0, 0);
@@ -390,8 +392,13 @@ async function router() {
 let DRAF = null;
 function halPengaturan() {
   DRAF = JSON.parse(JSON.stringify({ ...CFG, menu: susunMenu().map(({ kunci, label, ikon, tampil }) => ({ kunci, label, ikon, tampil })) }));
-  return hero({ judul: 'Pengaturan Portal', sub: 'Atur logo, nama, tema warna, dan menu. Perubahan langsung terlihat sebagai pratinjau, lalu tekan Simpan supaya berlaku untuk semua tim.' }) +
-    `<div id="formAtur">${isiPengaturan()}</div><div id="formToko">${isiToko()}</div>`;
+  return hero({ judul: 'Pengaturan Portal', sub: 'Atur logo, nama, tema warna, dan menu portal. Perubahan langsung terlihat sebagai pratinjau, lalu tekan Simpan supaya berlaku untuk semua tim.' }) +
+    `<div id="formAtur">${isiPengaturan()}</div>`;
+}
+function halToko() {
+  if (!pemilik()) return '<div class="kosong">Menu ini khusus Pemilik portal.</div>';
+  return hero({ judul: 'Website & Toko', sub: 'Atur rekening, QRIS, WhatsApp dan harga paket yang tampil di website penjualan. Toko tetap tutup sampai saklar Toko dibuka dinyalakan.', tombol: `<a class="btn btn-putih" href="${esc(URL_TOKO)}${DEMO ? '?demo' : ''}" target="_blank" rel="noopener">${ik('web')}<span>Buka website</span></a>` }) +
+    `<div id="formToko">${isiToko()}</div>`;
 }
 const URL_TOKO = new URL('beli.html', location.href.split('#')[0]).href.replace(/\?.*$/, '');
 function isiToko() {
@@ -405,7 +412,7 @@ function isiToko() {
       <label class="isian penuh">Keterangan singkat<input data-paket-ket="${n}" maxlength="400" value="${esc(x.keterangan || '')}"></label>
     </div>`).join('');
   const isi = `<div class="isi-kartu">
-    <div class="toko-status ${t.buka ? 'buka' : ''}"><label class="saklar"><input type="checkbox" data-toko="buka"${t.buka ? ' checked' : ''}><span></span><b>${t.buka ? 'Toko dibuka' : 'Toko masih tutup'}</b></label><small class="redup">${t.buka ? 'Website menampilkan harga, form pesanan dan rekening.' : 'Website hanya menampilkan "Segera hadir" dan tombol WhatsApp. Harga dan rekening disembunyikan.'}</small></div>
+    <div class="toko-status ${t.buka ? 'buka' : ''}"><label class="saklar"><input type="checkbox" data-toko="buka"${t.buka ? ' checked' : ''}><span></span><b>${t.buka ? 'Toko dibuka' : 'Toko masih tutup'}</b></label><small class="redup">${t.buka ? 'Website menampilkan harga, form pesanan, rekening dan QRIS.' : 'Website hanya menampilkan "Segera hadir" dan tombol WhatsApp. Harga dan rekening disembunyikan.'}</small></div>
     <div class="grid-2 rata" style="margin-top:12px">
       <label class="isian">Nama bank<input data-toko="bank" maxlength="40" placeholder="mis. BCA" value="${esc(t.bank || '')}"></label>
       <label class="isian">Nomor rekening<input data-toko="rekening" maxlength="30" inputmode="numeric" value="${esc(t.rekening || '')}"></label>
@@ -413,27 +420,58 @@ function isiToko() {
       <label class="isian">Nomor WhatsApp penjualan<input data-toko="whatsapp" maxlength="20" inputmode="tel" placeholder="08xx atau 628xx" value="${esc(t.whatsapp || '')}"></label>
     </div>
     <label class="isian" style="margin-top:12px">Catatan pembayaran (opsional)<input data-toko="catatan" maxlength="300" placeholder="mis. Kode aktivasi dikirim maks. 1×24 jam setelah transfer dicek" value="${esc(t.catatan || '')}"></label>
+    <h3 class="sub-judul">QRIS (opsional)</h3>
+    <div class="qris-atur"><div class="qris-pratinjau">${t.qris ? `<img src="${esc(t.qris)}" alt="QRIS">` : '<small class="redup">Belum ada QRIS</small>'}</div>
+      <div class="atur-kolom"><div class="baris-tombol" style="margin:0"><label class="btn btn-utama">${ik('gambar')}${t.qris ? 'Ganti QRIS' : 'Unggah QRIS'}<input type="file" accept="image/png,image/jpeg,image/webp" data-unggah-qris hidden></label>${t.qris ? `<button type="button" class="btn btn-bahaya" data-hapus-qris>${ik('silang')}Hapus QRIS</button>` : ''}</div>
+      <small class="redup">Foto/tangkapan layar QRIS dari bank atau aplikasi kasir. Potong supaya kodenya jelas. Tampil ke pembeli setelah mengirim pesanan, lalu tekan Simpan.</small></div></div>
     <h3 class="sub-judul">Paket & harga</h3>${paket}
     <div class="baris-tombol"><a class="btn btn-garis" href="${esc(URL_TOKO)}${DEMO ? '?demo' : ''}" target="_blank" rel="noopener">${ik('pesanan')}Lihat website penjualan</a><button type="button" class="btn btn-utama" data-toko-simpan>${ik('centang')}Simpan toko & pembayaran</button></div>
   </div>`;
-  return kartu('uang', 'Toko & Pembayaran', isi, '', 'tegas');
+  return kartu('uang', 'Pembayaran & paket', isi, '', 'tegas');
 }
 function ambilToko() {
   const f = $('#formToko'), v = (k) => (f.querySelector(`[data-toko="${k}"]`) || {}).value || '';
-  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim() };
+  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), qris: S.toko.toko?.qris || null };
   const paket = (S.toko.paket || []).map((x, n) => ({ kode: x.kode, nama: f.querySelector(`[data-paket-nama="${n}"]`).value.trim(), harga_rp: Number(String(f.querySelector(`[data-paket-harga="${n}"]`).value).replace(/[^0-9]/g, '') || 0), aktif: f.querySelector(`[data-paket-aktif="${n}"]`).checked, keterangan: f.querySelector(`[data-paket-ket="${n}"]`).value.trim() }));
   return { toko, paket };
 }
-document.addEventListener('change', (e) => {
+function kecilkanQris(file) {
+  return new Promise((ok, gagal) => {
+    if (file.size > 8e6) return gagal(new Error('Gambar terlalu besar (maks 8 MB).'));
+    const r = new FileReader();
+    r.onerror = () => gagal(new Error('Gambar tidak bisa dibaca.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => gagal(new Error('Format gambar tidak didukung.'));
+      img.onload = () => {
+        const M = 900, s = Math.min(1, M / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        let d = c.toDataURL('image/png');
+        for (const q of [0.92, 0.85, 0.75]) { if (d.length <= 400000) break; d = c.toDataURL('image/jpeg', q); }
+        if (d.length > 400000) return gagal(new Error('QRIS masih terlalu besar. Potong gambarnya lebih kecil.'));
+        ok(d);
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+document.addEventListener('change', async (e) => {
   const t = e.target;
   if (!t.closest('#formToko')) return;
+  if (t.dataset.unggahQris != null && t.files[0]) {
+    try { const d = ambilToko(), q = await kecilkanQris(t.files[0]); S.toko = { toko: { ...S.toko.toko, ...d.toko, qris: q }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); toast('QRIS siap. Tekan Simpan supaya berlaku.'); } catch (er) { toast(er.message, true); }
+    return;
+  }
   if (t.dataset.toko === 'buka' || t.dataset.paketAktif != null) { const d = ambilToko(); S.toko = { toko: { ...S.toko.toko, ...d.toko }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); }
 });
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-hapus-qris]')) { const d = ambilToko(); S.toko = { toko: { ...S.toko.toko, ...d.toko, qris: null }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); return toast('QRIS dihapus dari pratinjau. Tekan Simpan.'); }
   const x = e.target.closest('[data-toko-simpan]');
   if (!x) return;
   const d = ambilToko();
-  if (d.toko.buka && (!d.toko.bank || !d.toko.rekening || !d.toko.atas_nama || !d.toko.whatsapp)) return toast('Lengkapi bank, nomor rekening, nama pemilik rekening dan WhatsApp sebelum membuka toko.', true);
+  if (d.toko.buka && (!d.toko.whatsapp || ((!d.toko.bank || !d.toko.rekening || !d.toko.atas_nama) && !d.toko.qris))) return toast('Isi WhatsApp, lalu rekening lengkap atau QRIS sebelum membuka toko.', true);
   x.disabled = true;
   try {
     if (DEMO) { let wa = d.toko.whatsapp.replace(/[^0-9]/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1); d.toko.whatsapp = wa; S.toko = { toko: d.toko, paket: S.toko.paket.map((p, n) => ({ ...p, ...d.paket[n] })) }; localStorage.setItem('kgk-portal-toko-demo', JSON.stringify(S.toko)); }
