@@ -33,7 +33,7 @@ function terapkanTema() {
   document.querySelector('meta[name="theme-color"]').setAttribute('content', w[0]);
   if (T.logo && /^data:image\//.test(T.logo)) { const l = $('#bLogo'); l.classList.add('ada-gambar'); l.innerHTML = `<img src="${esc(T.logo)}" alt="">`; }
   $('#bKaki').textContent = `© ${new Date().getFullYear()} ${T.nama_portal && T.nama_portal !== 'Portal Bisnis' ? T.nama_portal : 'KGK'} · KGK Basic`;
-  if (T.whatsapp) for (const id of ['#bWaAtas', '#bWaHero']) { const a = $(id); a.href = waLink(T.whatsapp, 'Halo, saya ingin tanya tentang KGK Basic.'); a.hidden = false; }
+  if (T.whatsapp) for (const id of ['#bWaAtas', '#bWaHero', '#bWaMelayang']) { const a = $(id); a.href = waLink(T.whatsapp, 'Halo, saya ingin tanya tentang KGK Basic.'); a.hidden = false; }
 }
 function gambarPaket() {
   const el = $('#bPaket');
