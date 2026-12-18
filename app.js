@@ -1,7 +1,7 @@
 // Portal Bisnis KGK · halaman admin (Super Admin).
 // Data dibaca dari Supabase lewat RLS (hanya email di tabel admin_portal). Aksi memakai RPC admin_*.
 // Buka dengan ?demo untuk melihat tampilan memakai data contoh tanpa login.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.1';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 // supabase-js 2.49.4 disalin ke vendor/ (UMD, window.supabase) supaya tidak bergantung CDN.
