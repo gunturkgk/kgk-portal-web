@@ -270,8 +270,8 @@ function halRingkasan() {
   return hero({
     judul: `${sapaan()}, ${esc(DEMO ? 'Guntur' : nama)}`,
     sub: `Portal Bisnis · ${aktif} klinik aktif, ${menunggu} pesanan menunggu dicek.`,
-    tombol: `<a class="btn btn-putih" href="#pesanan">${ik('plus')}Buat Kode Aktivasi</a><a class="btn btn-kaca" href="#pesanan">${ik('uang')}Cek Pembayaran</a>${pemilik() ? `<a class="btn btn-kaca" href="#bantuan">${ik('perisai')}Akses Bantuan</a>` : ''}`,
-    kpi: tileKpi('klinik', aktif, 'Klinik aktif') + tileKpi('uang', rp(pendapatan), 'Pendapatan bulan ini') + tileKpi('pesanan', menunggu, 'Pesanan menunggu cek') + tileKpi('kunci', kodeBelum, 'Kode belum dipakai'),
+    tombol: `<a class="btn btn-putih" href="#pesanan">${ik('plus')}<span>Buat Kode<span class="lg"> Aktivasi</span></span></a><a class="btn btn-kaca" href="#pesanan">${ik('uang')}<span><span class="lg">Cek </span>Pembayaran</span></a>${pemilik() ? `<a class="btn btn-kaca" href="#bantuan">${ik('perisai')}<span><span class="lg">Akses </span>Bantuan</span></a>` : ''}`,
+    kpi: tileKpi('klinik', aktif, 'Klinik Aktif') + tileKpi('uang', rp(pendapatan), 'Pendapatan Bulan Ini') + tileKpi('pesanan', menunggu, 'Pesanan Baru') + tileKpi('kunci', kodeBelum, 'Kode Siap Pakai'),
   }) + peringatan().map(strip).join('') + panelKuota() + kartu('klinik', 'Klinik Terbaru', tabelKlinik(S.klinik.slice(0, 6)), `<a class="pil-garis" href="#klinik">Semua ${S.klinik.length} klinik</a>`, 'tegas');
 }
 
@@ -349,7 +349,7 @@ function gambarMenu(aktif) {
   const a = (m) => `<a href="#${m.kunci}"${cur(m)} title="${esc(m.label)}">${ik(m.ikon)}<span class="teks">${esc(m.label)}</span>${L(m)}</a>`;
   const utama = M.filter((m) => !m.atur), atur = M.filter((m) => m.atur);
   const kepala = `<div class="samping-kepala"><span class="logo${CFG.logo ? ' ada-gambar' : ''}">${CFG.logo ? `<img src="${esc(CFG.logo)}" alt="">` : ik('klinik')}</span><div><b>${esc(CFG.nama_portal)}</b><small>${esc(namaAdmin || email)} · ${pemilik() ? 'Pemilik' : 'Staf'}</small></div></div>`;
-  $('#menu').innerHTML = kepala + `<div class="grup">MENU UTAMA</div>${utama.map(a).join('')}${atur.length ? `<div class="grup">PENGATURAN</div>${atur.map(a).join('')}` : ''}<button type="button" class="samping-keluar" data-keluar>${ik('masuk')}<span class="teks">Keluar</span></button><div class="versi">Portal V1.3${DEMO ? ' · demo' : ''}</div>`;
+  $('#menu').innerHTML = kepala + `<div class="grup">MENU UTAMA</div>${utama.map(a).join('')}${atur.length ? `<div class="grup">PENGATURAN</div>${atur.map(a).join('')}` : ''}<button type="button" class="samping-keluar" data-keluar>${ik('masuk')}<span class="teks">Keluar</span></button><div class="versi">Portal V1.4${DEMO ? ' · demo' : ''}</div>`;
   // HP: 4 menu pertama + tombol Menu untuk semua menu
   const bawah = M.length > 5 ? M.slice(0, 4) : M;
   const singkat = (l) => (l === 'Akses Bantuan' ? 'Bantuan' : l);
@@ -374,6 +374,7 @@ async function router() {
   try {
     isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : halRingkasan();
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
+  gambarNotif(); tutupPanel();
   window.scrollTo(0, 0);
   if (hal === 'kode') { const k = document.querySelector('[data-bagian-kode]'); if (k) k.scrollIntoView({ block: 'start' }); }
 }
@@ -475,6 +476,36 @@ document.addEventListener('click', async (e) => {
     } catch (er) { toast('Gagal simpan: ' + er.message, true); x.disabled = false; }
   }
 });
+
+// ---------------------------------------------------------------- panel header (cari, notifikasi, akun)
+function gambarNotif() {
+  const w = S ? peringatan() : [];
+  const L = $('#lencanaNotif'); L.hidden = !w.length; L.textContent = w.length > 9 ? '9+' : w.length;
+  $('#daftarNotif').innerHTML = w.length ? w.map((x) => `<a class="notif-item ${x.jenis}" href="${x.ke}"><span class="ik">${ik(x.ik)}</span><span><b>${esc(x.judul)}</b><small>${esc(x.teks)}</small></span></a>`).join('') : '<div class="kosong" style="padding:18px">Tidak ada notifikasi.</div>';
+}
+function cari(q) {
+  q = q.trim().toLowerCase();
+  const menu = menuTampil().filter((m) => !q || m.label.toLowerCase().includes(q)).map((m) => `<a href="#${m.kunci}"><span class="ik">${ik(m.ikon)}</span><span><b>${esc(m.label)}</b><small>Menu</small></span></a>`);
+  const kl = q && S ? S.klinik.filter((k) => (k.nama + ' ' + (k.kota || '') + ' ' + (k.pemilik || '')).toLowerCase().includes(q)).slice(0, 8).map((k) => `<a href="#klinik/${esc(k.id)}"><span class="ik">${ik('klinik')}</span><span><b>${esc(k.nama)}</b><small>${esc(k.kota || '')}</small></span></a>`) : [];
+  $('#hasilCari').innerHTML = [...kl, ...menu].join('') || '<div class="kosong" style="padding:14px">Tidak ditemukan.</div>';
+}
+function tutupPanel(kecuali) {
+  [['panelCari', 'tombolCari'], ['panelNotif', 'tombolNotif'], ['menuAkun', 'tombolAkun']].forEach(([p, t]) => { if (p !== kecuali) { $('#' + p).hidden = true; $('#' + t).setAttribute('aria-expanded', 'false'); } });
+}
+function bukaPanel(p, t) {
+  const buka = $('#' + p).hidden; tutupPanel(p);
+  $('#' + p).hidden = !buka; $('#' + t).setAttribute('aria-expanded', String(buka));
+  return buka;
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#tombolCari')) { if (bukaPanel('panelCari', 'tombolCari')) { cari($('#isianCari').value); $('#isianCari').focus(); } return; }
+  if (e.target.closest('#tombolNotif')) { gambarNotif(); bukaPanel('panelNotif', 'tombolNotif'); return; }
+  if (e.target.closest('#tombolAkun')) { bukaPanel('menuAkun', 'tombolAkun'); return; }
+  if (e.target.closest('.panel-atas a')) { tutupPanel(); return; }
+  if (!e.target.closest('.panel-atas')) tutupPanel();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupPanel(); bukaLaci(false); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'isianCari') cari(e.target.value); });
 
 // tombol intip sandi untuk semua kolom sandi
 function pasangIntip(akar = document) {
@@ -663,14 +694,18 @@ async function mulaiSesi() {
   router();
 }
 function tampilAkun() {
-  $('#akun').hidden = false;
-  $('#akunInisial').textContent = (email[0] || 'A').toUpperCase();
-  $('#akunNama').textContent = DEMO ? 'Guntur (demo)' : namaAdmin || email.split('@')[0];
-  $('#akunPeran').textContent = pemilik() ? 'Pemilik · Super Admin' : 'Staf portal';
+  $('#tombolAtas').hidden = false;
+  const nama = DEMO ? 'Guntur (demo)' : namaAdmin || email.split('@')[0];
+  $('#akunInisial').textContent = (nama[0] || 'A').toUpperCase();
+  $('#akunNama').textContent = nama;
+  $('#akunPeran').textContent = pemilik() ? 'Pemilik' : 'Staf';
+  $('#menuAkunNama').textContent = nama + ' — ' + (pemilik() ? 'Pemilik' : 'Staf');
+  $('#menuAkunInfo').textContent = (DEMO ? 'Mode demo. ' : 'Sesi akun aktif. ') + 'Menu mengikuti peran akun.';
+  $('#menuAkunAtur').hidden = !pemilik();
 }
 function jam() {
   $('#jamAngka').textContent = fmt(Date.now(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/:/g, '.');
-  $('#jamTanggal').textContent = fmt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('#jamTanggal').textContent = fmt(Date.now(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 window.addEventListener('hashchange', router);
 mulai().catch((e) => { console.error(e); $('#isi').innerHTML = `<div class="kosong">Portal gagal dibuka: ${esc(e.message || e)}</div>`; });
