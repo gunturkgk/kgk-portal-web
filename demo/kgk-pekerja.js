@@ -1,4 +1,4 @@
-/* KGK demo browser demo-mxt7unr4 — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
+/* KGK demo browser demo-mxt9no9k — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
 ;
 /* fflate 0.8.2 — MIT License (c) 2023 Arjun Barrett — lihat vendor/fflate-LICENSE */
 ;
@@ -16676,7 +16676,7 @@ function kgkV2BuatKodeAktivasi(){
  * Trigger: kgkPortalLaporHarianOtomatis (dipasang otomatis setelah aktivasi).
  */
 const KGK_PORTAL_V1 = Object.freeze({
-  VERSI_APP:'V1.6.711.146',
+  VERSI_APP:'V1.6.711.147',
   URL:'https://kpduxeprdxwjognwoetm.supabase.co',
   // Kunci publik (publishable). Aman berada di kode; hak akses dibatasi RLS + tanda tangan HMAC.
   KEY:'sb_publishable_tzQvzhoVMP0M0IlsmGdsEg_IRy9MfZB',
@@ -16799,7 +16799,17 @@ function kgkPortalStatusPublik_(){
   let jadwal=false;try{jadwal=ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()===KGK_PORTAL_V1.HANDLER;});}catch(_e){}
   return {ok:true,aktif:!!ins,instalasi:ins?ins.id:'',klinik:st.klinik||'',paket:st.paket||'',status_lisensi:st.status_lisensi||'',
     aktif_sampai:st.aktif_sampai||null,lapor_terakhir:st.lapor_terakhir||'',lapor_galat:st.lapor_galat||'',jadwal:jadwal,
-    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP};
+    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP,wa_kgk:kgkPortalWaKgk_()};
+}
+
+/** Nomor WhatsApp Tim KGK dari Portal › Website & Toko (publik). Disimpan 6 jam; gagal = kosong, tidak mengganggu aplikasi. */
+function kgkPortalWaKgk_(){
+  const cache=CacheService.getScriptCache(),kunci='kgkportalwa:v1';
+  try{const lama=cache.get(kunci);if(lama!=null)return lama==='-'?'':lama;}catch(_e){}
+  let wa='';
+  try{const r=kgkPortalRpc_('toko_publik',{})||{};wa=String((r.toko&&r.toko.whatsapp)||'').replace(/[^0-9]/g,'');if(!/^[0-9]{8,15}$/.test(wa))wa='';}catch(_e){wa='';}
+  try{cache.put(kunci,wa||'-',wa?21600:1800);}catch(_e){}
+  return wa;
 }
 
 function kgkV2PortalStatus(token){
