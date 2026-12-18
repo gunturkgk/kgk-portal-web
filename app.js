@@ -1,7 +1,7 @@
 // Portal Bisnis KGK · halaman admin (Super Admin).
 // Data dibaca dari Supabase lewat RLS (hanya email di tabel admin_portal). Aksi memakai RPC admin_*.
 // Buka dengan ?demo untuk melihat tampilan memakai data contoh tanpa login.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.1';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.3';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 // supabase-js 2.49.4 disalin ke vendor/ (UMD, window.supabase) supaya tidak bergantung CDN.
@@ -117,6 +117,7 @@ function simpanCfgLokal(cfg) {
 terapkanCfg();
 
 // ---------------------------------------------------------------- format
+const rpRingkas = (n) => { n = Number(n || 0); if (n >= 1e9) return 'Rp' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M'; if (n >= 1e6) return 'Rp' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' jt'; if (n >= 1e3) return 'Rp' + (n / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' rb'; return 'Rp' + n; };
 const rp = (n) => (n == null ? '—' : 'Rp' + Number(n).toLocaleString('id-ID'));
 const fmt = (d, opsi) => (d ? new Intl.DateTimeFormat('id-ID', { timeZone: ZONA, ...opsi }).format(new Date(d)) : '—');
 const tgl = (d) => fmt(d, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -258,7 +259,7 @@ function sapaan() {
 function hero({ judul, sub, tombol = '', kpi = '' }) {
   return `<section class="hero"><span class="pil">${ik('kalender')}${fmt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><h1>${judul}</h1><p>${sub}</p>${tombol ? `<div class="baris-tombol">${tombol}</div>` : ''}${kpi ? `<div class="kpi">${kpi}</div>` : ''}</section>`;
 }
-const tileKpi = (ikon, nilai, label) => `<div><span class="ik">${ik(ikon)}</span><div style="min-width:0"><b>${nilai}</b><span>${esc(label)}</span></div></div>`;
+const tileKpi = (ikon, nilai, label, tambahan = '') => `<div><span class="ik">${ik(ikon)}</span><div style="min-width:0"><b>${nilai}</b><span>${esc(label)}${tambahan ? `<span class="lg"> ${esc(tambahan)}</span>` : ''}</span></div></div>`;
 
 function halRingkasan() {
   const aktif = S.klinik.filter((k) => k.instalasi_id && k.status_lisensi !== 'DICABUT').length;
@@ -271,7 +272,7 @@ function halRingkasan() {
     judul: `${sapaan()}, ${esc(DEMO ? 'Guntur' : nama)}`,
     sub: `Portal Bisnis · ${aktif} klinik aktif, ${menunggu} pesanan menunggu dicek.`,
     tombol: `<a class="btn btn-putih" href="#pesanan">${ik('plus')}<span>Buat Kode<span class="lg"> Aktivasi</span></span></a><a class="btn btn-kaca" href="#pesanan">${ik('uang')}<span><span class="lg">Cek </span>Pembayaran</span></a>${pemilik() ? `<a class="btn btn-kaca" href="#bantuan">${ik('perisai')}<span><span class="lg">Akses </span>Bantuan</span></a>` : ''}`,
-    kpi: tileKpi('klinik', aktif, 'Klinik Aktif') + tileKpi('uang', rp(pendapatan), 'Pendapatan Bulan Ini') + tileKpi('pesanan', menunggu, 'Pesanan Baru') + tileKpi('kunci', kodeBelum, 'Kode Siap Pakai'),
+    kpi: tileKpi('klinik', aktif, 'Klinik Aktif') + tileKpi('uang', `<span class="rp-penuh">${rp(pendapatan)}</span><span class="rp-ringkas">${rpRingkas(pendapatan)}</span>`, 'Pendapatan', 'Bulan Ini') + tileKpi('pesanan', menunggu, 'Pesanan', 'Baru') + tileKpi('kunci', kodeBelum, 'Kode Siap', 'Pakai'),
   }) + peringatan().map(strip).join('') + panelKuota() + kartu('klinik', 'Klinik Terbaru', tabelKlinik(S.klinik.slice(0, 6)), `<a class="pil-garis" href="#klinik">Semua ${S.klinik.length} klinik</a>`, 'tegas');
 }
 

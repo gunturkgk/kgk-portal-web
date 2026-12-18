@@ -8,7 +8,7 @@
 <title>Portal Bisnis KGK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./portal.css?v=1.4.1">
+<link rel="stylesheet" href="./portal.css?v=1.4.3">
 </head>
 <body>
 <header class="atas">
@@ -16,7 +16,7 @@
   <span class="logo" id="logoPortal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 10h4M12 8v4"/></svg></span>
   <div class="merek"><b data-nama-portal>Portal Bisnis</b><small data-sub-portal>KGK Basic · KGK Pro</small></div>
   <div class="spasi"></div>
-  <div class="jam" role="timer" aria-label="Waktu WIB"><span class="jam-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span class="jam-salin"><b id="jamAngka">--.--.--</b><small id="jamTanggal"></small></span><span class="wib">WIB</span></div>
+  <div class="jam" role="timer" aria-label="Waktu WIB"><span class="jam-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span class="jam-salin"><span class="jam-baris"><b id="jamAngka">--.--.--</b><span class="wib">WIB</span></span><small id="jamTanggal"></small></span></div>
   <div class="tombol-atas" id="tombolAtas" hidden>
     <div class="area-cari"><button type="button" class="ikon-tombol kotak" id="tombolCari" aria-label="Cari" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       <section class="panel-atas" id="panelCari" hidden><input type="search" id="isianCari" placeholder="Cari klinik atau menu…" autocomplete="off"><div id="hasilCari" class="hasil-cari"></div></section></div>
@@ -37,6 +37,6 @@
 <div class="laci" id="laci" aria-hidden="true"><div class="laci-panel" role="dialog" aria-label="Semua menu" id="laciIsi"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="./vendor/supabase.js"></script>
-<script type="module" src="./app.js?v=1.4.1"></script>
+<script type="module" src="./app.js?v=1.4.3"></script>
 </body>
 </html>
