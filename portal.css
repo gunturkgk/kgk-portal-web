@@ -537,3 +537,11 @@ body.di-masuk main{padding:0}
 .kpi .rp-ringkas{display:none!important}
 @media (max-width:720px){.kpi .rp-ringkas{display:block!important}}
 .kpi b .rp-penuh,.kpi b .rp-ringkas{font-size:inherit!important;color:inherit!important;font-weight:inherit;overflow:visible}
+/* V1.5 Toko & Pembayaran */
+.toko-status{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px dashed var(--garis-kuat);border-radius:12px;background:#f7f9fc}
+.toko-status.buka{border-style:solid;border-color:color-mix(in srgb,var(--hijau) 45%,#fff);background:color-mix(in srgb,var(--hijau) 8%,#fff)}
+.sub-judul{margin:18px 0 8px;font-size:14px;color:var(--brand)}
+.baris-paket{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px 12px;align-items:end;padding:10px 12px;border:1px solid var(--garis);border-radius:12px;margin-bottom:8px}
+.baris-paket .penuh{grid-column:1/-1}
+.baris-paket.mati{opacity:.6}
+@media(max-width:720px){.baris-paket{grid-template-columns:minmax(0,1fr) auto}.baris-paket .lebar{grid-column:1/-1}}

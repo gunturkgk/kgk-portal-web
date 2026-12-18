@@ -1,0 +1,91 @@
+// Website penjualan KGK Basic. Membaca toko_publik() dan membuat pesanan lewat buat_pesanan().
+// Rekening, WhatsApp, harga dan status buka/tutup diatur di Portal Bisnis > Pengaturan > Toko & Pembayaran.
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
+
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const TEMA = { biru: ['#17345c', '#3284e8'], laut: ['#0b4a5e', '#14a3b8'], hijau: ['#0f4d3c', '#22a37a'], ungu: ['#3b2463', '#8b5cf6'], marun: ['#5c1a2b', '#e0566f'], cokelat: ['#4a3222', '#d08a3c'], grafit: ['#1f2937', '#3b82f6'] };
+const warnaOk = (w) => /^#[0-9a-f]{6}$/i.test(w || '');
+
+const DEMO_TOKO = { nama_portal: 'KGK', buka: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', paket: [
+  { kode: 'LITE', nama: 'KGK Basic Lite (sekali bayar)', harga_rp: 1250000, bulan: null, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
+  { kode: 'PREMIUM_BULANAN', nama: 'KGK Basic Premium bulanan', harga_rp: 299000, bulan: 1, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
+  { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Basic Premium tahunan', harga_rp: 2990000, bulan: 12, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
+
+async function rpc(nama, arg) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nama}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(arg || {}) });
+  const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch { d = null; }
+  if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'Server sedang sibuk. Coba lagi.');
+  return d;
+}
+function toast(t) { const el = $('#bToast'); el.textContent = t; el.hidden = false; clearTimeout(toast.w); toast.w = setTimeout(() => { el.hidden = true; }, 2600); }
+const waLink = (no, teks) => `https://wa.me/${encodeURIComponent(no)}?text=${encodeURIComponent(teks)}`;
+const satuan = (p) => (p.bulan === 1 ? '/bulan' : p.bulan === 12 ? '/tahun' : p.bulan ? `/${p.bulan} bulan` : ' sekali bayar');
+
+let T = null;
+function terapkanTema() {
+  const tm = T.tema || {}, w = tm.nama === 'kustom' && warnaOk(tm.brand) && warnaOk(tm.accent) ? [tm.brand, tm.accent] : TEMA[tm.nama] || TEMA.biru;
+  document.documentElement.style.setProperty('--brand', w[0]); document.documentElement.style.setProperty('--accent', w[1]);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', w[0]);
+  if (T.logo && /^data:image\//.test(T.logo)) { const l = $('#bLogo'); l.classList.add('ada-gambar'); l.innerHTML = `<img src="${esc(T.logo)}" alt="">`; }
+  $('#bKaki').textContent = `© ${new Date().getFullYear()} ${T.nama_portal && T.nama_portal !== 'Portal Bisnis' ? T.nama_portal : 'KGK'} · KGK Basic`;
+  if (T.whatsapp) for (const id of ['#bWaAtas', '#bWaHero']) { const a = $(id); a.href = waLink(T.whatsapp, 'Halo, saya ingin tanya tentang KGK Basic.'); a.hidden = false; }
+}
+function gambarPaket() {
+  const el = $('#bPaket');
+  if (!T.buka || !T.paket.length) { el.innerHTML = '<div class="b-kotak b-tutup" style="grid-column:1/-1"><h3>Segera hadir</h3><p class="b-redup">Harga dan pemesanan online belum dibuka.' + (T.whatsapp ? ' Silakan tanya lewat WhatsApp.' : '') + '</p></div>'; return; }
+  el.innerHTML = T.paket.map((p) => `<article class="b-kartu-paket${p.kode === 'PREMIUM_TAHUNAN' ? ' unggul' : ''}"><h3>${esc(p.nama)}</h3><div class="b-harga">${rp(p.harga_rp)}<small>${satuan(p)}</small></div><p>${esc(p.keterangan || '')}</p><a class="b-btn b-btn-utama" href="#pesan" data-pilih="${esc(p.kode)}">Pilih paket ini</a></article>`).join('');
+}
+function gambarForm(pilih) {
+  const el = $('#bPesanIsi');
+  if (!T.buka || !T.paket.length) { el.innerHTML = `<div class="b-kotak b-tutup"><p class="b-redup">Pemesanan online belum dibuka.</p>${T.whatsapp ? `<a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, 'Halo, saya ingin memesan KGK Basic.'))}" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>` : ''}</div>`; return; }
+  const k = pilih || T.paket[0].kode;
+  el.innerHTML = `<form class="b-kotak" id="bForm" novalidate><div class="b-form">
+    <div class="penuh b-pilih-paket" role="radiogroup" aria-label="Paket">${T.paket.map((p) => `<label><input type="radio" name="paket" value="${esc(p.kode)}"${p.kode === k ? ' checked' : ''}><span>${esc(p.nama)}</span><b>${rp(p.harga_rp)}</b></label>`).join('')}</div>
+    <label>Nama klinik / praktik<input name="klinik" required minlength="3" maxlength="120" autocomplete="organization"></label>
+    <label>Nama pemilik<input name="pemilik" required minlength="2" maxlength="100" autocomplete="name"></label>
+    <label>Nomor WhatsApp<input name="wa" required inputmode="tel" maxlength="20" placeholder="08xx" autocomplete="tel"></label>
+    <label>Email (akun Google klinik)<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="klinik@gmail.com"></label>
+    <label class="penuh">Kota<input name="kota" required maxlength="80" autocomplete="address-level2"></label>
+    <label class="penuh b-setuju"><input type="checkbox" name="setuju" required><span>Data di atas benar. Saya akan transfer sesuai total lalu konfirmasi lewat WhatsApp.</span></label>
+  </div><p class="b-galat" id="bGalat" role="alert"></p><div class="b-aksi"><button class="b-btn b-btn-utama" type="submit" id="bKirim">Kirim pesanan</button></div></form>`;
+}
+function gambarSukses(r, f) {
+  const p = T.paket.find((x) => x.kode === f.paket) || {};
+  const teks = `Halo, saya sudah memesan KGK Basic.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\nTotal: ${rp(r.harga_rp)}\nBukti transfer saya lampirkan.`;
+  $('#bPesanIsi').innerHTML = `<div class="b-kotak"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
+    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}. Silakan transfer <b>${rp(r.harga_rp)}</b> ke rekening berikut:</p>
+    <div class="b-rek"><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i><span>Jumlah</span><b>${rp(r.harga_rp)}</b><button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin</button></div>
+    ${T.catatan ? `<p class="b-redup">${esc(T.catatan)}</p>` : ''}
+    <p class="b-redup">Setelah transfer, kirim bukti lewat WhatsApp. Kode aktivasi dikirim setelah pembayaran dicek.</p>
+    <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Kirim bukti lewat WhatsApp</a></div></div>`;
+  $('#pesan').scrollIntoView({ block: 'start' });
+}
+document.addEventListener('click', async (e) => {
+  const p = e.target.closest('[data-pilih]'); if (p) gambarForm(p.dataset.pilih);
+  const s = e.target.closest('[data-salin]');
+  if (s) { try { await navigator.clipboard.writeText(s.dataset.salin); toast('Tersalin'); } catch { toast(s.dataset.salin); } }
+});
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'bForm') return;
+  e.preventDefault();
+  const fm = e.target, g = $('#bGalat'), b = $('#bKirim'), v = (n) => (fm.elements[n].value || '').trim();
+  const f = { paket: fm.querySelector('input[name="paket"]:checked')?.value, klinik: v('klinik'), pemilik: v('pemilik'), wa: v('wa'), email: v('email'), kota: v('kota') };
+  const wa = f.wa.replace(/[^0-9]/g, '');
+  if (!fm.checkValidity() || wa.length < 9) { g.textContent = !fm.elements.setuju.checked ? 'Centang pernyataan di bawah form.' : wa.length < 9 && f.wa ? 'Nomor WhatsApp belum benar.' : 'Lengkapi semua isian (email harus valid).'; fm.reportValidity(); return; }
+  g.textContent = ''; b.disabled = true; b.textContent = 'Mengirim…';
+  try {
+    const r = DEMO ? { nomor: 'PSN-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), paket: T.paket.find((x) => x.kode === f.paket).nama, harga_rp: T.paket.find((x) => x.kode === f.paket).harga_rp }
+      : await rpc('buat_pesanan', { p_nama_klinik: f.klinik, p_nama_pemilik: f.pemilik, p_whatsapp: f.wa, p_email: f.email, p_kota: f.kota, p_paket_harga: f.paket, p_sumber: 'website' + (document.referrer ? ' · ' + new URL(document.referrer).hostname : '') });
+    gambarSukses(r, f);
+  } catch (er) { g.textContent = er.message; b.disabled = false; b.textContent = 'Kirim pesanan'; }
+});
+
+(async () => {
+  try { T = DEMO ? DEMO_TOKO : await rpc('toko_publik'); } catch { T = null; }
+  if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
+  T.paket = T.paket || [];
+  terapkanTema(); gambarPaket(); gambarForm();
+})();
