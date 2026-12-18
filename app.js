@@ -1,7 +1,7 @@
 // Portal Bisnis KGK · halaman admin (Super Admin).
 // Data dibaca dari Supabase lewat RLS (hanya email di tabel admin_portal). Aksi memakai RPC admin_*.
 // Buka dengan ?demo untuk melihat tampilan memakai data contoh tanpa login.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.3';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 // supabase-js 2.49.4 disalin ke vendor/ (UMD, window.supabase) supaya tidak bergantung CDN.
@@ -248,7 +248,7 @@ function panelKuota() {
       <div class="angka">${dr ? mb(dr.drive_terpakai_mb) : '—'} <small>/ ${dr ? mb(dr.drive_kuota_mb) : '—'} tertinggi</small></div>${meter(dr ? (dr.drive_terpakai_mb / dr.drive_kuota_mb) * 100 : 0, 'var(--hijau)')}
       <p>${dr ? esc(dr.nama) : 'Belum ada laporan Drive.'}</p></div></div>
     <div class="kaki-kuota"><span class="chip hijau">${ik('perisai')}Tanda tangan HMAC aktif</span><span>Trigger klinik: ${trg ? `<b style="color:var(--merah)">${trg} klinik ada trigger mati</b>` : 'semua jalan'}</span><span style="margin-left:auto">Angka dari laporan harian ${aktif.length} klinik · tanpa data pasien</span></div>`;
-  return kartu('server', 'Status Infrastruktur', isi, `<span class="pil-garis" style="cursor:default">${jamMenit(Date.now())}</span>`);
+  return kartu('server', 'Status Infrastruktur', isi, `<span class="pil-garis" style="cursor:default">${jamMenit(Date.now())}</span>`, 'tegas');
 }
 
 // ---------------------------------------------------------------- halaman
