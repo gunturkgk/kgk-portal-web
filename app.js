@@ -348,15 +348,13 @@ function gambarMenu(aktif) {
   const cur = (m) => (m.kunci === aktif ? ' aria-current="page"' : '');
   const a = (m) => `<a href="#${m.kunci}"${cur(m)} title="${esc(m.label)}">${ik(m.ikon)}<span class="teks">${esc(m.label)}</span>${L(m)}</a>`;
   const utama = M.filter((m) => !m.atur), atur = M.filter((m) => m.atur);
-  $('#menu').innerHTML = `<div class="grup">MENU UTAMA</div>${utama.map(a).join('')}${atur.length ? `<div class="grup">PENGATURAN</div>${atur.map(a).join('')}` : ''}<div class="versi">Portal V1.2${DEMO ? ' · demo' : ''}</div>`;
+  const kepala = `<div class="samping-kepala"><span class="logo${CFG.logo ? ' ada-gambar' : ''}">${CFG.logo ? `<img src="${esc(CFG.logo)}" alt="">` : ik('klinik')}</span><div><b>${esc(CFG.nama_portal)}</b><small>${esc(namaAdmin || email)} · ${pemilik() ? 'Pemilik' : 'Staf'}</small></div></div>`;
+  $('#menu').innerHTML = kepala + `<div class="grup">MENU UTAMA</div>${utama.map(a).join('')}${atur.length ? `<div class="grup">PENGATURAN</div>${atur.map(a).join('')}` : ''}<button type="button" class="samping-keluar" data-keluar>${ik('masuk')}<span class="teks">Keluar</span></button><div class="versi">Portal V1.3${DEMO ? ' · demo' : ''}</div>`;
   // HP: 4 menu pertama + tombol Menu untuk semua menu
   const bawah = M.length > 5 ? M.slice(0, 4) : M;
   const singkat = (l) => (l === 'Akses Bantuan' ? 'Bantuan' : l);
   $('#menuBawah').innerHTML = bawah.map((m) => `<a href="#${m.kunci}"${cur(m)}><span class="tab">${ik(m.ikon)}</span><span class="teks">${esc(singkat(m.label))}</span>${L(m)}</a>`).join('') +
     (M.length > 5 ? `<button type="button" data-buka-laci ${bawah.some((m) => m.kunci === aktif) ? '' : 'aria-current="page"'}><span class="tab">${ik('menu')}</span><span class="teks">Menu</span></button>` : '');
-  $('#laciIsi').innerHTML = `<div class="laci-kepala"><span class="logo" id="logoLaci">${CFG.logo ? `<img src="${esc(CFG.logo)}" alt="">` : ik('klinik')}</span><div><b>${esc(CFG.nama_portal)}</b><small>${esc(namaAdmin || email)} · ${pemilik() ? 'Pemilik' : 'Staf'}</small></div><button type="button" class="ikon-tombol polos" data-tutup-laci aria-label="Tutup menu">${ik('silang')}</button></div>` +
-    `<div class="laci-grid">${M.map((m) => `<a href="#${m.kunci}"${cur(m)}><span class="ik">${ik(m.ikon)}</span>${esc(m.label)}${L(m)}</a>`).join('')}</div>` +
-    `<button type="button" class="btn btn-garis laci-keluar" data-keluar>${ik('masuk')}Keluar</button>`;
 }
 function bukaLaci(buka) {
   document.body.classList.toggle('laci-buka', buka);
@@ -570,17 +568,53 @@ document.addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------------- login
+let formTerbuka = false;
+function sapaanJam() { const j = Number(fmt(Date.now(), { hour: '2-digit', hour12: false })); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; }
 function halMasuk(pesan = '', mode = 'sandi') {
   document.body.classList.add('di-masuk');
   $('#menu').innerHTML = ''; $('#menuBawah').innerHTML = '';
   const err = pesan ? `<p style="margin:0;color:var(--merah)">${esc(pesan)}</p>` : '';
-  const emailIn = `<label class="isian">Email<input type="email" name="email" required autocomplete="email"></label>`;
+  const emailIn = `<label class="isian">Email<input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>`;
   const isi = {
-    sandi: ['Masuk Portal Bisnis', `${emailIn}<label class="isian">Kata sandi<input type="password" name="sandi" required autocomplete="current-password"></label><button class="btn btn-utama" type="submit">${ik('masuk')}Masuk</button>${err}<div class="tautan-masuk"><a href="#" data-mode="tautan">Lupa sandi? Masuk lewat tautan email</a><a href="#" data-mode="daftar">Karyawan baru? Buat sandi</a></div>`],
+    sandi: ['Masuk Portal Bisnis', `${emailIn}<label class="isian">Kata sandi<input type="password" name="sandi" required autocomplete="current-password" placeholder="Masukkan kata sandi"></label><button class="btn btn-utama" type="submit">${ik('masuk')}Masuk</button>${err}<div class="tautan-masuk"><a href="#" data-mode="tautan">Lupa kata sandi?</a><a href="#" data-mode="daftar">Karyawan baru? Buat sandi</a></div>`],
     tautan: ['Masuk lewat tautan email', `<p style="margin:0;color:var(--redup)">Kami kirim tautan masuk ke email kamu. Setelah masuk, buat sandi di menu Tim supaya lain kali bisa langsung masuk.</p>${emailIn}<button class="btn btn-utama" type="submit">${ik('surat')}Kirim tautan masuk</button>${err}<div class="tautan-masuk"><a href="#" data-mode="sandi">Kembali ke masuk dengan sandi</a></div>`],
     daftar: ['Buat sandi karyawan', `<p style="margin:0;color:var(--redup)">Untuk email yang sudah ditambahkan Pemilik ke Tim. Kami kirim satu email konfirmasi, klik sekali, lalu kamu bisa masuk dengan sandi ini.</p>${emailIn}<label class="isian">Sandi baru (minimal 8 karakter)<input type="password" name="sandi" minlength="8" required autocomplete="new-password"></label><button class="btn btn-utama" type="submit">${ik('gembok')}Buat sandi</button>${err}<div class="tautan-masuk"><a href="#" data-mode="sandi">Sudah punya sandi? Masuk</a></div>`],
   }[mode];
-  $('#isi').innerHTML = `<div class="masuk">${kartu(mode === 'daftar' ? 'gembok' : 'masuk', isi[0], `<form class="isi-kartu" id="formMasuk">${isi[1]}<a href="?demo" style="font-weight:700">Lihat mode demo dengan data contoh</a></form>`, '', 'tegas')}</div>`;
+  const logoM = CFG.logo ? `<img src="${esc(CFG.logo)}" alt="">` : ik('klinik');
+  const salam = sapaanJam();
+  const tanggal = fmt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const sambut = `<section class="mv2-sambut" aria-label="Selamat datang">
+      <span class="mv2-tgl">${ik('kalender')}${tanggal}</span>
+      <span class="mv2-logo-besar${CFG.logo ? ' ada-gambar' : ''}">${logoM}</span>
+      <small class="mv2-klinik">${esc(CFG.sub_judul || 'KGK Basic · KGK Pro')}</small>
+      <h1>${salam}</h1>
+      <p>Selamat datang di ${esc(CFG.nama_portal)}.<br>Masuk untuk memantau klinik, pesanan, dan kode aktivasi hari ini.</p>
+      <button type="button" class="mv2-masuk" data-buka-form>${ik('masuk')}<span>Masuk</span></button>
+      <ul class="mv2-fitur">
+        <li>${ik('klinik')}<span><b>Klinik Pelanggan</b><small>Status lisensi, lokasi, kuota</small></span></li>
+        <li>${ik('kunci')}<span><b>Pesanan &amp; Kode</b><small>Cek pembayaran, buat kode aktivasi</small></span></li>
+        <li>${ik('perisai')}<span><b>Akses Bantuan</b><small>Bantu klinik dengan izin Pemilik</small></span></li>
+      </ul>
+      <p class="mv2-catat">${ik('perisai')}<span>Data tersimpan aman. Menu yang tampil mengikuti peran akun Anda.</span></p>
+    </section>`;
+  const cerita = `<aside class="mv2-cerita" aria-hidden="true">
+      <div class="mv2-salin"><span class="mv2-alis">RUANG KERJA BISNIS ANDA</span><h1>Klinik lebih terpantau.<br><em>Bisnis lebih tenang.</em></h1><p>Pantau semua klinik pelanggan, pesanan, dan kode aktivasi dalam satu tempat.</p></div>
+      <div class="mv2-seni"><div class="mv2-orbit o1"></div><div class="mv2-orbit o2"></div>
+        <div class="mv2-mini kiri"><span>${ik('klinik')}</span><i></i><i></i><small>Klinik aktif</small></div>
+        <div class="mv2-kartu-gigi"><svg class="mv2-gigi" viewBox="0 0 240 260" fill="none"><defs><linearGradient id="mv2Isi" x1="40" y1="20" x2="200" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="#d9e8f5"/></linearGradient></defs><path d="M120 46C98 14 34 22 31 69c-3 47 25 155 55 155 20 0 13-79 34-79s14 79 34 79c30 0 58-108 55-155-3-47-67-55-89-23Z" fill="url(#mv2Isi)" stroke="currentColor" stroke-width="4"/><path d="M120 46c8 10 21 16 35 16M54 73c-1-17 10-27 24-28" stroke="currentColor" stroke-opacity=".3" stroke-width="8" stroke-linecap="round"/><path d="m189 31 4-13 4 13 13 4-13 4-4 13-4-13-13-4 13-4ZM43 167l3-10 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="currentColor"/></svg><div class="mv2-senyum"></div></div>
+        <div class="mv2-mini kanan"><span>${ik('kunci')}</span><small>Kode aktivasi</small><i></i><i></i></div>
+        <div class="mv2-label"><span></span>Terhubung dengan semua klinik pelanggan</div></div>
+      <div class="mv2-kaki"><span>Klinik</span><i></i><span>Pesanan</span><i></i><span>Lisensi</span></div>
+    </aside>`;
+  const formSisi = `<div class="mv2-form-sisi"><form class="mv2-panel" id="formMasuk" autocomplete="on">
+      <button type="button" class="mv2-tutup" data-tutup-form aria-label="Kembali">&times;</button>
+      <header class="mv2-kepala"><span class="mv2-logo${CFG.logo ? ' ada-gambar' : ''}">${logoM}</span><div><h2>${esc(isi[0] === 'Masuk Portal Bisnis' ? 'Masuk ke ' + CFG.nama_portal : isi[0])}</h2><p>${esc(CFG.sub_judul || '')}</p></div></header>
+      ${isi[1]}
+      <div class="mv2-catatan"><b>Akses untuk tim portal</b><br>Gunakan akun yang ditambahkan Pemilik di menu Tim.<br><a href="?demo">Lihat mode demo dengan data contoh</a></div>
+    </form></div>`;
+  $('#isi').innerHTML = `<div class="mv2${formTerbuka || mode !== 'sandi' || pesan ? ' form-terbuka' : ''}">${sambut}<div class="mv2-cangkang">${cerita}${formSisi}</div></div>`;
+  $('#isi').querySelector('[data-buka-form]').onclick = () => { formTerbuka = true; $('.mv2').classList.add('form-terbuka'); setTimeout(() => $('#formMasuk input[name=email]').focus(), 50); };
+  $('#isi').querySelector('[data-tutup-form]').onclick = () => { formTerbuka = false; if (mode !== 'sandi') return halMasuk('', 'sandi'); $('.mv2').classList.remove('form-terbuka'); };
   $('#isi').querySelectorAll('[data-mode]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); halMasuk('', a.dataset.mode); }));
   $('#formMasuk').addEventListener('submit', async (e) => {
     e.preventDefault();
