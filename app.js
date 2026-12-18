@@ -635,7 +635,7 @@ function isiToko() {
     <div class="toko-status ${t.buka ? 'buka' : ''}"><label class="saklar"><input type="checkbox" data-toko="buka"${t.buka ? ' checked' : ''}><span></span><b>${t.buka ? 'Toko dibuka' : 'Toko masih tutup'}</b></label><small class="redup">${t.buka ? 'Website menampilkan harga, form pesanan, rekening, e-wallet dan QRIS.' : 'Website hanya menampilkan "Segera hadir" dan tombol WhatsApp. Harga dan rekening disembunyikan.'}</small></div>
     <h3 class="sub-judul">${ik('web')}Nama website</h3>
     <div class="grid-2 rata">
-      <label class="isian"><span class="lbl-ik">${ik('web')}Nama website</span><input data-toko="nama_website" maxlength="60" placeholder="mis. KGK Production" value="${esc(t.nama_website || '')}"><small>Tampil di judul, menu atas dan kaki website. Kosong = KGK.</small></label>
+      <label class="isian"><span class="lbl-ik">${ik('web')}Nama website</span><input data-toko="nama_website" maxlength="60" placeholder="mis. KGK Production" value="${esc(t.nama_website || '')}"><small>Tampil di judul, menu atas dan kaki website. Kosong = KGK Production.</small></label>
       <label class="isian"><span class="lbl-ik">${ik('catatan')}Slogan (opsional)</span><input data-toko="slogan_website" maxlength="160" placeholder="mis. Aplikasi klinik untuk tenaga kesehatan Indonesia" value="${esc(t.slogan_website || '')}"></label>
     </div>
     <h3 class="sub-judul">${ik('bank')}Rekening & WhatsApp</h3>

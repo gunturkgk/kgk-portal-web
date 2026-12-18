@@ -175,3 +175,6 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inhe
 .k-deskripsi{max-width:720px;line-height:1.6;color:var(--teks);white-space:pre-line}
 a.b-logo,a.b-nama{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
+.b-balik{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#ffffff1f;flex:none;margin-right:-2px}
+.b-balik:hover{background:#ffffff33}.b-balik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-weight:800}a.b-nama small{font-size:11px;font-weight:600;opacity:.8}

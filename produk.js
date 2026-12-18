@@ -40,7 +40,7 @@ async function rpc(nama, arg) {
 function toast(t) { const el = $('#bToast'); el.textContent = t; el.hidden = false; clearTimeout(toast.w); toast.w = setTimeout(() => { el.hidden = true; }, 2600); }
 
 let T = null;
-const namaWeb = () => T.nama_website || (T.nama_portal && T.nama_portal !== 'Portal Bisnis' ? T.nama_portal : 'KGK');
+const namaWeb = () => T.nama_website || 'KGK Production';
 const tautanProduk = (p) => (p.halaman ? p.halaman : 'produk.html?p=' + encodeURIComponent(p.kode)) + (DEMO ? (p.halaman ? '?demo' : '&demo') : '');
 const STATUS = { TERSEDIA: ['ok', 'Tersedia'], TERSEDIA_TUTUP: ['segera', 'Segera dibuka'], SEGERA: ['segera', 'Segera hadir'] };
 

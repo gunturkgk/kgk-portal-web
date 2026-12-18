@@ -32,11 +32,11 @@ function terapkanTema() {
   document.documentElement.style.setProperty('--brand', w[0]); document.documentElement.style.setProperty('--accent', w[1]);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', w[0]);
   if (T.logo && /^data:image\//.test(T.logo)) { const l = $('#bLogo'); l.classList.add('ada-gambar'); l.innerHTML = `<img src="${esc(T.logo)}" alt="">`; }
-  const web = T.nama_website || (T.nama_portal && T.nama_portal !== 'Portal Bisnis' ? T.nama_portal : 'KGK');
+  const web = T.nama_website || 'KGK Production';
   $('#bKaki').textContent = `© ${new Date().getFullYear()} ${web} · KGK Basic`;
-  if (T.nama_website) { $('#bNama').textContent = T.nama_website; document.title = 'KGK Basic · ' + T.nama_website; }
-  // Tautan ke katalog bila ada produk lain yang tampil di website.
-  if ((T.produk || []).some((x) => x.kode !== 'kgk-basic')) { const a = $('#bSemuaProduk'); a.href = 'produk.html' + (DEMO ? '?demo' : ''); a.hidden = false; }
+  $('#bNama').innerHTML = `${esc(web)}<small>KGK Basic</small>`; document.title = 'KGK Basic · ' + web;
+  // Logo, nama dan tombol kembali menuju katalog semua produk.
+  for (const id of ['#bBalik', '#bLogo', '#bNama', '#bSemuaProduk']) { const a = $(id); if (a) a.href = 'produk.html' + (DEMO ? '?demo' : ''); }
   if (T.whatsapp) for (const id of ['#bWaAtas', '#bWaHero', '#bWaMelayang']) { const a = $(id); a.href = waLink(T.whatsapp, 'Halo, saya ingin tanya tentang KGK Basic.'); a.hidden = false; }
 }
 function gambarPaket() {
