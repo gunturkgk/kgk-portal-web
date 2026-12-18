@@ -1,4 +1,4 @@
-/* KGK demo browser demo-mxsjqn6n — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
+/* KGK demo browser demo-mxsv6eyj — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
 ;
 /* fflate 0.8.2 — MIT License (c) 2023 Arjun Barrett — lihat vendor/fflate-LICENSE */
 ;

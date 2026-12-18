@@ -36,7 +36,7 @@
 <head><meta name="robots" content="noindex"><title>Demo KGK — Klinik Gigi Senyum Demo</title><script>// Pengganti google.script.run untuk demo: panggilan diteruskan ke Web Worker yang menjalankan kode server KGK asli.
 (function () {
   'use strict';
-  const w = new Worker('kgk-pekerja.js?v=demo-mxsjqn6n');
+  const w = new Worker('kgk-pekerja.js?v=demo-mxsv6eyj');
   let n = 0; const tunggu = new Map();
   const keadaan = { siap: false, dibuat: 0, catatan: [] };
   window.KGK_DEMO = keadaan;
@@ -44141,22 +44141,34 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
 #kgkDemoMuat[hidden]{display:none}.kgk-demo-siap #kgkDemoMuat{display:none}
 #kgkDemoMuat .kotak{text-align:center;padding:24px}#kgkDemoMuat .putar{width:42px;height:42px;margin:0 auto 14px;border-radius:50%;border:4px solid #dbe4f0;border-top-color:#0d9488;animation:kgkDemoPutar 0.9s linear infinite}
 @keyframes kgkDemoPutar{to{transform:rotate(360deg)}}
-#kgkDemoBar{position:fixed;left:12px;bottom:12px;z-index:2147482000;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 8px 7px 12px;border-radius:999px;background:#0f172a;color:#fff;font:600 12px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.25)}
-#kgkDemoBar b{color:#5eead4}#kgkDemoBar button,#kgkDemoBar a{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:600;white-space:nowrap}
-#kgkDemoBar button:hover,#kgkDemoBar a:hover{background:rgba(255,255,255,.22)}#kgkDemoBar .tutup{padding:5px 8px}
-#kgkDemoBar.kecil .teks,#kgkDemoBar.kecil .aksi{display:none}
+#kgkDemoBar{position:fixed;right:0;top:58%;z-index:2147482000;font:600 12px/1.35 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff}
+#kgkDemoTab{all:unset;cursor:pointer;display:block;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 6px;border-radius:0 10px 10px 0;background:#0f766e;color:#fff;font-weight:800;font-size:11px;letter-spacing:1.5px;box-shadow:-2px 4px 14px rgba(15,23,42,.25);opacity:.9}
+#kgkDemoTab:hover,#kgkDemoTab:focus-visible{opacity:1;outline:2px solid #5eead4}
+#kgkDemoPanel{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:230px;padding:14px;border-radius:14px;background:#0f172a;box-shadow:0 12px 32px rgba(15,23,42,.35)}
+#kgkDemoPanel[hidden]{display:none}#kgkDemoPanel b{color:#5eead4;letter-spacing:1px}#kgkDemoPanel p{margin:6px 0 10px;font-weight:500;color:#cbd5e1}
+#kgkDemoPanel .aksi{display:flex;flex-direction:column;gap:6px}#kgkDemoPanel button,#kgkDemoPanel a{all:unset;cursor:pointer;text-align:center;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.12);font-weight:700}
+#kgkDemoPanel a.beli{background:#14b8a6;color:#04201d}#kgkDemoPanel button:hover,#kgkDemoPanel a:hover{filter:brightness(1.15)}
 #kgkDemoMasuk{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#0d9488 9%,transparent);border:1px dashed color-mix(in srgb,#0d9488 45%,transparent);font-size:13px;line-height:1.5;text-align:left}
 #kgkDemoMasuk code{font-weight:700;font-family:inherit}#kgkDemoMasuk button{margin-top:8px;padding:8px 12px;border:0;border-radius:9px;background:#0d9488;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-@media (max-width:900px){#kgkDemoBar{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}@media (max-width:480px){#kgkDemoBar{left:8px;font-size:11px;padding:5px 6px 5px 10px}#kgkDemoBar .teks span{display:none}}
 </style>
 <div id="kgkDemoMuat"><div class="kotak"><div class="putar"></div><div id="kgkDemoMuatTeks">Membuka demo KGK…</div><small style="color:#64748b">Semua data di demo ini fiktif dan hanya tersimpan di perangkat ini.</small></div></div>
 <div id="kgkDemoBar" role="region" aria-label="Mode demo">
-  <span class="teks"><b>MODE DEMO</b> <span>· data fiktif, tersimpan di perangkat ini</span></span>
-  <span class="aksi"><button type="button" onclick="kgkDemoReset()">Reset data</button></span>
-  <a class="aksi" href="../beli.html#paket">Beli KGK</a>
-  <button type="button" class="tutup" aria-label="Kecilkan" onclick="this.parentNode.classList.toggle('kecil')">⇕</button>
+  <button type="button" id="kgkDemoTab" aria-expanded="false" aria-controls="kgkDemoPanel" title="Mode demo">DEMO</button>
+  <div id="kgkDemoPanel" hidden>
+    <b>MODE DEMO</b>
+    <p>Semua data fiktif dan hanya tersimpan di perangkat ini.</p>
+    <div class="aksi"><a class="beli" href="../beli.html#paket">Beli KGK</a><button type="button" onclick="kgkDemoReset()">Reset data demo</button><button type="button" data-tutup>Tutup</button></div>
+  </div>
 </div>
 <script>
+(function(){
+  var tab=document.getElementById('kgkDemoTab'),pnl=document.getElementById('kgkDemoPanel');
+  function atur(buka){pnl.hidden=!buka;tab.setAttribute('aria-expanded',buka?'true':'false');}
+  tab.onclick=function(e){e.stopPropagation();atur(pnl.hidden);};
+  pnl.querySelector('[data-tutup]').onclick=function(){atur(false);};
+  document.addEventListener('click',function(e){if(!pnl.hidden&&!document.getElementById('kgkDemoBar').contains(e.target))atur(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')atur(false);});
+})();
 (function(){
   function pasang(){
     var f=document.getElementById('loginForm');if(!f||document.getElementById('kgkDemoMasuk'))return;
