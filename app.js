@@ -39,10 +39,82 @@ const P = {
   gembok: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   mata: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   mataTutup: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  atur: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  gambar: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  palet: '<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/>',
+  atas: '<path d="m18 15-6-6-6 6"/>',
+  bawahPanah: '<path d="m6 9 6 6 6-6"/>',
+  bintang: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  grafik: '<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',
   masuk: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
 };
 const ik = (n, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}">${P[n] || ''}</svg>`;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------------------------------------------------------------- tema & pengaturan
+const TEMA = {
+  biru: { label: 'Biru KGK', brand: '#17345c', accent: '#3284e8' },
+  laut: { label: 'Biru Laut', brand: '#0b4a5e', accent: '#14a3b8' },
+  hijau: { label: 'Hijau Klinik', brand: '#0f4d3c', accent: '#22a37a' },
+  ungu: { label: 'Ungu Anggun', brand: '#3b2463', accent: '#8b5cf6' },
+  marun: { label: 'Marun', brand: '#5c1a2b', accent: '#e0566f' },
+  cokelat: { label: 'Cokelat Kopi', brand: '#4a3222', accent: '#d08a3c' },
+  grafit: { label: 'Grafit', brand: '#1f2937', accent: '#3b82f6' },
+};
+const hex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+const campur = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const luma = (h) => { const c = hex(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const kontrasPutih = (h) => 1.05 / (luma(h) + 0.05);
+// gelapkan warna sampai teks putih terbaca (kontras minimal)
+const cukupGelap = (h, min) => { let w = h; for (let t = 0.05; kontrasPutih(w) < min && t <= 0.9; t += 0.05) w = campur(h, '#000000', t); return w; };
+function warnaTema(t) {
+  if (!t || !t.nama || t.nama === 'biru') return { brand: '#17345c', accent: '#3284e8', gelap: '#11294a', terang: '#22508a', aksi: '#1e6fd9', teks: '#1a62c2' };
+  const d = t.nama === 'kustom' && hex(t.brand) && hex(t.accent) ? t : TEMA[t.nama] || TEMA.biru;
+  const brand = cukupGelap(d.brand, 7), aksi = cukupGelap(d.accent, 4.6);
+  return { brand, accent: d.accent, gelap: campur(brand, '#000000', 0.22), terang: campur(brand, '#ffffff', 0.16), aksi, teks: cukupGelap(campur(d.accent, '#000000', 0.2), 5) };
+}
+function terapkanTema(t) {
+  const w = warnaTema(t), r = document.documentElement.style;
+  r.setProperty('--brand', w.brand); r.setProperty('--brand-gelap', w.gelap); r.setProperty('--brand-terang', w.terang);
+  r.setProperty('--accent', w.accent); r.setProperty('--aksi', w.aksi); r.setProperty('--aksi-teks', w.teks);
+  r.setProperty('--hero', `linear-gradient(135deg,${w.gelap} 0%,${w.brand} 50%,${w.terang} 100%)`);
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = w.brand;
+}
+const MENU_DASAR = [
+  { kunci: 'beranda', ikon: 'ringkasan', label: 'Beranda' },
+  { kunci: 'klinik', ikon: 'klinik', label: 'Klinik' },
+  { kunci: 'pesanan', ikon: 'pesanan', label: 'Pesanan' },
+  { kunci: 'kode', ikon: 'kunci', label: 'Kode' },
+  { kunci: 'bantuan', ikon: 'perisai', label: 'Akses Bantuan', pemilik: true },
+  { kunci: 'tim', ikon: 'tim', label: 'Tim', atur: true },
+  { kunci: 'pengaturan', ikon: 'atur', label: 'Pengaturan', atur: true, pemilik: true },
+];
+const WAJIB_TAMPIL = ['beranda', 'pengaturan'];
+const PILIHAN_IKON = { ringkasan: 'Rumah', klinik: 'Klinik', pesanan: 'Tas belanja', kunci: 'Kunci', perisai: 'Perisai', tim: 'Orang', atur: 'Gerigi', uang: 'Uang', grafik: 'Grafik', kalender: 'Kalender', surat: 'Surat', wa: 'Chat', db: 'Database', server: 'Server', pin: 'Lokasi', bintang: 'Bintang', gembok: 'Gembok', denyut: 'Denyut' };
+const CFG_DASAR = { nama_portal: 'Portal Bisnis', sub_judul: 'KGK Basic · KGK Pro', logo: null, tema: { nama: 'biru' }, menu: [] };
+let CFG = (() => { try { return { ...CFG_DASAR, ...JSON.parse(localStorage.getItem(DEMO ? 'kgk-portal-cfg-demo' : 'kgk-portal-cfg') || '{}') }; } catch { return { ...CFG_DASAR }; } })();
+function susunMenu(cfg = CFG) {
+  const simpan = Array.isArray(cfg.menu) ? cfg.menu : [];
+  const urut = [...simpan.map((m) => m.kunci).filter((k) => MENU_DASAR.some((d) => d.kunci === k)), ...MENU_DASAR.map((d) => d.kunci).filter((k) => !simpan.some((m) => m.kunci === k))];
+  return urut.map((k) => {
+    const d = MENU_DASAR.find((x) => x.kunci === k), m = simpan.find((x) => x.kunci === k) || {};
+    return { ...d, label: (m.label || '').trim() || d.label, ikon: PILIHAN_IKON[m.ikon] ? m.ikon : d.ikon, tampil: WAJIB_TAMPIL.includes(k) || m.tampil !== false };
+  });
+}
+function terapkanCfg(cfg = CFG) {
+  terapkanTema(cfg.tema);
+  document.querySelectorAll('[data-nama-portal]').forEach((el) => (el.textContent = cfg.nama_portal || 'Portal Bisnis'));
+  document.querySelectorAll('[data-sub-portal]').forEach((el) => (el.textContent = cfg.sub_judul || ''));
+  document.title = (cfg.nama_portal || 'Portal Bisnis') + ' KGK';
+  const logo = $('#logoPortal');
+  if (logo) logo.innerHTML = cfg.logo ? `<img src="${esc(cfg.logo)}" alt="">` : ik('klinik');
+  logo && logo.classList.toggle('ada-gambar', !!cfg.logo);
+}
+function simpanCfgLokal(cfg) {
+  try { localStorage.setItem(DEMO ? 'kgk-portal-cfg-demo' : 'kgk-portal-cfg', JSON.stringify({ nama_portal: cfg.nama_portal, sub_judul: cfg.sub_judul, logo: cfg.logo, tema: cfg.tema, menu: cfg.menu })); } catch { /* penuh */ }
+}
+terapkanCfg();
 
 // ---------------------------------------------------------------- format
 const rp = (n) => (n == null ? '—' : 'Rp' + Number(n).toLocaleString('id-ID'));
@@ -109,6 +181,8 @@ async function muat() {
   ]);
   const galat = [infra, k, p, c, b].find((r) => r.error);
   if (galat) throw galat.error;
+  const cfg = await sb.rpc('admin_pengaturan');
+  if (!cfg.error && cfg.data) { CFG = { ...CFG_DASAR, ...cfg.data }; simpanCfgLokal(CFG); terapkanCfg(); }
   let tim = [];
   if (pemilik()) { const t = await sb.rpc('admin_daftar_tim'); if (t.error) throw t.error; tim = t.data || []; }
   S = { klinik: k.data, pesanan: p.data, kode: c.data, bantuan: b.data, audit: [], infra: infra.data, latensi, tim };
@@ -160,20 +234,20 @@ function panelKuota() {
   const emLow = jml('email_sisa', 20), waLow = jml('wa_sisa', 50);
   const trg = aktif.filter((k) => k.trigger_total && k.trigger_jalan < k.trigger_total).length;
   const isi = `<div class="kuota">
-    <div><div class="judul"><span class="ik">${ik('db')}</span>Supabase Portal${chip(dbPct < 80 ? 'Sehat' : 'Hampir penuh', dbPct < 80 ? 'hijau' : 'merah')}</div>
+    <div><div class="judul"><span class="ik">${ik('db')}</span>Supabase${chip(dbPct < 80 ? 'Sehat' : 'Hampir penuh', dbPct < 80 ? 'hijau' : 'merah')}</div>
       <div class="angka">${dbMb.toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB <small>/ 500 MB</small></div>${meter(dbPct, dbPct < 80 ? 'var(--hijau)' : 'var(--merah)')}
       <p>${Number(inf.baris || 0).toLocaleString('id-ID')} baris · ${inf.koneksi ?? '—'} / ${inf.koneksi_maks ?? '—'} koneksi · ${S.latensi} ms</p></div>
-    <div><div class="judul"><span class="ik">${ik('surat')}</span>Kuota Email${chip(emLow ? emLow + ' menipis' : 'Aman', emLow ? 'kuning' : 'hijau')}</div>
+    <div><div class="judul"><span class="ik">${ik('surat')}</span>Email${chip(emLow ? emLow + ' menipis' : 'Aman', emLow ? 'kuning' : 'hijau')}</div>
       <div class="angka">${em ? em.email_sisa : '—'} <small>sisa terendah hari ini</small></div>${meter(em ? em.email_sisa : 0, warnaPct(em ? em.email_sisa : 100))}
       <p>${em ? esc(em.nama) + ' · Gmail biasa 100 penerima/hari' : 'Belum ada laporan klinik.'}</p></div>
-    <div><div class="judul"><span class="ik">${ik('wa')}</span>WhatsApp (Fonnte)${chip(waLow ? waLow + ' hampir habis' : 'Aman', waLow ? 'merah' : 'hijau')}</div>
+    <div><div class="judul"><span class="ik">${ik('wa')}</span>WhatsApp${chip(waLow ? waLow + ' hampir habis' : 'Aman', waLow ? 'merah' : 'hijau')}</div>
       <div class="angka">${wa ? wa.wa_sisa.toLocaleString('id-ID') : '—'} <small>kuota terendah</small></div>${meter(wa ? Math.min(100, wa.wa_sisa / 10) : 0, wa && wa.wa_sisa <= 50 ? 'var(--merah)' : 'var(--hijau)')}
       <p>${wa ? esc(wa.nama) + (wa.wa_aktif_sampai ? ' · aktif s.d. ' + tgl(wa.wa_aktif_sampai) : '') : 'Belum ada laporan WhatsApp.'}</p></div>
-    <div><div class="judul"><span class="ik">${ik('drive')}</span>Google Drive${chip(dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'Hampir penuh' : 'Aman', dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'merah' : 'hijau')}</div>
+    <div><div class="judul"><span class="ik">${ik('drive')}</span>Drive${chip(dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'Hampir penuh' : 'Aman', dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'merah' : 'hijau')}</div>
       <div class="angka">${dr ? mb(dr.drive_terpakai_mb) : '—'} <small>/ ${dr ? mb(dr.drive_kuota_mb) : '—'} tertinggi</small></div>${meter(dr ? (dr.drive_terpakai_mb / dr.drive_kuota_mb) * 100 : 0, 'var(--hijau)')}
       <p>${dr ? esc(dr.nama) : 'Belum ada laporan Drive.'}</p></div></div>
     <div class="kaki-kuota"><span class="chip hijau">${ik('perisai')}Tanda tangan HMAC aktif</span><span>Trigger klinik: ${trg ? `<b style="color:var(--merah)">${trg} klinik ada trigger mati</b>` : 'semua jalan'}</span><span style="margin-left:auto">Angka dari laporan harian ${aktif.length} klinik · tanpa data pasien</span></div>`;
-  return kartu('server', 'Status Infrastruktur & Pemakaian Kuota', isi, `<span class="pil-garis" style="cursor:default">${jamMenit(Date.now())}</span>`);
+  return kartu('server', 'Status Infrastruktur', isi, `<span class="pil-garis" style="cursor:default">${jamMenit(Date.now())}</span>`);
 }
 
 // ---------------------------------------------------------------- halaman
@@ -239,7 +313,7 @@ function halPesanan() {
   }).join('')}</div>` : '<div class="kosong">Belum ada kode aktivasi.</div>';
   return hero({ judul: 'Pesanan &amp; Kode Aktivasi', sub: 'Pembeli dari website. Cek mutasi rekening, tandai lunas, lalu kode aktivasi dibuat otomatis.' }) +
     (baru.length ? strip({ jenis: 'kuning', ik: 'uang', judul: 'Menunggu Cek Mutasi', teks: `${baru.length} pesanan menunggu. Cocokkan jumlah dan nama pengirim di mutasi rekening sebelum tandai lunas.`, ke: '#pesanan', tombol: 'Cek' }) : '') +
-    `<div id="kodeBaru"></div><div class="grid-2">${kartu('pesanan', 'Cek Pembayaran', formLunas)}${kartu('kunci', 'Kode aktivasi terbaru', kode)}</div>` + kartu('pesanan', 'Semua Pesanan', daftar, '', 'tegas');
+    `<div id="kodeBaru"></div><div class="grid-2">${kartu('pesanan', 'Cek Pembayaran', formLunas)}<div data-bagian-kode style="scroll-margin-top:80px">${kartu('kunci', 'Kode aktivasi terbaru', kode)}</div></div>` + kartu('pesanan', 'Semua Pesanan', daftar, '', 'tegas');
 }
 
 function halBantuan() {
@@ -264,36 +338,145 @@ function halTim() {
 }
 
 // ---------------------------------------------------------------- menu & router
-const MENU_SEMUA = [
-  ['ringkasan', 'ringkasan', 'Ringkasan'], ['klinik', 'klinik', 'Klinik'], ['pesanan', 'pesanan', 'Pesanan'], ['pesanan', 'kunci', 'Kode'], ['bantuan', 'perisai', 'Akses Bantuan'], ['tim', 'tim', 'Tim'],
-];
+function menuTampil() {
+  return susunMenu().filter((m) => m.tampil && (!m.pemilik || pemilik()));
+}
 function gambarMenu(aktif) {
   const lenc = { klinik: S ? S.klinik.length : 0, pesanan: S ? S.pesanan.filter((p) => p.status === 'BARU').length : 0, bantuan: S ? S.bantuan.length : 0 };
-  const MENU = MENU_SEMUA.filter(([h]) => pemilik() || h !== 'bantuan');
-  const item = (bawah) => MENU.map(([h, i, l], n) => {
-    if (bawah && n === 3 && MENU.length > 5) return '';
-    const cur = h === aktif && (n !== 3) ? ' aria-current="page"' : '';
-    const L = n === 3 ? '' : lenc[h] ? `<span class="lencana ${h === 'pesanan' || h === 'bantuan' ? 'biru' : ''}">${lenc[h]}</span>` : '';
-    const pisah = !bawah && h === 'tim' ? '<!--pisah-->' : '';
-    return bawah ? `<a href="#${h}"${cur}><span class="tab">${ik(i)}</span>${l === 'Akses Bantuan' ? 'Bantuan' : l}${L}</a>` : pisah + `<a href="#${h}"${cur} title="${l}">${ik(i)}<span class="teks">${l}</span>${L}</a>`;
-  }).join('');
-  const grup = (t) => `<div class="grup">${t}</div>`;
-  const semua = item(false).split('<!--pisah-->');
-  $('#menu').innerHTML = grup('MENU UTAMA') + semua[0] + (semua[1] ? grup('PENGATURAN') + semua[1] : '') + `<div class="versi">Portal V1.0${DEMO ? ' · demo' : ''}</div>`;
-  $('#menuBawah').innerHTML = item(true);
+  const M = menuTampil();
+  const L = (m) => lenc[m.kunci] ? `<span class="lencana ${m.kunci === 'pesanan' || m.kunci === 'bantuan' ? 'biru' : ''}">${lenc[m.kunci]}</span>` : '';
+  const cur = (m) => (m.kunci === aktif ? ' aria-current="page"' : '');
+  const a = (m) => `<a href="#${m.kunci}"${cur(m)} title="${esc(m.label)}">${ik(m.ikon)}<span class="teks">${esc(m.label)}</span>${L(m)}</a>`;
+  const utama = M.filter((m) => !m.atur), atur = M.filter((m) => m.atur);
+  $('#menu').innerHTML = `<div class="grup">MENU UTAMA</div>${utama.map(a).join('')}${atur.length ? `<div class="grup">PENGATURAN</div>${atur.map(a).join('')}` : ''}<div class="versi">Portal V1.2${DEMO ? ' · demo' : ''}</div>`;
+  // HP: 4 menu pertama + tombol Menu untuk semua menu
+  const bawah = M.length > 5 ? M.slice(0, 4) : M;
+  const singkat = (l) => (l === 'Akses Bantuan' ? 'Bantuan' : l);
+  $('#menuBawah').innerHTML = bawah.map((m) => `<a href="#${m.kunci}"${cur(m)}><span class="tab">${ik(m.ikon)}</span><span class="teks">${esc(singkat(m.label))}</span>${L(m)}</a>`).join('') +
+    (M.length > 5 ? `<button type="button" data-buka-laci ${bawah.some((m) => m.kunci === aktif) ? '' : 'aria-current="page"'}><span class="tab">${ik('menu')}</span><span class="teks">Menu</span></button>` : '');
+  $('#laciIsi').innerHTML = `<div class="laci-kepala"><span class="logo" id="logoLaci">${CFG.logo ? `<img src="${esc(CFG.logo)}" alt="">` : ik('klinik')}</span><div><b>${esc(CFG.nama_portal)}</b><small>${esc(namaAdmin || email)} · ${pemilik() ? 'Pemilik' : 'Staf'}</small></div><button type="button" class="ikon-tombol polos" data-tutup-laci aria-label="Tutup menu">${ik('silang')}</button></div>` +
+    `<div class="laci-grid">${M.map((m) => `<a href="#${m.kunci}"${cur(m)}><span class="ik">${ik(m.ikon)}</span>${esc(m.label)}${L(m)}</a>`).join('')}</div>` +
+    `<button type="button" class="btn btn-garis laci-keluar" data-keluar>${ik('masuk')}Keluar</button>`;
+}
+function bukaLaci(buka) {
+  document.body.classList.toggle('laci-buka', buka);
+  $('#laci').setAttribute('aria-hidden', buka ? 'false' : 'true');
 }
 
 async function router() {
   if (!S) return;
   document.body.classList.remove('di-masuk');
-  const [hal, id] = (location.hash.slice(1) || 'ringkasan').split('/');
+  bukaLaci(false);
+  let [hal, id] = (location.hash.slice(1) || 'beranda').split('/');
+  if (hal === 'ringkasan') hal = 'beranda';
+  const boleh = menuTampil().some((m) => m.kunci === hal) || (hal === 'klinik' && id) || hal === 'tim';
+  if (!boleh) hal = 'beranda';
   gambarMenu(hal);
   const isi = $('#isi');
   try {
-    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' ? halPesanan() : hal === 'bantuan' && pemilik() ? halBantuan() : hal === 'tim' ? halTim() : halRingkasan();
+    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : halRingkasan();
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
+  if (hal === 'kode') { const k = document.querySelector('[data-bagian-kode]'); if (k) k.scrollIntoView({ block: 'start' }); }
 }
+
+// ---------------------------------------------------------------- pengaturan
+let DRAF = null;
+function halPengaturan() {
+  DRAF = JSON.parse(JSON.stringify({ ...CFG, menu: susunMenu().map(({ kunci, label, ikon, tampil }) => ({ kunci, label, ikon, tampil })) }));
+  return hero({ judul: 'Pengaturan Portal', sub: 'Atur logo, nama, tema warna, dan menu. Perubahan langsung terlihat sebagai pratinjau, lalu tekan Simpan supaya berlaku untuk semua tim.' }) +
+    `<div id="formAtur">${isiPengaturan()}</div>`;
+}
+function isiPengaturan() {
+  const d = DRAF, tm = d.tema || { nama: 'biru' };
+  const identitas = `<div class="isi-kartu atur-identitas">
+    <div class="logo-pratinjau">${d.logo ? `<img src="${esc(d.logo)}" alt="Logo">` : ik('klinik')}</div>
+    <div class="atur-kolom">
+      <div class="baris-tombol" style="margin:0"><label class="btn btn-utama">${ik('gambar')}Unggah logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-unggah-logo hidden></label>${d.logo ? `<button type="button" class="btn btn-bahaya" data-hapus-logo>${ik('silang')}Hapus logo</button>` : ''}</div>
+      <small class="redup">PNG/JPG/WebP/SVG. Otomatis diperkecil jadi 160×160 piksel. Tampil di sebelah judul portal.</small>
+      <label class="isian">Nama portal<input data-atur="nama_portal" maxlength="40" value="${esc(d.nama_portal)}"></label>
+      <label class="isian">Keterangan di bawah nama<input data-atur="sub_judul" maxlength="60" value="${esc(d.sub_judul)}"></label>
+    </div></div>`;
+  const tema = `<div class="isi-kartu"><div class="tema-grid">${Object.entries(TEMA).map(([k, t]) => `<button type="button" class="tema-pilih" data-tema="${k}" aria-pressed="${tm.nama === k}"><span class="contoh" style="background:linear-gradient(135deg,${t.brand} 0 60%,${t.accent} 60%)"></span>${esc(t.label)}</button>`).join('')}
+    <button type="button" class="tema-pilih" data-tema="kustom" aria-pressed="${tm.nama === 'kustom'}"><span class="contoh" style="background:conic-gradient(#e0566f,#d08a3c,#22a37a,#3284e8,#8b5cf6,#e0566f)"></span>Warna sendiri</button></div>
+    ${tm.nama === 'kustom' ? `<div class="grid-2 rata" style="margin-top:12px"><label class="isian">Warna utama (header, menu)<input type="color" data-warna="brand" value="${esc(tm.brand || '#17345c')}"></label><label class="isian">Warna aksen (tombol, sorotan)<input type="color" data-warna="accent" value="${esc(tm.accent || '#3284e8')}"></label></div>` : ''}</div>`;
+  const opsiIkon = (pilih) => Object.entries(PILIHAN_IKON).map(([k, l]) => `<option value="${k}"${k === pilih ? ' selected' : ''}>${l}</option>`).join('');
+  const menu = `<div class="isi-kartu daftar-menu">${d.menu.map((m, n) => {
+    const dasar = MENU_DASAR.find((x) => x.kunci === m.kunci), wajib = WAJIB_TAMPIL.includes(m.kunci);
+    return `<div class="baris-menu${m.tampil || wajib ? '' : ' mati'}">
+      <span class="ik">${ik(m.ikon)}</span>
+      <label class="isian kecil">Ikon<select data-menu-ikon="${n}">${opsiIkon(m.ikon)}</select></label>
+      <label class="isian kecil lebar"><span>Nama menu <small>· asli: ${esc(dasar.label)}</small></span><input data-menu-label="${n}" maxlength="24" value="${esc(m.label)}"></label>
+      <label class="saklar" title="${wajib ? 'Menu ini selalu tampil' : 'Tampilkan menu'}"><input type="checkbox" data-menu-tampil="${n}"${m.tampil || wajib ? ' checked' : ''}${wajib ? ' disabled' : ''}><span></span>Tampil</label>
+      <span class="urut"><button type="button" class="ikon-kecil" data-menu-naik="${n}" aria-label="Naikkan"${n === 0 ? ' disabled' : ''}>${ik('atas')}</button><button type="button" class="ikon-kecil" data-menu-turun="${n}" aria-label="Turunkan"${n === d.menu.length - 1 ? ' disabled' : ''}>${ik('bawahPanah')}</button></span>
+    </div>`;
+  }).join('')}<small class="redup">Di HP, 4 menu teratas tampil di bawah layar. Menu lainnya ada di tombol Menu.</small></div>`;
+  const simpan = `<div class="atur-simpan"><button type="button" class="btn btn-garis" data-atur-reset>${ik('silang')}Kembalikan bawaan</button><button type="button" class="btn btn-garis" data-atur-batal>Batal</button><button type="button" class="btn btn-utama" data-atur-simpan>${ik('centang')}Simpan pengaturan</button></div>`;
+  return `<div class="grid-2 rata">${kartu('gambar', 'Logo & nama portal', identitas)}${kartu('palet', 'Tema warna', tema)}</div>` + kartu('menu', 'Menu', menu, '', 'tegas') + simpan;
+}
+function gambarUlangAtur() { const f = $('#formAtur'); if (f) f.innerHTML = isiPengaturan(); terapkanCfg(DRAF); gambarMenuPratinjau(); }
+function gambarMenuPratinjau() { const asli = CFG; CFG = DRAF; gambarMenu('pengaturan'); CFG = asli; }
+function kecilkanGambar(file) {
+  return new Promise((ok, gagal) => {
+    if (file.size > 5e6) return gagal(new Error('Gambar terlalu besar (maks 5 MB).'));
+    const r = new FileReader();
+    r.onerror = () => gagal(new Error('Gambar tidak bisa dibaca.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => gagal(new Error('Format gambar tidak didukung.'));
+      img.onload = () => {
+        const N = 160, c = document.createElement('canvas'); c.width = N; c.height = N;
+        const s = Math.min(N / img.width, N / img.height), w = img.width * s, h = img.height * s;
+        c.getContext('2d').drawImage(img, (N - w) / 2, (N - h) / 2, w, h);
+        ok(c.toDataURL('image/png'));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+document.addEventListener('input', (e) => {
+  if (!DRAF || !e.target.closest('#formAtur')) return;
+  const t = e.target;
+  if (t.dataset.atur) { DRAF[t.dataset.atur] = t.value; terapkanCfg(DRAF); gambarMenuPratinjau(); }
+  if (t.dataset.warna) { DRAF.tema = { ...DRAF.tema, nama: 'kustom', [t.dataset.warna]: t.value }; terapkanCfg(DRAF); }
+  if (t.dataset.menuLabel != null) { DRAF.menu[+t.dataset.menuLabel].label = t.value; gambarMenuPratinjau(); }
+});
+document.addEventListener('change', async (e) => {
+  if (!DRAF || !e.target.closest('#formAtur')) return;
+  const t = e.target;
+  if (t.dataset.menuIkon != null) { DRAF.menu[+t.dataset.menuIkon].ikon = t.value; gambarUlangAtur(); }
+  if (t.dataset.menuTampil != null) { DRAF.menu[+t.dataset.menuTampil].tampil = t.checked; gambarUlangAtur(); }
+  if (t.dataset.unggahLogo != null && t.files[0]) {
+    try { DRAF.logo = await kecilkanGambar(t.files[0]); gambarUlangAtur(); } catch (er) { toast(er.message, true); }
+  }
+});
+document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-buka-laci]') || e.target.closest('#tombolMenu')) {
+    if (matchMedia('(max-width:1100px)').matches || e.target.closest('[data-buka-laci]')) return bukaLaci(!document.body.classList.contains('laci-buka'));
+    document.body.classList.toggle('lipat'); localStorage.setItem('kgk-portal-lipat', document.body.classList.contains('lipat') ? '1' : '');
+    return;
+  }
+  if (e.target.closest('[data-tutup-laci]') || e.target.id === 'laci') return bukaLaci(false);
+  if (e.target.closest('[data-keluar]')) return $('#tombolKeluar').click();
+  if (!DRAF || !e.target.closest('#formAtur')) return;
+  const b = (n) => e.target.closest(`[data-${n}]`);
+  let x;
+  if ((x = b('tema'))) { const k = x.dataset.tema; DRAF.tema = k === 'kustom' ? { nama: 'kustom', brand: DRAF.tema.brand || warnaTema(DRAF.tema).brand, accent: DRAF.tema.accent || warnaTema(DRAF.tema).accent } : { nama: k }; gambarUlangAtur(); }
+  else if (b('hapus-logo')) { DRAF.logo = null; gambarUlangAtur(); }
+  else if ((x = b('menu-naik'))) { const n = +x.dataset.menuNaik; [DRAF.menu[n - 1], DRAF.menu[n]] = [DRAF.menu[n], DRAF.menu[n - 1]]; gambarUlangAtur(); }
+  else if ((x = b('menu-turun'))) { const n = +x.dataset.menuTurun; [DRAF.menu[n + 1], DRAF.menu[n]] = [DRAF.menu[n], DRAF.menu[n + 1]]; gambarUlangAtur(); }
+  else if (b('atur-reset')) { DRAF = JSON.parse(JSON.stringify({ ...CFG_DASAR, menu: susunMenu(CFG_DASAR).map(({ kunci, label, ikon, tampil }) => ({ kunci, label, ikon, tampil })) })); gambarUlangAtur(); toast('Bawaan dipulihkan di pratinjau. Tekan Simpan untuk menerapkan.'); }
+  else if (b('atur-batal')) { DRAF = null; terapkanCfg(); router(); }
+  else if ((x = b('atur-simpan'))) {
+    x.disabled = true;
+    const isi = { nama_portal: (DRAF.nama_portal || '').trim() || 'Portal Bisnis', sub_judul: (DRAF.sub_judul || '').trim(), logo: DRAF.logo || null, tema: DRAF.tema, menu: DRAF.menu };
+    try {
+      if (!DEMO) { const r = await sb.rpc('admin_simpan_pengaturan', { p: isi }); if (r.error) throw new Error(r.error.message); }
+      CFG = { ...CFG, ...isi }; simpanCfgLokal(CFG); terapkanCfg(); DRAF = null; await router(); toast(DEMO ? 'Tersimpan di browser ini (mode demo).' : 'Pengaturan disimpan untuk semua tim.');
+    } catch (er) { toast('Gagal simpan: ' + er.message, true); x.disabled = false; }
+  }
+});
 
 // tombol intip sandi untuk semua kolom sandi
 function pasangIntip(akar = document) {
@@ -426,6 +609,8 @@ function halMasuk(pesan = '', mode = 'sandi') {
 
 async function mulai() {
   setInterval(jam, 1000); jam();
+  if (localStorage.getItem('kgk-portal-lipat')) document.body.classList.add('lipat');
+  if (!DEMO) sb.rpc('pengaturan_publik').then((r) => { if (!r.error && r.data) { CFG = { ...CFG, ...r.data }; simpanCfgLokal(CFG); terapkanCfg(); } });
   $('#tombolMuat').onclick = async () => { try { await muat(); router(); toast('Data diperbarui.'); } catch (e) { toast(e.message, true); } };
   if (DEMO) { email = 'guntur@demo'; tampilAkun(); await muat(); return router(); }
   const { data } = await sb.auth.getSession();
