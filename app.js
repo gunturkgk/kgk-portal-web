@@ -19,6 +19,12 @@ const P = {
   kunci: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
   perisai: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
   web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  bank: '<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+  kartu: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  orang: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  dompet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-6a3 3 0 0 0 0 6h6z"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 21v-3"/>',
+  catatan: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   uang: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
   kalender: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -397,14 +403,15 @@ function halPengaturan() {
 }
 function halToko() {
   if (!pemilik()) return '<div class="kosong">Menu ini khusus Pemilik portal.</div>';
-  return hero({ judul: 'Website & Toko', sub: 'Atur rekening, QRIS, WhatsApp dan harga paket yang tampil di website penjualan. Toko tetap tutup sampai saklar Toko dibuka dinyalakan.', tombol: `<a class="btn btn-putih" href="${esc(URL_TOKO)}${DEMO ? '?demo' : ''}" target="_blank" rel="noopener">${ik('web')}<span>Buka website</span></a>` }) +
+  return hero({ judul: 'Website & Toko', sub: 'Atur rekening, e-wallet, QRIS, WhatsApp dan harga paket yang tampil di website penjualan. Toko tetap tutup sampai saklar Toko dibuka dinyalakan.', tombol: `<a class="btn btn-putih" href="${esc(URL_TOKO)}${DEMO ? '?demo' : ''}" target="_blank" rel="noopener">${ik('web')}<span>Buka website</span></a>` }) +
     `<div id="formToko">${isiToko()}</div>`;
 }
 const URL_TOKO = new URL('beli.html', location.href.split('#')[0]).href.replace(/\?.*$/, '');
+const EWALLET = [['dana', 'DANA'], ['ovo', 'OVO'], ['gopay', 'GoPay'], ['shopeepay', 'ShopeePay']];
 function isiToko() {
   const T = S.toko;
   if (!T) return kartu('uang', 'Toko & Pembayaran', '<div class="kosong">Data toko belum bisa dimuat. Muat ulang halaman.</div>');
-  const t = T.toko || {};
+  const t = T.toko || {}, ew = t.ewallet || {};
   const paket = (T.paket || []).map((x, n) => `<div class="baris-paket${x.aktif ? '' : ' mati'}">
       <label class="isian lebar">Nama paket<input data-paket-nama="${n}" maxlength="80" value="${esc(x.nama)}"></label>
       <label class="isian">Harga (Rp)<input data-paket-harga="${n}" inputmode="numeric" value="${esc(x.harga_rp)}"></label>
@@ -412,26 +419,29 @@ function isiToko() {
       <label class="isian penuh">Keterangan singkat<input data-paket-ket="${n}" maxlength="400" value="${esc(x.keterangan || '')}"></label>
     </div>`).join('');
   const isi = `<div class="isi-kartu">
-    <div class="toko-status ${t.buka ? 'buka' : ''}"><label class="saklar"><input type="checkbox" data-toko="buka"${t.buka ? ' checked' : ''}><span></span><b>${t.buka ? 'Toko dibuka' : 'Toko masih tutup'}</b></label><small class="redup">${t.buka ? 'Website menampilkan harga, form pesanan, rekening dan QRIS.' : 'Website hanya menampilkan "Segera hadir" dan tombol WhatsApp. Harga dan rekening disembunyikan.'}</small></div>
+    <div class="toko-status ${t.buka ? 'buka' : ''}"><label class="saklar"><input type="checkbox" data-toko="buka"${t.buka ? ' checked' : ''}><span></span><b>${t.buka ? 'Toko dibuka' : 'Toko masih tutup'}</b></label><small class="redup">${t.buka ? 'Website menampilkan harga, form pesanan, rekening, e-wallet dan QRIS.' : 'Website hanya menampilkan "Segera hadir" dan tombol WhatsApp. Harga dan rekening disembunyikan.'}</small></div>
     <div class="grid-2 rata" style="margin-top:12px">
-      <label class="isian">Nama bank<input data-toko="bank" maxlength="40" placeholder="mis. BCA" value="${esc(t.bank || '')}"></label>
-      <label class="isian">Nomor rekening<input data-toko="rekening" maxlength="30" inputmode="numeric" value="${esc(t.rekening || '')}"></label>
-      <label class="isian">Nama pemilik rekening<input data-toko="atas_nama" maxlength="60" value="${esc(t.atas_nama || '')}"></label>
-      <label class="isian">Nomor WhatsApp penjualan<input data-toko="whatsapp" maxlength="20" inputmode="tel" placeholder="08xx atau 628xx" value="${esc(t.whatsapp || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('bank')}Nama bank</span><input data-toko="bank" maxlength="40" placeholder="mis. BCA" value="${esc(t.bank || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('kartu')}Nomor rekening</span><input data-toko="rekening" maxlength="30" inputmode="numeric" value="${esc(t.rekening || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('orang')}Nama pemilik rekening</span><input data-toko="atas_nama" maxlength="60" value="${esc(t.atas_nama || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('wa')}Nomor WhatsApp penjualan</span><input data-toko="whatsapp" maxlength="20" inputmode="tel" placeholder="08xx atau 628xx" value="${esc(t.whatsapp || '')}"></label>
     </div>
-    <label class="isian" style="margin-top:12px">Catatan pembayaran (opsional)<input data-toko="catatan" maxlength="300" placeholder="mis. Kode aktivasi dikirim maks. 1×24 jam setelah transfer dicek" value="${esc(t.catatan || '')}"></label>
-    <h3 class="sub-judul">QRIS (opsional)</h3>
+    <label class="isian" style="margin-top:12px"><span class="lbl-ik">${ik('catatan')}Catatan pembayaran (opsional)</span><input data-toko="catatan" maxlength="300" placeholder="mis. Kode aktivasi dikirim maks. 1×24 jam setelah transfer dicek" value="${esc(t.catatan || '')}"></label>
+    <h3 class="sub-judul">${ik('dompet')}E-wallet (opsional)</h3>
+    <div class="grid-2 rata">${EWALLET.map(([k, n]) => `<label class="isian"><span class="lbl-ik"><i class="ew ew-${k}">${n.slice(0, 1)}</i>Nomor ${n}</span><input data-ew="${k}" maxlength="20" inputmode="tel" placeholder="08xx" value="${esc(ew[k] || '')}"></label>`).join('')}
+      <label class="isian"><span class="lbl-ik">${ik('orang')}Nama akun e-wallet</span><input data-ew="atas_nama" maxlength="60" placeholder="Nama yang muncul saat transfer" value="${esc(ew.atas_nama || '')}"></label></div>
+    <h3 class="sub-judul">${ik('qr')}QRIS (opsional)</h3>
     <div class="qris-atur"><div class="qris-pratinjau">${t.qris ? `<img src="${esc(t.qris)}" alt="QRIS">` : '<small class="redup">Belum ada QRIS</small>'}</div>
       <div class="atur-kolom"><div class="baris-tombol" style="margin:0"><label class="btn btn-utama">${ik('gambar')}${t.qris ? 'Ganti QRIS' : 'Unggah QRIS'}<input type="file" accept="image/png,image/jpeg,image/webp" data-unggah-qris hidden></label>${t.qris ? `<button type="button" class="btn btn-bahaya" data-hapus-qris>${ik('silang')}Hapus QRIS</button>` : ''}</div>
       <small class="redup">Foto/tangkapan layar QRIS dari bank atau aplikasi kasir. Potong supaya kodenya jelas. Tampil ke pembeli setelah mengirim pesanan, lalu tekan Simpan.</small></div></div>
-    <h3 class="sub-judul">Paket & harga</h3>${paket}
+    <h3 class="sub-judul">${ik('pesanan')}Paket & harga</h3>${paket}
     <div class="baris-tombol"><a class="btn btn-garis" href="${esc(URL_TOKO)}${DEMO ? '?demo' : ''}" target="_blank" rel="noopener">${ik('pesanan')}Lihat website penjualan</a><button type="button" class="btn btn-utama" data-toko-simpan>${ik('centang')}Simpan toko & pembayaran</button></div>
   </div>`;
   return kartu('uang', 'Pembayaran & paket', isi, '', 'tegas');
 }
 function ambilToko() {
   const f = $('#formToko'), v = (k) => (f.querySelector(`[data-toko="${k}"]`) || {}).value || '';
-  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), qris: S.toko.toko?.qris || null };
+  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), qris: S.toko.toko?.qris || null, ewallet: Object.fromEntries([...EWALLET.map(([k]) => k), 'atas_nama'].map((k) => [k, ((f.querySelector(`[data-ew="${k}"]`) || {}).value || '').trim()])) };
   const paket = (S.toko.paket || []).map((x, n) => ({ kode: x.kode, nama: f.querySelector(`[data-paket-nama="${n}"]`).value.trim(), harga_rp: Number(String(f.querySelector(`[data-paket-harga="${n}"]`).value).replace(/[^0-9]/g, '') || 0), aktif: f.querySelector(`[data-paket-aktif="${n}"]`).checked, keterangan: f.querySelector(`[data-paket-ket="${n}"]`).value.trim() }));
   return { toko, paket };
 }
@@ -471,10 +481,10 @@ document.addEventListener('click', async (e) => {
   const x = e.target.closest('[data-toko-simpan]');
   if (!x) return;
   const d = ambilToko();
-  if (d.toko.buka && (!d.toko.whatsapp || ((!d.toko.bank || !d.toko.rekening || !d.toko.atas_nama) && !d.toko.qris))) return toast('Isi WhatsApp, lalu rekening lengkap atau QRIS sebelum membuka toko.', true);
+  if (d.toko.buka && (!d.toko.whatsapp || ((!d.toko.bank || !d.toko.rekening || !d.toko.atas_nama) && !d.toko.qris && !EWALLET.some(([k]) => d.toko.ewallet[k])))) return toast('Isi WhatsApp, lalu rekening lengkap, e-wallet atau QRIS sebelum membuka toko.', true);
   x.disabled = true;
   try {
-    if (DEMO) { let wa = d.toko.whatsapp.replace(/[^0-9]/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1); d.toko.whatsapp = wa; S.toko = { toko: d.toko, paket: S.toko.paket.map((p, n) => ({ ...p, ...d.paket[n] })) }; localStorage.setItem('kgk-portal-toko-demo', JSON.stringify(S.toko)); }
+    if (DEMO) { let wa = d.toko.whatsapp.replace(/[^0-9]/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1); d.toko.whatsapp = wa; for (const [k] of EWALLET) d.toko.ewallet[k] = d.toko.ewallet[k].replace(/[^0-9]/g, ''); S.toko = { toko: d.toko, paket: S.toko.paket.map((p, n) => ({ ...p, ...d.paket[n] })) }; localStorage.setItem('kgk-portal-toko-demo', JSON.stringify(S.toko)); }
     else { const r = await sb.rpc('admin_simpan_toko', { p: d }); if (r.error) throw new Error(r.error.message); S.toko = r.data; }
     $('#formToko').innerHTML = isiToko(); toast(DEMO ? 'Tersimpan di browser ini (mode demo).' : 'Toko & pembayaran disimpan.');
   } catch (er) { toast('Gagal simpan: ' + er.message, true); x.disabled = false; }

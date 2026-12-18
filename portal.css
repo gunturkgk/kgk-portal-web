@@ -548,3 +548,8 @@ body.di-masuk main{padding:0}
 .qris-atur{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .qris-pratinjau{width:150px;min-height:150px;border:1px dashed var(--garis-kuat);border-radius:12px;display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}
 .qris-pratinjau img{width:100%;height:auto;display:block}
+.lbl-ik{display:inline-flex;align-items:center;gap:7px}
+.lbl-ik svg{width:16px;height:16px;color:var(--accent);flex:none}
+.sub-judul{display:flex;align-items:center;gap:8px}.sub-judul svg{width:18px;height:18px;color:var(--accent)}
+.ew{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;flex:none}
+.ew-dana{background:#118eea}.ew-ovo{background:#4c3494}.ew-gopay{background:#00aa13}.ew-shopeepay{background:#ee4d2d}
