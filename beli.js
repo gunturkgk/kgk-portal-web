@@ -91,5 +91,21 @@ document.addEventListener('submit', async (e) => {
   try { T = DEMO ? DEMO_TOKO : await rpc('toko_publik'); } catch { T = null; }
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   T.paket = T.paket || [];
-  terapkanTema(); gambarPaket(); gambarForm();
+  terapkanTema(); gambarPaket(); gambarForm(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+})();
+
+// Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).
+(() => {
+  const tab = [...document.querySelectorAll('.b-tab [data-layar]')], img = [...document.querySelectorAll('#bLayar img')];
+  let n = 0, jalan = !matchMedia('(prefers-reduced-motion: reduce)').matches, t;
+  const pilih = (i) => { n = (i + tab.length) % tab.length; const k = tab[n].dataset.layar; tab.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.layar === k))); img.forEach((g) => g.classList.toggle('aktif', g.dataset.layar === k)); };
+  tab.forEach((b, i) => b.addEventListener('click', () => { jalan = false; clearInterval(t); pilih(i); }));
+  if (jalan) t = setInterval(() => { if (document.visibilityState === 'visible') pilih(n + 1); }, 4500);
+})();
+// Animasi muncul saat digulir.
+(() => {
+  const el = document.querySelectorAll('.muncul');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.forEach((e) => e.classList.add('tampak')); return; }
+  const io = new IntersectionObserver((xs) => xs.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('tampak'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  el.forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(e); });
 })();

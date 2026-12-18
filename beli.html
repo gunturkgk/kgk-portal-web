@@ -8,13 +8,13 @@
 <title>KGK Basic · Aplikasi RME Klinik Gigi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./beli.css?v=1.3.0">
+<link rel="stylesheet" href="./beli.css?v=1.4.0">
 </head>
 <body>
 <header class="b-atas">
   <span class="b-logo" id="bLogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.6 5.5 1.4 0 1.6-3.6 2.4-5.4.4-.9 1.6-.9 2 0 .8 1.8 1 5.4 2.4 5.4 1.6 0 2.1-3.5 2.6-5.5.8-3 2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/></svg></span>
   <b class="b-nama" id="bNama">KGK Basic</b>
-  <nav class="b-nav" aria-label="Bagian"><a href="#fitur">Fitur</a><a href="#aman">Keamanan</a><a href="#paket">Harga</a><a href="#faq">FAQ</a></nav>
+  <nav class="b-nav" aria-label="Bagian"><a href="#fitur">Fitur</a><a href="#tampilan">Tampilan</a><a href="#aman">Keamanan</a><a href="#paket">Harga</a><a href="#faq">FAQ</a></nav>
   <span class="spasi"></span>
   <a class="b-btn b-btn-garis b-wa-atas" id="bWaAtas" href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
   <a class="b-btn b-btn-utama" href="#pesan" id="bKePesan">Pesan</a>
@@ -22,6 +22,8 @@
 
 <main>
   <section class="b-hero">
+  <span class="b-gelembung g1"></span><span class="b-gelembung g2"></span><span class="b-gelembung g3"></span>
+  <div class="b-hero-wadah">
     <div class="b-hero-isi">
       <span class="b-eyebrow">APLIKASI KLINIK GIGI · KGK BASIC</span>
       <h1>Satu aplikasi untuk rekam medis, kasir, stok sampai laporan klinik gigi Anda.</h1>
@@ -29,54 +31,82 @@
       <div class="b-hero-tombol"><a class="b-btn b-btn-putih" href="#paket">Lihat paket &amp; harga</a><a class="b-btn b-btn-kaca" id="bWaHero" href="#" target="_blank" rel="noopener" hidden><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Tanya lewat WhatsApp</a></div>
       <ul class="b-lencana"><li><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="m8 3 6 10H2M16 3l-6 10 4 7"/></svg></span>Data di Google klinik</li><li><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>HP · tablet · PC</li><li><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M12 12v9M9 18l3 3 3-3"/></svg></span>Cadangan harian</li></ul>
     </div>
+    <div class="b-hero-visual" aria-hidden="true">
+      <div class="b-laptop"><div class="b-laptop-layar"><img src="./gambar/app-beranda.webp" alt="" width="1280" height="768" fetchpriority="high"></div><div class="b-laptop-alas"></div></div>
+      <div class="b-hp"><img src="./gambar/hp-beranda.webp" alt="" width="360" height="738"></div>
+      <div class="b-melayang m1"><b>✓ Pembayaran lunas</b><small>Rp350.000 · Kasir</small></div>
+      <div class="b-melayang m2"><b>☁ Cadangan selesai</b><small>Disimpan ke Google Drive</small></div>
+    </div>
+  </div>
   </section>
 
   <section class="b-bagian" aria-labelledby="judulMasalah">
-    <span class="b-label">TANTANGAN KLINIK</span>
-    <h2 id="judulMasalah">Masih mengalami ini setiap hari?</h2>
-    <div class="b-grid b-masalah"><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><b>Catatan pasien masih di buku</b><p>Mencari riwayat pasien lama memakan waktu dan rawan hilang.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><b>Data ditulis berulang</b><p>Identitas, tindakan dan tagihan dicatat di tempat berbeda.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><b>Stok bahan sulit dilacak</b><p>Bahan habis baru ketahuan saat pasien sudah di kursi.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Kasir terpisah dari tindakan</b><p>Tagihan dihitung manual, piutang dan cicilan tercecer.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><b>Laporan bulanan lambat</b><p>Rekap kunjungan, diagnosis dan pendapatan dikerjakan semalaman.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>Jadwal & booking berantakan</b><p>Janji temu lewat chat tidak tercatat rapi.</p></div></div>
+    <span class="muncul b-label">TANTANGAN KLINIK</span>
+    <h2 id="judulMasalah" class="muncul">Masih mengalami ini setiap hari?</h2>
+    <div class="b-grid b-masalah"><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><b>Catatan pasien masih di buku</b><p>Mencari riwayat pasien lama memakan waktu dan rawan hilang.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><b>Data ditulis berulang</b><p>Identitas, tindakan dan tagihan dicatat di tempat berbeda.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><b>Stok bahan sulit dilacak</b><p>Bahan habis baru ketahuan saat pasien sudah di kursi.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Kasir terpisah dari tindakan</b><p>Tagihan dihitung manual, piutang dan cicilan tercecer.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><b>Laporan bulanan lambat</b><p>Rekap kunjungan, diagnosis dan pendapatan dikerjakan semalaman.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>Jadwal & booking berantakan</b><p>Janji temu lewat chat tidak tercatat rapi.</p></div></div>
   </section>
 
   <section class="b-bagian" id="fitur" aria-labelledby="judulModul">
-    <span class="b-label">SOLUSI</span>
-    <h2 id="judulModul">Semua tercatat di satu tempat, saling terhubung</h2>
+    <span class="muncul b-label">SOLUSI</span>
+    <h2 id="judulModul" class="muncul">Semua tercatat di satu tempat, saling terhubung</h2>
     <p class="b-pengantar">Tindakan di ruang praktik langsung jadi tagihan di kasir, mengurangi stok, dan masuk ke laporan. Tidak perlu menulis ulang.</p>
-    <div class="b-grid b-modul"><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.6 5.5 1.4 0 1.6-3.6 2.4-5.4.4-.9 1.6-.9 2 0 .8 1.8 1 5.4 2.4 5.4 1.6 0 2.1-3.5 2.6-5.5.8-3 2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/></svg></span><b>Rekam medis & odontogram</b><p>Catatan SOAP, odontogram, diagnosis ICD-10, indeks dan persetujuan tindakan.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg></span><b>Resep & farmasi</b><p>Resep elektronik dan pengeluaran obat terhubung ke stok.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Kasir & pembayaran</b><p>Tagihan dari tindakan, diskon, piutang, cicilan dan struk 58/80 mm.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><b>Stok & pembelian</b><p>Stok bahan, opname dan pembelian dengan peringatan stok menipis.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>Booking & jadwal</b><p>Jadwal praktik dan booking pasien dalam satu kalender.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><b>Laporan klinik</b><p>10 besar penyakit, rekap kunjungan bulanan, laporan siap cetak A4.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg></span><b>SDM & penggajian <em>Premium</em></b><p>Data tim, hak akses, slip gaji dan rekap kehadiran.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><b>Keuangan klinik <em>Premium</em></b><p>Kas, rekening, jurnal dan laporan keuangan.</p></div></div>
+    <div class="b-grid b-modul"><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.6 5.5 1.4 0 1.6-3.6 2.4-5.4.4-.9 1.6-.9 2 0 .8 1.8 1 5.4 2.4 5.4 1.6 0 2.1-3.5 2.6-5.5.8-3 2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/></svg></span><b>Rekam medis & odontogram</b><p>Catatan SOAP, odontogram, diagnosis ICD-10, indeks dan persetujuan tindakan.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg></span><b>Resep & farmasi</b><p>Resep elektronik dan pengeluaran obat terhubung ke stok.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Kasir & pembayaran</b><p>Tagihan dari tindakan, diskon, piutang, cicilan dan struk 58/80 mm.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><b>Stok & pembelian</b><p>Stok bahan, opname dan pembelian dengan peringatan stok menipis.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>Booking & jadwal</b><p>Jadwal praktik dan booking pasien dalam satu kalender.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><b>Laporan klinik</b><p>10 besar penyakit, rekap kunjungan bulanan, laporan siap cetak A4.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg></span><b>SDM & penggajian <em>Premium</em></b><p>Data tim, hak akses, slip gaji dan rekap kehadiran.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><b>Keuangan klinik <em>Premium</em></b><p>Kas, rekening, jurnal dan laporan keuangan.</p></div></div>
+  </section>
+
+  <section class="b-bagian" id="tampilan" aria-labelledby="judulTampilan">
+    <span class="b-label muncul">LIHAT LANGSUNG</span>
+    <h2 id="judulTampilan" class="muncul">Tampilan aplikasinya</h2>
+    <div class="b-tab muncul" role="tablist" aria-label="Pilih layar">
+      <button type="button" role="tab" aria-selected="true" data-layar="beranda">Beranda</button>
+      <button type="button" role="tab" aria-selected="false" data-layar="rekam-medis">Rekam Medis</button>
+      <button type="button" role="tab" aria-selected="false" data-layar="antrean">Antrean</button>
+      <button type="button" role="tab" aria-selected="false" data-layar="farmasi">Farmasi</button>
+      <button type="button" role="tab" aria-selected="false" data-layar="inventori">Inventori</button>
+    </div>
+    <div class="b-browser muncul"><div class="b-browser-bar"><i></i><i></i><i></i><span>Aplikasi KGK · klinik Anda</span></div>
+      <div class="b-browser-layar" id="bLayar">
+        <img class="aktif" src="./gambar/app-beranda.webp" alt="Beranda aplikasi KGK dengan data contoh" width="1280" height="768" data-layar="beranda" loading="lazy">
+        <img src="./gambar/app-rekam-medis.webp" alt="Daftar rekam medis dengan odontogram dan biaya" width="1280" height="768" data-layar="rekam-medis" loading="lazy">
+        <img src="./gambar/app-antrean.webp" alt="Antrean pelayanan dan status ruangan" width="1280" height="768" data-layar="antrean" loading="lazy">
+        <img src="./gambar/app-farmasi.webp" alt="Stok obat farmasi" width="1280" height="768" data-layar="farmasi" loading="lazy">
+        <img src="./gambar/app-inventori.webp" alt="Inventori bahan dan alat klinik" width="1280" height="768" data-layar="inventori" loading="lazy">
+      </div></div>
+    <p class="b-redup b-kecil">Tangkapan layar asli aplikasi dengan data contoh.</p>
   </section>
 
   <section class="b-bagian" id="aman" aria-labelledby="judulAman">
-    <span class="b-label">KEAMANAN DATA</span>
-    <h2 id="judulAman">Data pasien tetap milik klinik</h2>
-    <div class="b-grid b-aman"><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="m8 3 6 10H2M16 3l-6 10 4 7"/></svg></span><b>Data di Google klinik sendiri</b><p>Database dan arsip tersimpan di Google Sheets & Drive akun klinik. Bukan di server kami.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><b>Hak akses per peran</b><p>Pemilik, dokter, perawat dan kasir hanya membuka menu sesuai tugasnya.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><b>Jejak audit</b><p>Perubahan penting tercatat: siapa, kapan, dan apa yang diubah.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M12 12v9M9 18l3 3 3-3"/></svg></span><b>Cadangan otomatis harian</b><p>Cadangan tersimpan di Drive klinik dan bisa dipulihkan.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Bantuan hanya dengan izin</b><p>Tim KGK hanya bisa masuk bila Pemilik menyalakan Akses Bantuan, berbatas waktu dan bisa dicabut.</p></div><div class="b-kartu"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>HP, tablet & PC</b><p>Dibuka dari browser. Tidak perlu instal di tiap perangkat.</p></div></div>
+    <span class="muncul b-label">KEAMANAN DATA</span>
+    <h2 id="judulAman" class="muncul">Data pasien tetap milik klinik</h2>
+    <div class="b-grid b-aman"><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="m8 3 6 10H2M16 3l-6 10 4 7"/></svg></span><b>Data di Google klinik sendiri</b><p>Database dan arsip tersimpan di Google Sheets & Drive akun klinik. Bukan di server kami.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><b>Hak akses per peran</b><p>Pemilik, dokter, perawat dan kasir hanya membuka menu sesuai tugasnya.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><b>Jejak audit</b><p>Perubahan penting tercatat: siapa, kapan, dan apa yang diubah.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M12 12v9M9 18l3 3 3-3"/></svg></span><b>Cadangan otomatis harian</b><p>Cadangan tersimpan di Drive klinik dan bisa dipulihkan.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Bantuan hanya dengan izin</b><p>Tim KGK hanya bisa masuk bila Pemilik menyalakan Akses Bantuan, berbatas waktu dan bisa dicabut.</p></div><div class="b-kartu muncul"><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><b>HP, tablet & PC</b><p>Dibuka dari browser. Tidak perlu instal di tiap perangkat.</p></div></div>
   </section>
 
   <section class="b-bagian" aria-labelledby="judulLangkah">
-    <span class="b-label">CARA MULAI</span>
-    <h2 id="judulLangkah">Tiga langkah sampai siap dipakai</h2>
-    <ol class="b-langkah"><li><span class="b-no">1</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><b>Pilih paket & pesan</b><p>Isi form singkat di bawah. Nomor pesanan langsung keluar.</p></li><li><span class="b-no">2</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><b>Bayar</b><p>Transfer bank, e-wallet atau QRIS, lalu kirim bukti lewat WhatsApp.</p></li><li><span class="b-no">3</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg></span><b>Terima kode aktivasi</b><p>Kami pasang aplikasi di Google klinik Anda dan kirim kode aktivasi beserta panduan.</p></li></ol>
+    <span class="muncul b-label">CARA MULAI</span>
+    <h2 id="judulLangkah" class="muncul">Tiga langkah sampai siap dipakai</h2>
+    <ol class="b-langkah"><li class="muncul"><span class="b-no">1</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span><b>Pilih paket & pesan</b><p>Isi form singkat di bawah. Nomor pesanan langsung keluar.</p></li><li class="muncul"><span class="b-no">2</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><b>Bayar</b><p>Transfer bank, e-wallet atau QRIS, lalu kirim bukti lewat WhatsApp.</p></li><li class="muncul"><span class="b-no">3</span><span class="b-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg></span><b>Terima kode aktivasi</b><p>Kami pasang aplikasi di Google klinik Anda dan kirim kode aktivasi beserta panduan.</p></li></ol>
   </section>
 
   <section class="b-bagian" id="paket" aria-labelledby="judulPaket">
-    <span class="b-label">PAKET</span>
-    <h2 id="judulPaket">Pilih paket yang sesuai</h2>
+    <span class="muncul b-label">PAKET</span>
+    <h2 id="judulPaket" class="muncul">Pilih paket yang sesuai</h2>
     <div id="bPaket" class="b-paket"><p class="b-redup">Memuat…</p></div>
   </section>
 
   <section class="b-bagian" id="pesan" aria-labelledby="judulPesan">
-    <span class="b-label">PESAN</span>
+    <span class="muncul b-label">PESAN</span>
     <h2 id="judulPesan">Pesan sekarang</h2>
     <div id="bPesanIsi"></div>
   </section>
 
   <section class="b-bagian" id="faq" aria-labelledby="judulFaq">
-    <span class="b-label">FAQ</span>
-    <h2 id="judulFaq">Pertanyaan yang sering ditanyakan</h2>
+    <span class="muncul b-label">FAQ</span>
+    <h2 id="judulFaq" class="muncul">Pertanyaan yang sering ditanyakan</h2>
     <div class="b-faq"><details><summary>Apakah perlu komputer atau server khusus?</summary><p>Tidak. KGK Basic berjalan di Google Sheets dan Google Drive. Cukup akun Google klinik dan browser di HP, tablet atau PC.</p></details><details><summary>Di mana data pasien disimpan?</summary><p>Di akun Google milik klinik sendiri. Kami tidak menyimpan data pasien. Laporan ke kami hanya berisi versi aplikasi, kuota dan status cadangan.</p></details><details><summary>Apa beda Lite dan Premium?</summary><p>Lite sekali bayar untuk praktik kecil: rekam medis, odontogram, resep, kasir, laporan dan stok dasar. Premium berlangganan dan membuka semua modul yang sudah dirilis, termasuk SDM, penggajian dan keuangan klinik.</p></details><details><summary>Kalau internet atau lisensi bermasalah, apakah aplikasi terkunci?</summary><p>Tidak. Masalah lisensi atau jaringan ke portal kami tidak memutus akses rekam medis klinik.</p></details><details><summary>Bisa naik dari Lite ke Premium?</summary><p>Bisa, tanpa instal ulang dan tanpa kehilangan data.</p></details><details><summary>Bagaimana kalau butuh bantuan?</summary><p>Hubungi kami lewat WhatsApp. Bila perlu, Pemilik klinik bisa menyalakan Akses Bantuan supaya tim kami bisa membantu langsung, lalu mencabutnya kapan saja.</p></details></div>
   </section>
 </main>
 <a class="b-wa-melayang" id="bWaMelayang" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg></a>
 <footer class="b-kaki"><span id="bKaki">© KGK</span></footer>
 <div class="b-toast" id="bToast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="./beli.js?v=1.3.0"></script>
+<script type="module" src="./beli.js?v=1.4.0"></script>
 </body>
 </html>
