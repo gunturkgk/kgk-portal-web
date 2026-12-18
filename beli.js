@@ -9,10 +9,10 @@ const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const TEMA = { biru: ['#17345c', '#3284e8'], laut: ['#0b4a5e', '#14a3b8'], hijau: ['#0f4d3c', '#22a37a'], ungu: ['#3b2463', '#8b5cf6'], marun: ['#5c1a2b', '#e0566f'], cokelat: ['#4a3222', '#d08a3c'], grafit: ['#1f2937', '#3b82f6'] };
 const warnaOk = (w) => /^#[0-9a-f]{6}$/i.test(w || '');
 
-const DEMO_TOKO = { nama_portal: 'KGK', buka: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', ewallet: { dana: '081200000000', gopay: '081200000000', atas_nama: 'Contoh Nama' }, qris: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z" fill="#000"/><path d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z" fill="#fff"/><path d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 2h1v3h-1zM9 9h3v1H9zM13 10h2v2h-2zM10 13h4v1h-4zM16 14h3v3h-3zM12 17h2v2h-2z" fill="#000"/><text x="10.5" y="11.5" font-size="2" text-anchor="middle" fill="#c00">CONTOH</text></svg>'), paket: [
+const DEMO_TOKO = { nama_portal: 'KGK', buka: true, ada_voucher: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', ewallet: { dana: '081200000000', gopay: '081200000000', atas_nama: 'Contoh Nama' }, qris: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z" fill="#000"/><path d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z" fill="#fff"/><path d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 2h1v3h-1zM9 9h3v1H9zM13 10h2v2h-2zM10 13h4v1h-4zM16 14h3v3h-3zM12 17h2v2h-2z" fill="#000"/><text x="10.5" y="11.5" font-size="2" text-anchor="middle" fill="#c00">CONTOH</text></svg>'), paket: [
   { kode: 'LITE', nama: 'KGK Basic Lite (sekali bayar)', harga_rp: 1250000, bulan: null, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
   { kode: 'PREMIUM_BULANAN', nama: 'KGK Basic Premium bulanan', harga_rp: 299000, bulan: 1, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
-  { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Basic Premium tahunan', harga_rp: 2990000, bulan: 12, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
+  { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Basic Premium tahunan', harga_rp: 2990000, harga_coret: 3588000, label_promo: 'Hemat 2 bulan', bulan: 12, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
 
 async function rpc(nama, arg) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nama}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(arg || {}) });
@@ -38,27 +38,50 @@ function terapkanTema() {
 function gambarPaket() {
   const el = $('#bPaket');
   if (!T.buka || !T.paket.length) { el.innerHTML = '<div class="b-kotak b-tutup" style="grid-column:1/-1"><h3>Segera hadir</h3><p class="b-redup">Harga dan pemesanan online belum dibuka.' + (T.whatsapp ? ' Silakan tanya lewat WhatsApp.' : '') + '</p></div>'; return; }
-  el.innerHTML = T.paket.map((p) => `<article class="b-kartu-paket${p.kode === 'PREMIUM_TAHUNAN' ? ' unggul' : ''}"><h3>${esc(p.nama)}</h3><div class="b-harga">${rp(p.harga_rp)}<small>${satuan(p)}</small></div><p>${esc(p.keterangan || '')}</p><a class="b-btn b-btn-utama" href="#pesan" data-pilih="${esc(p.kode)}">Pilih paket ini</a></article>`).join('');
+  el.innerHTML = T.paket.map((p) => `<article class="b-kartu-paket${p.kode === 'PREMIUM_TAHUNAN' ? ' unggul' : ''}">${p.label_promo ? `<span class="b-promo">${esc(p.label_promo)}</span>` : ''}<h3>${esc(p.nama)}</h3>${p.harga_coret ? `<div class="b-coret"><s>${rp(p.harga_coret)}</s><span>-${Math.round((1 - p.harga_rp / p.harga_coret) * 100)}%</span></div>` : ''}<div class="b-harga">${rp(p.harga_rp)}<small>${satuan(p)}</small></div><p>${esc(p.keterangan || '')}</p><a class="b-btn b-btn-utama" href="#pesan" data-pilih="${esc(p.kode)}">Pilih paket ini</a></article>`).join('');
 }
 function gambarForm(pilih) {
   const el = $('#bPesanIsi');
   if (!T.buka || !T.paket.length) { el.innerHTML = `<div class="b-kotak b-tutup"><p class="b-redup">Pemesanan online belum dibuka.</p>${T.whatsapp ? `<a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, 'Halo, saya ingin memesan KGK Basic.'))}" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>` : ''}</div>`; return; }
   const k = pilih || T.paket[0].kode;
   el.innerHTML = `<form class="b-kotak" id="bForm" novalidate><div class="b-form">
-    <div class="penuh b-pilih-paket" role="radiogroup" aria-label="Paket">${T.paket.map((p) => `<label><input type="radio" name="paket" value="${esc(p.kode)}"${p.kode === k ? ' checked' : ''}><span>${esc(p.nama)}</span><b>${rp(p.harga_rp)}</b></label>`).join('')}</div>
+    <div class="penuh b-pilih-paket" role="radiogroup" aria-label="Paket">${T.paket.map((p) => `<label><input type="radio" name="paket" value="${esc(p.kode)}"${p.kode === k ? ' checked' : ''}><span>${esc(p.nama)}${p.label_promo ? ` <em class="b-promo kecil">${esc(p.label_promo)}</em>` : ''}</span><span class="b-harga-pilih">${p.harga_coret ? `<s>${rp(p.harga_coret)}</s>` : ''}<b>${rp(p.harga_rp)}</b></span></label>`).join('')}</div>
     <label>Nama klinik / praktik<input name="klinik" required minlength="3" maxlength="120" autocomplete="organization"></label>
     <label>Nama pemilik<input name="pemilik" required minlength="2" maxlength="100" autocomplete="name"></label>
     <label>Nomor WhatsApp<input name="wa" required inputmode="tel" maxlength="20" placeholder="08xx" autocomplete="tel"></label>
     <label>Email (akun Google klinik)<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="klinik@gmail.com"></label>
     <label class="penuh">Kota<input name="kota" required maxlength="80" autocomplete="address-level2"></label>
+    ${T.ada_voucher ? `<div class="penuh b-voucher"><label>Kode voucher (opsional)<span class="b-voucher-baris"><input name="voucher" maxlength="30" autocomplete="off" placeholder="Punya kode voucher?" style="text-transform:uppercase"><button type="button" class="b-btn b-btn-biasa" id="bPakaiV">Pakai</button></span></label><p id="bInfoV" class="b-info-v" role="status"></p></div>` : ''}
+    <div class="penuh b-ringkas" id="bRingkas"></div>
     <label class="penuh b-setuju"><input type="checkbox" name="setuju" required><span>Data di atas benar. Saya akan transfer sesuai total lalu konfirmasi lewat WhatsApp.</span></label>
   </div><p class="b-galat" id="bGalat" role="alert"></p><div class="b-aksi"><button class="b-btn b-btn-utama" type="submit" id="bKirim">Kirim pesanan</button></div></form>`;
 }
+let VOUCHER = null;
+const paketDipilih = () => T.paket.find((x) => x.kode === document.querySelector('#bForm input[name="paket"]:checked')?.value);
+function gambarRingkas() {
+  const el = $('#bRingkas'), p = paketDipilih(); if (!el || !p) return;
+  const d = VOUCHER && VOUCHER.paket === p.kode ? VOUCHER.diskon_rp : 0;
+  el.innerHTML = `<div><span>${esc(p.nama)}</span><b>${rp(p.harga_rp)}</b></div>${d ? `<div class="hemat"><span>Voucher ${esc(VOUCHER.kode)}</span><b>−${rp(d)}</b></div>` : ''}<div class="total"><span>Total bayar</span><b>${rp(p.harga_rp - d)}</b></div>`;
+}
+async function cekVoucher() {
+  const fm = $('#bForm'), kode = (fm.elements.voucher?.value || '').trim().toUpperCase(), info = $('#bInfoV'), p = paketDipilih();
+  VOUCHER = null; info.className = 'b-info-v';
+  if (!kode) { info.textContent = ''; gambarRingkas(); return true; }
+  info.textContent = 'Memeriksa…';
+  try {
+    const r = DEMO ? (kode === 'FOUNDING12' && p.kode === 'PREMIUM_TAHUNAN' ? { ok: true, kode, diskon_rp: Math.min(1000000, Math.floor(p.harga_rp * 0.33)), pesan: 'Voucher dipakai' } : { ok: false, pesan: 'Kode voucher tidak ditemukan atau tidak berlaku untuk paket ini.' }) : await rpc('cek_voucher', { p_kode: kode, p_paket_harga: p.kode });
+    if (!r || !r.ok) { info.textContent = (r && r.pesan) || 'Voucher tidak bisa dipakai.'; info.classList.add('gagal'); gambarRingkas(); return false; }
+    VOUCHER = { kode: r.kode || kode, diskon_rp: r.diskon_rp, paket: p.kode }; info.textContent = '✓ Hemat ' + rp(r.diskon_rp); info.classList.add('ok'); gambarRingkas(); return true;
+  } catch (er) { info.textContent = er.message; info.classList.add('gagal'); gambarRingkas(); return false; }
+}
+document.addEventListener('click', (e) => { if (e.target.id === 'bPakaiV') cekVoucher(); });
+document.addEventListener('change', (e) => { if (e.target.name === 'paket' && e.target.closest('#bForm')) { if ($('#bForm').elements.voucher?.value) cekVoucher(); else gambarRingkas(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'voucher') { e.preventDefault(); cekVoucher(); } });
 function gambarSukses(r, f) {
   const p = T.paket.find((x) => x.kode === f.paket) || {};
-  const teks = `Halo, saya sudah memesan KGK Basic.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\nTotal: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
+  const teks = `Halo, saya sudah memesan KGK Basic.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\n${r.diskon_rp ? 'Voucher: ' + r.voucher + ' (-' + rp(r.diskon_rp) + ')\n' : ''}Total: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
   $('#bPesanIsi').innerHTML = `<div class="b-kotak"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
-    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}. Silakan bayar <b>${rp(r.harga_rp)}</b> lewat salah satu cara berikut:</p>
+    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}. Silakan bayar <b>${rp(r.harga_rp)}</b> lewat salah satu cara berikut:</p>
     ${T.bank && T.rekening ? `<div class="b-rek"><span class="b-rek-judul">Transfer bank</span><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i><span>Jumlah</span><b>${rp(r.harga_rp)}</b><button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin</button></div>` : `<p>Total: <b>${rp(r.harga_rp)}</b></p>`}
     ${adaEw() ? `<div class="b-ew"><b>Bayar lewat e-wallet</b>${EWALLET.filter(([k]) => T.ewallet[k]).map(([k, n]) => `<div class="b-ew-baris"><i class="ew ew-${k}">${n.slice(0, 1)}</i><span>${n}</span><b>${esc(T.ewallet[k])}</b><button class="b-salin" type="button" data-salin="${esc(T.ewallet[k])}">Salin</button></div>`).join('')}${T.ewallet.atas_nama ? `<small>Atas nama ${esc(T.ewallet.atas_nama)}</small>` : ''}</div>` : ''}
     ${T.qris ? `<div class="b-qris"><b>Bayar dengan QRIS</b><img src="${esc(T.qris)}" alt="Kode QRIS pembayaran"><small>Masukkan nominal ${rp(r.harga_rp)} saat membayar.</small><a class="b-btn b-btn-biasa" href="${esc(T.qris)}" download="QRIS-${esc(r.nomor)}.png">Simpan gambar QRIS</a></div>` : ''}
@@ -68,7 +91,7 @@ function gambarSukses(r, f) {
   $('#pesan').scrollIntoView({ block: 'start' });
 }
 document.addEventListener('click', async (e) => {
-  const p = e.target.closest('[data-pilih]'); if (p) gambarForm(p.dataset.pilih);
+  const p = e.target.closest('[data-pilih]'); if (p) { VOUCHER = null; gambarForm(p.dataset.pilih); gambarRingkas(); }
   const s = e.target.closest('[data-salin]');
   if (s) { try { await navigator.clipboard.writeText(s.dataset.salin); toast('Tersalin'); } catch { toast(s.dataset.salin); } }
 });
@@ -79,10 +102,13 @@ document.addEventListener('submit', async (e) => {
   const f = { paket: fm.querySelector('input[name="paket"]:checked')?.value, klinik: v('klinik'), pemilik: v('pemilik'), wa: v('wa'), email: v('email'), kota: v('kota') };
   const wa = f.wa.replace(/[^0-9]/g, '');
   if (!fm.checkValidity() || wa.length < 9) { g.textContent = !fm.elements.setuju.checked ? 'Centang pernyataan di bawah form.' : wa.length < 9 && f.wa ? 'Nomor WhatsApp belum benar.' : 'Lengkapi semua isian (email harus valid).'; fm.reportValidity(); return; }
+  const kodeV = (fm.elements.voucher?.value || '').trim().toUpperCase();
+  if (kodeV && !(VOUCHER && VOUCHER.kode === kodeV && VOUCHER.paket === f.paket) && !(await cekVoucher())) { g.textContent = 'Periksa kode voucher, atau kosongkan isiannya.'; return; }
   g.textContent = ''; b.disabled = true; b.textContent = 'Mengirim…';
   try {
-    const r = DEMO ? { nomor: 'PSN-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), paket: T.paket.find((x) => x.kode === f.paket).nama, harga_rp: T.paket.find((x) => x.kode === f.paket).harga_rp }
-      : await rpc('buat_pesanan', { p_nama_klinik: f.klinik, p_nama_pemilik: f.pemilik, p_whatsapp: f.wa, p_email: f.email, p_kota: f.kota, p_paket_harga: f.paket, p_sumber: 'website' + (document.referrer ? ' · ' + new URL(document.referrer).hostname : '') });
+    const pd = T.paket.find((x) => x.kode === f.paket), dd = kodeV && VOUCHER ? VOUCHER.diskon_rp : 0;
+    const r = DEMO ? { nomor: 'PSN-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), paket: pd.nama, harga_rp: pd.harga_rp - dd, harga_normal_rp: pd.harga_rp, diskon_rp: dd, voucher: dd ? kodeV : null }
+      : await rpc('buat_pesanan', { p_nama_klinik: f.klinik, p_nama_pemilik: f.pemilik, p_whatsapp: f.wa, p_email: f.email, p_kota: f.kota, p_paket_harga: f.paket, p_voucher: kodeV || null, p_sumber: 'website' + (document.referrer ? ' · ' + new URL(document.referrer).hostname : '') });
     gambarSukses(r, f);
   } catch (er) { g.textContent = er.message; b.disabled = false; b.textContent = 'Kirim pesanan'; }
 });
@@ -91,7 +117,7 @@ document.addEventListener('submit', async (e) => {
   try { T = DEMO ? DEMO_TOKO : await rpc('toko_publik'); } catch { T = null; }
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   T.paket = T.paket || [];
-  terapkanTema(); gambarPaket(); gambarForm(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+  terapkanTema(); gambarPaket(); gambarForm(); gambarRingkas(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
 })();
 
 // Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).

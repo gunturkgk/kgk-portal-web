@@ -553,3 +553,7 @@ body.di-masuk main{padding:0}
 .sub-judul{display:flex;align-items:center;gap:8px}.sub-judul svg{width:18px;height:18px;color:var(--accent)}
 .ew{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;flex:none}
 .ew-dana{background:#118eea}.ew-ovo{background:#4c3494}.ew-gopay{background:#00aa13}.ew-shopeepay{background:#ee4d2d}
+.kode-v{font-family:ui-monospace,monospace;letter-spacing:.5px}
+.btn.kecil{min-height:34px;padding:0 10px;font-size:12px}
+.pilih-paket-v{display:flex;flex-direction:column;gap:6px;padding:8px 0}.pilih-paket-v label{display:flex;align-items:center;gap:8px;font-weight:600}
+.pilih-paket-v input{width:18px;height:18px;accent-color:var(--accent)}
