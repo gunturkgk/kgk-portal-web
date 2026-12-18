@@ -557,3 +557,18 @@ body.di-masuk main{padding:0}
 .btn.kecil{min-height:34px;padding:0 10px;font-size:12px}
 .pilih-paket-v{display:flex;flex-direction:column;gap:6px;padding:8px 0}.pilih-paket-v label{display:flex;align-items:center;gap:8px;font-weight:600}
 .pilih-paket-v input{width:18px;height:18px;accent-color:var(--accent)}
+/* V1.6 Banyak produk */
+.grid-produk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px;align-items:start}
+.produk-kartu{border-top:4px solid var(--warna-produk,var(--brand))}
+.produk-kepala{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--garis)}
+.produk-kepala b{display:block;font-size:17px;color:var(--brand)}
+.produk-kepala small{display:block;color:var(--redup);font-size:12px;line-height:1.4}
+.produk-ikon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--warna-produk,var(--brand)) 14%,#fff);color:var(--warna-produk,var(--brand))}
+.produk-ikon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.produk-angka{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px;font-size:13px;color:var(--redup);border-bottom:1px solid var(--garis)}
+.produk-angka span{display:inline-flex;align-items:center;gap:5px}.produk-angka b{color:var(--teks)}.produk-angka svg{width:14px;height:14px}
+.produk-kartu tr.mati{opacity:.55}
+.form-paket{background:#f7f9fc;border-top:1px solid var(--garis)}
+.grup-paket{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:13px;color:var(--brand)}
+.isian textarea{font:inherit;padding:10px 12px;border:1px solid var(--garis-kuat);border-radius:10px;resize:vertical;min-height:60px}
+.isian input[type=color]{height:44px;padding:4px;cursor:pointer}
