@@ -697,3 +697,9 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 @media (max-width:480px){.tp-panjang{display:none}.tp-pendek{display:inline}.tab-pesan button{flex:1 1 0;min-width:0}}
 .kode-dialog-tutup{display:flex}
 .kode-dialog-tutup .btn{flex:0 0 auto!important;margin-left:auto}
+
+.tutup-x{margin-left:auto;flex:none;width:36px;height:36px;border:0;border-radius:10px;background:var(--merah);color:#fff;display:grid;place-items:center;cursor:pointer}
+.tutup-x:hover{filter:brightness(1.1)}
+.tutup-x svg{width:18px!important;height:18px!important;fill:none;stroke:currentColor;stroke-width:2.8!important;stroke-linecap:round}
+.kode-dialog-isi{padding-bottom:20px}
+.btn.tersalin{background:var(--hijau)!important;border-color:var(--hijau)!important;color:#fff!important}

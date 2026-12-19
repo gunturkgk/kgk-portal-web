@@ -367,14 +367,13 @@ async function lihatKode(id) {
   if (DEMO) { const c = S.kode.find((x) => x.id === id) || {}; k = { id, kode: 'KGK-DEMO12-CONTOH-ABCDEF-12' + (c.akhiran || 'AB').slice(-2), berlaku_sampai: c.berlaku_sampai, dipakai_pada: c.dipakai_pada, klinik: namaKlinik(c.klinik_id) }; }
   else { await muatPemasangUrl(); k = await rpc('admin_lihat_kode', { p_kode: id }); }
   const d = document.createElement('dialog'); d.className = 'tanya kode-dialog';
-  d.innerHTML = `<div class="tanya-kepala">${ik('kunci')}<h2>Kode aktivasi · ${esc(k.klinik)}</h2></div>
+  d.innerHTML = `<div class="tanya-kepala">${ik('kunci')}<h2>Kode aktivasi · ${esc(k.klinik)}</h2><button type="button" class="tutup-x" data-tutup-dialog aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="kode-dialog-isi"><div class="kode-besar">${esc(k.kode)}</div>
     <p>${k.dipakai_pada ? `Sudah dipakai ${tglJam(k.dipakai_pada)}.` : `Berlaku sampai ${tglJam(k.berlaku_sampai)}.`} Kirim hanya ke pembeli klinik ini.</p>
-    <div class="baris-tombol"><button class="btn btn-utama" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${k.dipakai_pada ? '' : pesanPemasangan(k).replace('btn-kaca', 'btn-garis')}</div></div>
-    <form method="dialog" class="baris-tombol kode-dialog-tutup"><button class="btn btn-garis" value="tutup">Tutup</button></form>`;
+    <div class="baris-tombol"><button class="btn btn-utama" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${k.dipakai_pada ? '' : pesanPemasangan(k).replace('btn-kaca', 'btn-garis')}</div></div>`;
   document.body.appendChild(d);
   d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-tutup-dialog]')) d.close(); });
   d.showModal();
 }
 document.addEventListener('click', async (e) => {
@@ -1127,7 +1126,14 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const salin = e.target.closest('[data-salin]');
-  if (salin) { await navigator.clipboard.writeText(salin.dataset.salin); toast('Kode disalin.'); }
+  if (salin) {
+    await navigator.clipboard.writeText(salin.dataset.salin);
+    if (salin.closest('dialog')) { // toast tertutup jendela: tampilkan tanda di tombolnya
+      if (!salin.dataset.asli) salin.dataset.asli = salin.innerHTML;
+      salin.innerHTML = `${ik('centang')}Tersalin`; salin.classList.add('tersalin');
+      clearTimeout(salin._t); salin._t = setTimeout(() => { salin.innerHTML = salin.dataset.asli; salin.classList.remove('tersalin'); }, 2000);
+    } else toast(/^KGK-/.test(salin.dataset.salin) ? 'Kode disalin.' : 'Disalin.');
+  }
 });
 document.addEventListener('submit', async (e) => {
   if (e.target.id === 'formTim') {
