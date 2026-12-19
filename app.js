@@ -380,7 +380,15 @@ async function lihatKode(id) {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-lihat-kode]'); if (!b) return;
   b.disabled = true;
-  try { await lihatKode(b.dataset.lihatKode); } catch (er) { toast(er.message, true); } finally { b.disabled = false; }
+  try { await lihatKode(b.dataset.lihatKode); } catch (er) {
+    const c = S.kode.find((x) => x.id === b.dataset.lihatKode);
+    if (!/tidak tersimpan/.test(er.message) || !c || c.dipakai_pada) { toast(er.message, true); return; }
+    if (!(await tanya({ judul: 'Kode lama tidak tersimpan', teks: `Kode untuk ${namaKlinik(c.klinik_id)} dibuat sebelum fitur Lihat kode ada, jadi portal tidak bisa menampilkannya. Buat kode baru? Kode lama otomatis dicabut, dan kode baru bisa dilihat lagi kapan saja.`, ya: 'Buat kode baru', ikon: 'kunci' }))) return;
+    try {
+      const k = await rpc('admin_buat_kode', { p_klinik: c.klinik_id, p_bulan: null, p_hari_berlaku: 14 });
+      await muat(); await router(); pilihTabPesanan('kode'); await lihatKode(k.id); toast('Kode baru dibuat. Kode lama dicabut.');
+    } catch (er2) { toast(er2.message, true); }
+  } finally { b.disabled = false; }
 });
 function halPesanan() {
   const baru = S.pesanan.filter((p) => p.status === 'BARU');
