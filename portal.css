@@ -606,3 +606,41 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 @media (max-width:480px){dialog.tanya .baris-tombol .btn{flex:1 1 0}}
 .isian input[type=file]{padding:8px;cursor:pointer}
 .isian input[type=file]::file-selector-button{font:inherit;font-weight:700;margin-right:12px;padding:8px 14px;border-radius:10px;border:1px solid var(--garis);background:var(--biru-l);color:var(--brand);cursor:pointer}
+
+/* V1.7.5 · halaman Rilis Aplikasi */
+.rilis-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+.rilis-grid>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rilis-grid .kartu{margin:0}
+.rilis-daftar{display:flex;flex-direction:column}
+.rilis-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--garis)}
+.rilis-item:first-child{border-top:0}
+.rilis-item.aktif{background:color-mix(in srgb,var(--hijau-l) 55%,#fff)}
+.rilis-ik{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--biru-l);color:var(--brand)}
+.rilis-item.aktif .rilis-ik{background:var(--hijau-l);color:var(--hijau)}
+.rilis-ik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rilis-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rilis-info b{font-size:15px}
+.rilis-info small{color:var(--redup);font-size:12.5px;overflow-wrap:anywhere}
+.rilis-form{display:flex;flex-direction:column;gap:12px}
+.rilis-form .isian{margin:0}
+.btn.lebar{width:100%;justify-content:center}
+.status-baris{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.unggah-zona{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 14px;border:2px dashed var(--garis-kuat);border-radius:14px;background:var(--biru-l);color:var(--brand);cursor:pointer;transition:border-color .15s,background .15s}
+.unggah-zona:hover,.unggah-zona:focus-within{border-color:var(--accent)}
+.unggah-zona.terisi{border-style:solid;border-color:var(--hijau);background:var(--hijau-l);color:var(--hijau)}
+.unggah-zona input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.unggah-zona b{overflow-wrap:anywhere}
+.unggah-zona small{color:var(--redup)}
+.unggah-ik{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff}
+.unggah-ik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.progres-rilis{font-size:13px;color:var(--brand);font-weight:700}
+.progres-rilis:empty{display:none}
+@media (max-width:1023px){.rilis-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .rilis-item{grid-template-columns:36px minmax(0,1fr) auto;padding:12px 14px;gap:10px}
+  .rilis-ik{width:36px;height:36px}
+  .rilis-item .btn{grid-column:2 / -1;justify-self:start}
+}
+.rilis-grid{margin-top:14px}
+@media (max-width:480px){#isiRilis .kpi b{font-size:14px!important;text-overflow:clip}}
+@media (min-width:481px) and (max-width:1023px){#isiRilis .kpi b{font-size:18px!important}}
