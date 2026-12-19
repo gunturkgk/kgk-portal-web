@@ -96,6 +96,7 @@ const MENU_DASAR = [
   { kunci: 'kode', ikon: 'kunci', label: 'Kode' },
   { kunci: 'toko', ikon: 'web', label: 'Website & Toko', pemilik: true },
   { kunci: 'produk', ikon: 'kotak', label: 'Produk', pemilik: true },
+  { kunci: 'rilis', ikon: 'server', label: 'Rilis Aplikasi', pemilik: true },
   { kunci: 'tiket', ikon: 'wa', label: 'Tiket Bantuan' },
   { kunci: 'bantuan', ikon: 'perisai', label: 'Akses Bantuan', pemilik: true },
   { kunci: 'tim', ikon: 'tim', label: 'Tim', atur: true },
@@ -486,7 +487,7 @@ async function router() {
   gambarMenu(hal);
   const isi = $('#isi');
   try {
-    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tiket' ? halTiket() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : hal === 'toko' ? halToko() : hal === 'produk' ? halProduk() : halRingkasan();
+    isi.innerHTML = hal === 'klinik' && id ? await halDetail(id) : hal === 'klinik' ? halKlinik() : hal === 'pesanan' || hal === 'kode' ? halPesanan() : hal === 'bantuan' ? halBantuan() : hal === 'tiket' ? halTiket() : hal === 'tim' ? halTim() : hal === 'pengaturan' ? halPengaturan() : hal === 'toko' ? halToko() : hal === 'produk' ? halProduk() : hal === 'rilis' ? halRilis() : halRingkasan();
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   gambarNotif(); tutupPanel();
   window.scrollTo(0, 0);
@@ -570,6 +571,84 @@ document.addEventListener('click', async (e) => {
       $('#formVoucher').innerHTML = isiVoucher(); toast(cari(k) ? 'Voucher sudah pernah dipakai, jadi dimatikan (tidak dihapus).' : 'Voucher ' + k + ' dihapus.');
     }
   } catch (er) { toast('Gagal: ' + er.message, true); }
+});
+// ---------------------------------------------------------------- rilis aplikasi & Halaman Pemasangan (V1.7.4)
+let RILIS = null;
+function isiRilis() {
+  if (!RILIS) return '<div class="kosong">Memuat…</div>';
+  if (RILIS.galat) return `<div class="kosong">${esc(RILIS.galat)}</div>`;
+  const d = RILIS.daftar || [];
+  const tabel = d.length ? `<div class="gulir"><table><thead><tr><th class="kiri">Versi</th><th>Diunggah</th><th class="kanan">Berkas</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${d.map((r) => `<tr>
+      <td class="kiri"><b>${esc(r.versi)}</b><small>${esc(r.catatan || r.produk)}</small></td><td>${tglJam(r.dibuat_pada)}</td>
+      <td class="kanan">${r.berkas}<small>${Number(r.ukuran_kb || 0).toLocaleString('id-ID')} KB</small></td>
+      <td><span class="chip ${r.aktif ? 'hijau' : ''}">${r.aktif ? 'Aktif' : 'Belum aktif'}</span></td>
+      <td><button type="button" class="btn btn-garis kecil" data-rilis-aktif="${r.id}" data-nilai="${r.aktif ? '0' : '1'}">${r.aktif ? 'Matikan' : 'Aktifkan'}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada rilis. Unggah rilis.json di bawah.</div>';
+  const unggah = `<form class="isi-kartu" id="formRilis">
+    <h3 class="sub-judul" style="margin-top:0">${ik('plus')}Unggah rilis baru</h3>
+    <div class="grid-2 rata">
+      <label class="isian">Berkas rilis.json<input type="file" name="berkas" accept=".json,application/json" required></label>
+      <label class="isian">Catatan untuk klinik (opsional)<input name="catatan" maxlength="300" placeholder="mis. Perbaikan tampilan & tombol baru"></label>
+    </div>
+    <small class="redup">Rilis baru belum dipakai sampai kamu tekan Aktifkan. Rilis aktif terbaru dipakai untuk pemasangan baru dan tombol Perbarui di aplikasi klinik.</small>
+    <div id="progresRilis" class="redup" aria-live="polite"></div>
+    <div class="baris-tombol"><button type="submit" class="btn btn-utama">${ik('centang')}Unggah</button></div></form>`;
+  const pemasang = `<form class="isi-kartu" id="formPemasang">
+    <label class="isian"><span class="lbl-ik">${ik('web')}Alamat Halaman Pemasangan KGK</span><input name="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(RILIS.url || '')}"></label>
+    <small class="redup">Alamat ini dipakai di tombol "Salin pesan untuk pembeli" dan tombol Perbarui di aplikasi klinik.</small>
+    <div class="baris-tombol"><button type="submit" class="btn btn-garis">${ik('centang')}Simpan alamat</button></div></form>`;
+  return kartu('server', 'Rilis aplikasi', tabel + unggah, '', 'tegas') + kartu('web', 'Halaman Pemasangan', pemasang);
+}
+function halRilis() {
+  if (!pemilik()) return '<div class="kosong">Menu ini khusus Pemilik portal.</div>';
+  muatRilis();
+  return hero({ judul: 'Rilis Aplikasi', sub: 'Unggah versi aplikasi untuk pembeli. Pembeli memasang lewat Halaman Pemasangan, dan klinik lama memperbarui lewat tombol Perbarui aplikasi.' }) + `<div id="isiRilis">${isiRilis()}</div>`;
+}
+const gambarRilis = () => { const el = $('#isiRilis'); if (el) el.innerHTML = isiRilis(); };
+async function muatRilis() {
+  if (DEMO) { RILIS = { daftar: [{ id: 1, produk: 'kgk-basic', versi: 'V1.6.711.148', catatan: 'Contoh rilis demo', aktif: true, dibuat_pada: new Date().toISOString(), berkas: 91, ukuran_kb: 6205 }], url: 'https://script.google.com/macros/s/CONTOH-PEMASANG/exec' }; return setTimeout(gambarRilis); }
+  try {
+    const [a, b] = await Promise.all([sb.rpc('admin_rilis'), sb.rpc('rilis_info', { p_produk: 'kgk-basic' })]);
+    const jumlah = (RILIS && RILIS.jumlah) || {};
+    RILIS = a.error ? { galat: 'Fitur rilis belum terpasang di database portal.' } : { daftar: a.data || [], url: (b.data && b.data.pemasang_url) || '', jumlah };
+  } catch (er) { RILIS = { galat: er.message }; }
+  gambarRilis();
+}
+document.addEventListener('submit', async (e) => {
+  const f = e.target;
+  if (f.id === 'formPemasang') {
+    e.preventDefault();
+    const url = f.elements.url.value.trim();
+    if (url && !/^https:\/\/script\.google\.com\/[A-Za-z0-9/_.-]{10,200}$/.test(url)) return toast('Alamat harus diawali https://script.google.com/', true);
+    try { const r = await rpc('admin_pemasang_url', { p_url: url }); RILIS.url = r.url || ''; PEMASANG_URL = RILIS.url; toast('Alamat Halaman Pemasangan disimpan.'); } catch (er) { toast(er.message, true); }
+    return;
+  }
+  if (f.id !== 'formRilis') return;
+  e.preventDefault();
+  const pr = $('#progresRilis'), tb = f.querySelector('button[type=submit]');
+  let j;
+  try { j = JSON.parse(await f.elements.berkas.files[0].text()); } catch { return toast('Berkas bukan rilis.json yang benar.', true); }
+  const files = Array.isArray(j.files) ? j.files : [];
+  if (!/^V[0-9]+(\.[0-9]+){1,4}$/.test(j.versi || '') || !files.length || !files.some((x) => x.name === 'appsscript' && x.type === 'JSON')) return toast('rilis.json tidak lengkap (versi atau appsscript.json tidak ada).', true);
+  if (DEMO) return toast('Mode demo: unggahan tidak disimpan.');
+  tb.disabled = true;
+  try {
+    const id = await rpc('admin_rilis_mulai', { p_produk: j.produk || 'kgk-basic', p_versi: j.versi, p_catatan: f.elements.catatan.value });
+    for (let i = 0; i < files.length; i++) {
+      pr.textContent = `Mengunggah ${i + 1} dari ${files.length}: ${files[i].name}`;
+      await rpc('admin_rilis_berkas', { p_rilis: id, p_nama: files[i].name, p_jenis: files[i].type, p_isi: files[i].source });
+    }
+    pr.textContent = `${files.length} berkas ${j.versi} terunggah. Tekan Aktifkan kalau sudah siap dipakai pembeli.`;
+    RILIS.jumlah = { ...(RILIS.jumlah || {}), [id]: files.length };
+    await muatRilis();
+    toast('Rilis ' + j.versi + ' terunggah.');
+  } catch (er) { pr.textContent = ''; toast('Gagal unggah: ' + er.message, true); } finally { tb.disabled = false; }
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-rilis-aktif]'); if (!b) return;
+  const id = Number(b.dataset.rilisAktif), nyala = b.dataset.nilai === '1';
+  if (!confirm(nyala ? 'Aktifkan rilis ini? Pemasangan baru dan tombol Perbarui di klinik akan memakai versi ini.' : 'Matikan rilis ini?')) return;
+  if (DEMO) return toast('Mode demo: aksi tidak disimpan.');
+  try { const jml = (RILIS.jumlah || {})[id]; RILIS.daftar = await rpc('admin_rilis_aktif', { p_rilis: id, p_aktif: nyala, p_jumlah: jml == null ? null : jml }); gambarRilis(); toast(nyala ? 'Rilis aktif.' : 'Rilis dimatikan.'); } catch (er) { toast(er.message, true); }
 });
 // ---------------------------------------------------------------- produk (banyak aplikasi)
 const IKON_PRODUK = { gigi: 'Gigi', stetoskop: 'Stetoskop', bayi: 'Ibu & bayi', medis: 'Palang medis', otak: 'Psikologi', aplikasi: 'Aplikasi' };
@@ -931,6 +1010,19 @@ function toast(teks, galat = false) {
   const t = $('#toast'); t.textContent = teks; t.className = 'toast' + (galat ? ' galat' : ''); t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 4000);
 }
+// V1.7.4: pesan siap kirim ke pembeli berisi link Halaman Pemasangan + kode (alamat dari rilis_info).
+let PEMASANG_URL = '';
+async function muatPemasangUrl() {
+  if (DEMO || PEMASANG_URL) return;
+  try { const r = await sb.rpc('rilis_info', { p_produk: 'kgk-basic' }); if (r.data && /^https:\/\/script\.google\.com\//.test(r.data.pemasang_url || '')) PEMASANG_URL = r.data.pemasang_url; } catch { /* abaikan */ }
+}
+function pesanPemasangan(k) {
+  const url = DEMO ? 'https://script.google.com/macros/s/CONTOH-PEMASANG/exec' : PEMASANG_URL;
+  if (!url) return '';
+  const link = url + '?kode=' + encodeURIComponent(k.kode);
+  const teks = `Halo ${k.klinik}, terima kasih sudah membeli KGK Pro Dokter Gigi.\n\nCara memasang (± 3 menit):\n1. Buka link ini di laptop/HP, masuk dengan Gmail klinik: ${link}\n2. Ikuti langkah di layar sampai muncul "Buka aplikasi saya".\n3. Di aplikasi, tekan Siapkan Klinik dan masukkan kode ini: ${k.kode}\n\nKode berlaku sampai ${tglJam(k.berlaku_sampai)}. Butuh bantuan? Balas pesan ini.`;
+  return `<button class="btn btn-kaca" data-salin="${esc(teks)}">${ik('wa')}Salin pesan untuk pembeli</button>`;
+}
 async function rpc(nama, arg) {
   if (DEMO) throw new Error('Mode demo: aksi tidak disimpan.');
   const r = await sb.rpc(nama, arg);
@@ -995,8 +1087,9 @@ document.addEventListener('submit', async (e) => {
     const hasil = await rpc('admin_tandai_lunas', { p_pesanan: f.dataset.id, p_jumlah: jumlah, p_metode: f.metode.value, p_diterima: fmt(Date.now(), { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'), p_referensi: f.ref.value || null });
     let kodeHtml = '';
     if (!hasil.perpanjangan) {
+      await muatPemasangUrl();
       const k = await rpc('admin_buat_kode', { p_klinik: hasil.klinik_id, p_bulan: hasil.bulan || 12, p_hari_berlaku: 14 });
-      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode tampil sekali. Portal hanya menyimpan sidiknya. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin</button></div></section>`;
+      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode tampil sekali. Portal hanya menyimpan sidiknya. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${pesanPemasangan(k)}</div></section>`;
     }
     await muat(); await router();
     if (kodeHtml) $('#kodeBaru').innerHTML = kodeHtml;
