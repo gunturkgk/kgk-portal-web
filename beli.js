@@ -1,6 +1,7 @@
 // Website penjualan KGK Pro Dokter Gigi. Membaca toko_publik() dan membuat pesanan lewat buat_pesanan().
 // Rekening, WhatsApp, harga dan status buka/tutup diatur di Portal Bisnis > Pengaturan > Toko & Pembayaran.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
+import { PROVINSI, KOTA } from './kota-id.js?v=1.7.6';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const $ = (s) => document.querySelector(s);
@@ -54,7 +55,7 @@ function gambarForm(pilih) {
     <label>Nama pemilik<input name="pemilik" required minlength="2" maxlength="100" autocomplete="name"></label>
     <label>Nomor WhatsApp<input name="wa" required inputmode="tel" maxlength="20" placeholder="08xx" autocomplete="tel"></label>
     <label>Email (akun Google klinik)<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="klinik@gmail.com"></label>
-    <label class="penuh">Kota<input name="kota" required maxlength="80" autocomplete="address-level2"></label>
+    <div class="penuh b-kota"><label for="bKota">Kota / kabupaten</label><input id="bKota" name="kota" required maxlength="80" autocomplete="off" placeholder="Ketik nama kota, mis. Singkawang" role="combobox" aria-expanded="false" aria-controls="bKotaDaftar" aria-autocomplete="list"><ul id="bKotaDaftar" class="b-kota-daftar" role="listbox" hidden></ul><small class="b-redup">Pilih dari daftar, atau ketik sendiri kalau tidak ada.</small></div>
     ${T.ada_voucher ? `<div class="penuh b-voucher"><label>Kode voucher (opsional)<span class="b-voucher-baris"><input name="voucher" maxlength="30" autocomplete="off" placeholder="Punya kode voucher?" style="text-transform:uppercase"><button type="button" class="b-btn b-btn-biasa" id="bPakaiV">Pakai</button></span></label><p id="bInfoV" class="b-info-v" role="status"></p></div>` : ''}
     <div class="penuh b-ringkas" id="bRingkas"></div>
     <label class="penuh b-setuju"><input type="checkbox" name="setuju" required><span>Data di atas benar. Saya akan transfer sesuai total lalu konfirmasi lewat WhatsApp.</span></label>
@@ -78,6 +79,35 @@ async function cekVoucher() {
     VOUCHER = { kode: r.kode || kode, diskon_rp: r.diskon_rp, paket: p.kode }; info.textContent = '✓ Hemat ' + rp(r.diskon_rp); info.classList.add('ok'); gambarRingkas(); return true;
   } catch (er) { info.textContent = er.message; info.classList.add('gagal'); gambarRingkas(); return false; }
 }
+// V1.7.6: isian Kota dengan pilihan 514 kabupaten/kota + bisa diketik sendiri.
+const DAFTAR_KOTA = KOTA.map((x) => { const [n, p] = x.split('|'); const nilai = n + ', ' + PROVINSI[+p]; return { n, prov: PROVINSI[+p], nilai, cari: (n.replace(/^(Kab\.|Kota) /, '') + ' ' + nilai).toLowerCase() }; });
+let KOTA_PILIH = -1;
+function gambarKota(inp) {
+  const ul = $('#bKotaDaftar'); if (!ul) return;
+  const q = inp.value.trim().toLowerCase();
+  if (!q) { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
+  const kata = q.split(/\s+/);
+  const hasil = DAFTAR_KOTA.filter((k) => kata.every((w) => k.cari.includes(w)))
+    .sort((a, b) => (a.cari.startsWith(q) ? 0 : 1) - (b.cari.startsWith(q) ? 0 : 1)).slice(0, 8);
+  const sama = hasil.some((k) => k.nilai.toLowerCase() === q);
+  ul.innerHTML = hasil.map((k, i) => `<li role="option" id="bKotaO${i}" data-nilai="${esc(k.nilai)}"><b>${esc(k.n)}</b><small>${esc(k.prov)}</small></li>`).join('') +
+    (sama ? '' : `<li role="option" id="bKotaO${hasil.length}" class="b-kota-sendiri" data-nilai="${esc(inp.value.trim())}"><b>+ Pakai "${esc(inp.value.trim())}"</b><small>Tidak ada di daftar? Tambahkan sendiri</small></li>`);
+  KOTA_PILIH = -1; ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+}
+function pilihKota(li) { const inp = $('#bKota'); inp.value = li.dataset.nilai; $('#bKotaDaftar').hidden = true; inp.setAttribute('aria-expanded', 'false'); }
+document.addEventListener('input', (e) => { if (e.target.id === 'bKota') gambarKota(e.target); });
+document.addEventListener('focusin', (e) => { if (e.target.id === 'bKota' && e.target.value) gambarKota(e.target); });
+document.addEventListener('mousedown', (e) => { const li = e.target.closest('#bKotaDaftar li'); if (li) { e.preventDefault(); pilihKota(li); } });
+document.addEventListener('focusout', (e) => { if (e.target.id === 'bKota') setTimeout(() => { const ul = $('#bKotaDaftar'); if (ul) ul.hidden = true; e.target.setAttribute('aria-expanded', 'false'); }, 120); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.id !== 'bKota') return;
+  const ul = $('#bKotaDaftar'); if (!ul || ul.hidden) return;
+  const li = [...ul.children];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); KOTA_PILIH = (KOTA_PILIH + (e.key === 'ArrowDown' ? 1 : -1) + li.length) % li.length; }
+  else if (e.key === 'Enter' && KOTA_PILIH >= 0) { e.preventDefault(); pilihKota(li[KOTA_PILIH]); return; }
+  else if (e.key === 'Escape') { ul.hidden = true; return; } else return;
+  li.forEach((x, i) => x.classList.toggle('aktif', i === KOTA_PILIH)); e.target.setAttribute('aria-activedescendant', li[KOTA_PILIH].id); li[KOTA_PILIH].scrollIntoView({ block: 'nearest' });
+});
 document.addEventListener('click', (e) => { if (e.target.id === 'bPakaiV') cekVoucher(); });
 document.addEventListener('change', (e) => { if (e.target.name === 'paket' && e.target.closest('#bForm')) { if ($('#bForm').elements.voucher?.value) cekVoucher(); else gambarRingkas(); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'voucher') { e.preventDefault(); cekVoucher(); } });

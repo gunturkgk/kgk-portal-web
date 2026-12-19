@@ -178,3 +178,15 @@ a.b-logo,a.b-nama{color:inherit;text-decoration:none}
 .b-balik{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#ffffff1f;flex:none;margin-right:-2px}
 .b-balik:hover{background:#ffffff33}.b-balik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-weight:800}a.b-nama small{font-size:11px;font-weight:600;opacity:.8}
+
+/* V1.7.6 · pilihan kota */
+.b-kota{position:relative;display:flex;flex-direction:column;gap:6px}
+.b-kota>label{font-weight:600;font-size:13px}
+.b-kota small{font-size:12px}
+.b-kota-daftar{position:absolute;left:0;right:0;top:76px;z-index:30;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--garis);border-radius:12px;box-shadow:0 14px 34px rgba(15,35,65,.18);max-height:300px;overflow:auto}
+.b-kota-daftar li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;min-height:44px}
+.b-kota-daftar li b{font-weight:600;font-size:14.5px}
+.b-kota-daftar li small{color:var(--redup);text-align:right;flex:none;max-width:45%}
+.b-kota-daftar li:hover,.b-kota-daftar li.aktif{background:color-mix(in srgb,var(--accent) 12%,#fff)}
+.b-kota-daftar li.b-kota-sendiri{border-top:1px dashed var(--garis);margin-top:4px;color:var(--brand)}
+@media(max-width:480px){.b-kota-daftar li{flex-direction:column;gap:2px}.b-kota-daftar li small{text-align:left;max-width:none}}
