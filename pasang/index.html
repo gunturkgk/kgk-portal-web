@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17345c">
+<meta name="robots" content="noindex">
+<title>Pasang KGK Pro · KGK Production</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef3f9;color:#23354b;min-height:100vh;display:flex;flex-direction:column}
+header{background:#17345c;color:#fff;padding:16px 20px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px;margin-top:2px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.kartu{background:#fff;border:1px solid #dce5f0;border-radius:16px;padding:26px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 8px 24px #17345c14}
+h1{font-size:20px;margin:0 0 8px;color:#17345c}p{margin:8px 0;line-height:1.55;font-size:14px;color:#586b84}
+.putar{width:34px;height:34px;border:4px solid #dce5f0;border-top-color:#1e6fd9;border-radius:50%;margin:4px auto 14px;animation:p 0.9s linear infinite}@keyframes p{to{transform:rotate(360deg)}}
+.btn{display:inline-block;margin-top:14px;background:#1e6fd9;color:#fff;text-decoration:none;font-weight:800;padding:12px 20px;border-radius:10px}
+.aman{font-size:12px;background:#e8f1fd;border-radius:10px;padding:10px 12px;margin-top:16px;text-align:left}
+.galat{color:#b42318}
+</style>
+</head>
+<body>
+<header><b>KGK Production</b><small>Pemasangan KGK Pro</small></header>
+<main><div class="kartu" id="isi">
+  <div class="putar" aria-hidden="true"></div>
+  <h1>Membuka Halaman Pemasangan…</h1>
+  <p>Anda akan diarahkan ke halaman pemasangan resmi KGK di <b>script.google.com</b>.</p>
+  <div class="aman">Kenapa alamatnya Google? Aplikasi dipasang ke Google Drive milik klinik Anda sendiri, jadi pemasangan harus berjalan di server Google dan memakai login Gmail Anda. KGK tidak bisa melihat kata sandi Gmail Anda.</div>
+</div></main>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_KEY } from '../config.js?v=1.4.4';
+const isi = document.getElementById('isi');
+const kode = (new URLSearchParams(location.search).get('kode') || '').trim().toUpperCase();
+const kodeSah = /^[A-Z0-9-]{8,60}$/.test(kode) ? kode : '';
+function gagal(t) { isi.innerHTML = `<h1>Halaman belum bisa dibuka</h1><p class="galat">${t}</p><p>Hubungi Tim KGK lewat WhatsApp, kami bantu kirim link pemasangan.</p>`; }
+try {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/rilis_info`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_produk: 'kgk-basic' }) });
+  const d = r.ok ? await r.json() : null;
+  const url = d && d.pemasang_url;
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url || '')) throw new Error('Alamat pemasangan belum diatur.');
+  const tujuan = url + (kodeSah ? '?kode=' + encodeURIComponent(kodeSah) : '');
+  isi.insertAdjacentHTML('beforeend', `<a class="btn" href="${tujuan}">Lanjut ke pemasangan</a>`);
+  setTimeout(() => location.replace(tujuan), 1200);
+} catch (e) { gagal(e.message === 'Failed to fetch' ? 'Koneksi internet terputus. Coba muat ulang halaman ini.' : e.message); }
+</script>
+</body>
+</html>

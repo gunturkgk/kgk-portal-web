@@ -1150,7 +1150,7 @@ async function muatPemasangUrl() {
 function pesanPemasangan(k) {
   const url = DEMO ? 'https://script.google.com/macros/s/CONTOH-PEMASANG/exec' : PEMASANG_URL;
   if (!url) return '';
-  const link = url + '?kode=' + encodeURIComponent(k.kode);
+  const link = (DEMO ? url : 'https://kgkproduction.my.id/pasang/') + '?kode=' + encodeURIComponent(k.kode); // V1.7.15: link domain sendiri, diteruskan ke Apps Script
   const teks = `Halo ${k.klinik}, terima kasih sudah membeli KGK Pro Dokter Gigi.\n\nCara memasang (± 3 menit):\n1. Buka link ini di laptop/HP, masuk dengan Gmail klinik: ${link}\n2. Ikuti langkah di layar sampai muncul "Buka aplikasi saya".\n3. Di aplikasi, tekan Siapkan Klinik dan masukkan kode ini: ${k.kode}\n\nKode berlaku sampai ${tglJam(k.berlaku_sampai)}. Butuh bantuan? Balas pesan ini.`;
   return `<button class="btn btn-kaca" data-salin="${esc(teks)}">${ik('wa')}Salin pesan untuk pembeli</button>`;
 }
