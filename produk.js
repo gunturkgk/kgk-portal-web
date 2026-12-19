@@ -24,10 +24,10 @@ const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG
 
 // Mode ?demo: data contoh saja, tidak menyentuh database.
 const DEMO_TOKO = { profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh', tiktok: 'contoh', facebook: 'contoh', youtube: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
-  { kode: 'LITE', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Lite (sekali bayar)', harga_rp: 1250000, bulan: null },
-  { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Premium tahunan', harga_rp: 2990000, bulan: 12 }],
+  { kode: 'LITE', produk: 'kgk-basic', nama: 'KGK Pro Dental Lite (sekali bayar)', harga_rp: 1250000, bulan: null },
+  { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
-    { kode: 'kgk-basic', nama: 'KGK Pro Dokter Gigi', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA' },
+    { kode: 'kgk-basic', nama: 'KGK Pro Dental', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA' },
     { kode: 'contoh-bidan', nama: 'Contoh: Aplikasi Bidan', untuk: 'Bidan praktik mandiri', tagline: 'Contoh produk berstatus Segera hadir.', deskripsi: 'Ini hanya contoh tampilan. Isi deskripsi produk diatur dari Portal Bisnis › Produk.', fitur: ['Contoh fitur 1', 'Contoh fitur 2', 'Contoh fitur 3'], ikon: 'bayi', warna: '#be185d', status: 'SEGERA' },
     { kode: 'contoh-psikolog', nama: 'Contoh: Aplikasi Psikoterapi', untuk: 'Psikolog & terapis', tagline: 'Contoh produk berstatus Segera hadir.', fitur: [], ikon: 'otak', warna: '#7c3aed', status: 'SEGERA' }] };
 
@@ -226,7 +226,7 @@ document.addEventListener('submit', async (e) => {
 (async () => {
   try { T = DEMO ? DEMO_TOKO : await rpc('toko_publik'); } catch { T = null; }
   if (!T) { $('#kIsi').innerHTML = '<div class="b-bagian"><p class="b-galat">Data belum bisa dimuat. Muat ulang halaman.</p></div>'; return; }
-  T.produk = T.produk || [{ kode: 'kgk-basic', nama: 'KGK Pro Dokter Gigi', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi.', halaman: 'beli.html', demo: 'demo/', ikon: 'gigi', status: T.buka ? 'TERSEDIA' : 'TERSEDIA_TUTUP' }];
+  T.produk = T.produk || [{ kode: 'kgk-basic', nama: 'KGK Pro Dental', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi.', halaman: 'beli.html', demo: 'demo/', ikon: 'gigi', status: T.buka ? 'TERSEDIA' : 'TERSEDIA_TUTUP' }];
   terapkanTema();
   const p = KODE && T.produk.find((x) => x.kode === KODE);
   if (KODE && !p) { $('#kIsi').innerHTML = `<div class="b-bagian"><div class="b-kotak b-tutup"><p class="b-redup">Produk tidak ditemukan.</p><a class="b-btn b-btn-utama" href="produk.html${DEMO ? '?demo' : ''}">Lihat semua produk</a></div></div>`; return; }

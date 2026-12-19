@@ -172,13 +172,13 @@ function dataDemo() {
     { waktu: h(1080), pelaku: 'INS-7HQM-W2XK', aksi: 'AKTIVASI', objek: 'KGK-…-LCB8', klinik_id: 'k2' },
   ];
   const toko = { toko: { buka: false, bank: '', rekening: '', atas_nama: '', whatsapp: '', catatan: '' }, paket: [
-    { kode: 'LITE', nama: 'KGK Pro Dokter Gigi Lite (sekali bayar)', harga_rp: 1250000, bulan: null, aktif: true, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
-    { kode: 'PREMIUM_BULANAN', nama: 'KGK Pro Dokter Gigi Premium bulanan', harga_rp: 299000, bulan: 1, aktif: true, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
-    { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Pro Dokter Gigi Premium tahunan', harga_rp: 2990000, bulan: 12, aktif: true, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
+    { kode: 'LITE', nama: 'KGK Pro Dental Lite (sekali bayar)', harga_rp: 1250000, bulan: null, aktif: true, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
+    { kode: 'PREMIUM_BULANAN', nama: 'KGK Pro Dental Premium bulanan', harga_rp: 299000, bulan: 1, aktif: true, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
+    { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, bulan: 12, aktif: true, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
   toko.paket.forEach((x) => (x.produk = 'kgk-basic'));
   toko.paket.push({ kode: 'CONTOH_BIDAN_BULANAN', produk: 'contoh-bidan', nama: 'Contoh Bidan bulanan', harga_rp: 150000, bulan: 1, aktif: true, keterangan: 'Contoh paket untuk produk yang belum dijual.' });
   toko.produk = [
-    { kode: 'kgk-basic', nama: 'KGK Pro Dokter Gigi', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', deskripsi: '', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA', urutan: 1, jumlah_klinik: 5, jumlah_pesanan: 3, jumlah_minat: 0 },
+    { kode: 'kgk-basic', nama: 'KGK Pro Dental', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', deskripsi: '', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA', urutan: 1, jumlah_klinik: 5, jumlah_pesanan: 3, jumlah_minat: 0 },
     { kode: 'contoh-bidan', nama: 'Contoh: Aplikasi Bidan', untuk: 'Bidan praktik mandiri', tagline: 'Contoh produk berstatus Segera hadir. Pengunjung bisa mendaftar "Kabari saya".', deskripsi: '', fitur: ['Contoh fitur 1', 'Contoh fitur 2'], ikon: 'bayi', warna: '#be185d', halaman: null, demo: null, status: 'SEGERA', urutan: 2, jumlah_klinik: 0, jumlah_pesanan: 0, jumlah_minat: 2 },
     { kode: 'contoh-dokter', nama: 'Contoh: Aplikasi Dokter Umum', untuk: 'Dokter umum & klinik pratama', tagline: 'Contoh produk tersembunyi, belum tampil di website.', deskripsi: '', fitur: [], ikon: 'stetoskop', warna: '#1d4ed8', halaman: null, demo: null, status: 'SEMBUNYI', urutan: 3, jumlah_klinik: 0, jumlah_pesanan: 0, jumlah_minat: 0 }];
   toko.minat = [
@@ -258,7 +258,7 @@ function statusChip(k) {
   return `<span class="chip merah">${ik('silang')}${s === 'DICABUT' ? 'Dicabut' : 'Terbatas'}</span>`;
 }
 const daftarProduk = () => (S && S.toko && S.toko.produk) || [];
-const namaProduk = (kode) => (daftarProduk().find((p) => p.kode === (kode || 'kgk-basic')) || {}).nama || (kode === 'kgk-basic' || !kode ? 'KGK Pro Dokter Gigi' : kode);
+const namaProduk = (kode) => (daftarProduk().find((p) => p.kode === (kode || 'kgk-basic')) || {}).nama || (kode === 'kgk-basic' || !kode ? 'KGK Pro Dental' : kode);
 const jenisLisensi = (paket, periode) => ({ PREMIUM: 'Premium', LITE: 'Lite', DEMO: 'Demo', PENGEMBANG: 'Pengembang' }[paket] || paket) + (paket === 'PREMIUM' && periode ? ' · ' + String(periode).replace('_BULAN', ' bulan').toLowerCase() : '');
 const produk = (k) => `<span class="chip ${k.paket === 'PREMIUM' ? 'biru' : 'abu'}">${ik('perisai')}${esc(namaProduk(k.produk))} ${esc(jenisLisensi(k.paket))}</span>`;
 
@@ -914,7 +914,7 @@ function isiToko() {
   const T = S.toko;
   if (!T) return kartu('uang', 'Toko & Pembayaran', '<div class="kosong">Data toko belum bisa dimuat. Muat ulang halaman.</div>');
   const t = T.toko || {}, ew = t.ewallet || {};
-  const grupPaket = (fn) => { const pr = daftarProduk().length ? daftarProduk() : [{ kode: 'kgk-basic', nama: 'KGK Pro Dokter Gigi' }]; return pr.map((g) => { const isi = (T.paket || []).map((x, n) => ((x.produk || 'kgk-basic') === g.kode ? fn(x, n) : '')).join(''); return isi ? `<div class="grup-paket"><b>${esc(g.nama)}</b>${g.status && g.status !== 'TERSEDIA' ? ` <span class="chip ${(STATUS_PRODUK[g.status] || [])[0]}">${(STATUS_PRODUK[g.status] || [])[1]}</span>` : ''}</div>` + isi : ''; }).join(''); };
+  const grupPaket = (fn) => { const pr = daftarProduk().length ? daftarProduk() : [{ kode: 'kgk-basic', nama: 'KGK Pro Dental' }]; return pr.map((g) => { const isi = (T.paket || []).map((x, n) => ((x.produk || 'kgk-basic') === g.kode ? fn(x, n) : '')).join(''); return isi ? `<div class="grup-paket"><b>${esc(g.nama)}</b>${g.status && g.status !== 'TERSEDIA' ? ` <span class="chip ${(STATUS_PRODUK[g.status] || [])[0]}">${(STATUS_PRODUK[g.status] || [])[1]}</span>` : ''}</div>` + isi : ''; }).join(''); };
   const paket = grupPaket((x, n) => `<div class="baris-paket${x.aktif ? '' : ' mati'}">
       <label class="isian lebar">Nama paket<input data-paket-nama="${n}" maxlength="80" value="${esc(x.nama)}"></label>
       <label class="isian">Harga jual (Rp)<input data-paket-harga="${n}" inputmode="numeric" value="${esc(x.harga_rp)}"></label>
@@ -1212,7 +1212,7 @@ function pesanPemasangan(k) {
   const url = DEMO ? 'https://script.google.com/macros/s/CONTOH-PEMASANG/exec' : PEMASANG_URL;
   if (!url) return '';
   const link = (DEMO ? url : 'https://kgkproduction.my.id/pasang/') + '?kode=' + encodeURIComponent(k.kode); // V1.7.15: link domain sendiri, diteruskan ke Apps Script
-  const teks = `Halo ${k.klinik}, terima kasih sudah membeli KGK Pro Dokter Gigi.\n\nCara memasang (± 3 menit):\n1. Buka link ini di laptop/HP, masuk dengan Gmail klinik: ${link}\n2. Ikuti langkah di layar sampai muncul "Buka aplikasi saya".\n3. Di aplikasi, tekan Siapkan Klinik dan masukkan kode ini: ${k.kode}\n\nKode berlaku sampai ${tglJam(k.berlaku_sampai)}. Butuh bantuan? Balas pesan ini.`;
+  const teks = `Halo ${k.klinik}, terima kasih sudah membeli KGK Pro Dental.\n\nCara memasang (± 3 menit):\n1. Buka link ini di laptop/HP, masuk dengan Gmail klinik: ${link}\n2. Ikuti langkah di layar sampai muncul "Buka aplikasi saya".\n3. Di aplikasi, tekan Siapkan Klinik dan masukkan kode ini: ${k.kode}\n\nKode berlaku sampai ${tglJam(k.berlaku_sampai)}. Butuh bantuan? Balas pesan ini.`;
   return `<button class="btn btn-kaca" data-salin="${esc(teks)}">${ik('wa')}Salin pesan untuk pembeli</button>`;
 }
 async function rpc(nama, arg) {
