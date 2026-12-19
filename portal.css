@@ -732,3 +732,5 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 .pesan-kartu>div>.btn{align-self:flex-start;margin-top:4px}
 #formLunas .baris-tombol{flex-wrap:wrap}
 @media (max-width:480px){#formLunas .baris-tombol .btn{flex:1 1 100%}}
+/* V1.7.16: kotak Email Portal selebar baris */
+.kuota>div.lebar{grid-column:1/-1}

@@ -196,7 +196,7 @@ function dataDemo() {
   klinik[0].db_sel_persen = 24.6; klinik[0].db_sel_terpakai = 2460000; klinik[0].db_sheet = 31; klinik[0].db_file_mb = 18; klinik[0].app_url = 'https://script.google.com/macros/s/CONTOH-DEMO-HARMONI/exec';
   klinik[1].db_sel_persen = 83.2; klinik[1].db_sel_terpakai = 8320000; klinik[1].db_sheet = 44; klinik[1].db_file_mb = 61;
   klinik[2].db_sel_persen = 9.4; klinik[2].db_sel_terpakai = 940000; klinik[2].db_sheet = 27; klinik[2].db_file_mb = 6;
-  return { tiket, tiketSiap: true, toko, klinik, pesanan, kode, bantuan, audit, infra: { db_bytes: 40054784, baris: 4812, koneksi: 6, koneksi_maks: 60 }, latensi: 142,
+  return { tiket, tiketSiap: true, toko, klinik, pesanan, kode, bantuan, audit, infra: { db_bytes: 40054784, baris: 4812, koneksi: 6, koneksi_maks: 60, email_portal: { siap: true, terkirim_24j: 7, gagal_24j: 0, menunggu: 0, terakhir: h(2), total: 31 } }, latensi: 142,
     tim: [{ email: 'guntur@demo', nama: 'Guntur', peran: 'PEMILIK', aktif: true, sudah_daftar: true, terakhir_masuk: new Date().toISOString() }, { email: 'rina@contoh.id', nama: 'Rina (Admin Penjualan)', peran: 'STAF', aktif: true, sudah_daftar: true, terakhir_masuk: new Date(Date.now() - 864e5).toISOString() }, { email: 'dodi@contoh.id', nama: 'Dodi', peran: 'STAF', aktif: true, sudah_daftar: false, terakhir_masuk: null }] };
 }
 
@@ -274,6 +274,16 @@ function tabelKlinik(daftar) {
     `<tr class="klik" data-ke="#klinik/${esc(k.id)}"><td class="kiri"><b>${esc(k.nama)}</b><small>${esc(k.kota || '—')} · ${esc(k.nama_pemilik)}</small></td><td>${produk(k)}</td><td>${k.aktif_sampai ? 's.d. ' + tgl(k.aktif_sampai) : 'Permanen'}</td><td>${esc(k.versi || '—')}</td><td>${k.instalasi_id ? relatif(k.lapor_terakhir) : 'Belum aktif'}</td><td>${statusChip(k)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+// V1.7.16: pemakaian Pengirim Email portal (Gmail Pemilik) — kode aktivasi & salinan bukti bayar.
+function tileEmailPortal(e) {
+  if (!e) return '';
+  const BATAS = 100, sisa = Math.max(0, BATAS - (e.terkirim_24j || 0)), pct = (sisa / BATAS) * 100;
+  const [txt, j] = !e.siap ? ['Belum dipasang', 'abu'] : e.gagal_24j ? [e.gagal_24j + ' gagal', 'merah'] : sisa <= 20 ? ['Menipis', 'kuning'] : ['Aman', 'hijau'];
+  const ket = !e.siap ? 'Pengirim Email belum terhubung ke portal.' : `${e.terkirim_24j || 0} terkirim 24 jam terakhir${e.menunggu ? ` · ${e.menunggu} sedang dikirim` : ''} · ${e.terakhir ? 'terakhir ' + relatif(e.terakhir) : 'belum pernah kirim'}`;
+  return `<div class="lebar"><div class="judul"><span class="ik">${ik('surat')}</span>Email Portal<span class="chip ${j}">${esc(txt)}</span></div>
+      <div class="angka">± ${sisa} <small>/ ${BATAS} sisa kuota Gmail-mu (24 jam)</small></div>${meter(pct, warnaPct(pct))}
+      <p>${esc(ket)} · untuk kode aktivasi pembeli & salinan bukti bayar</p></div>`;
+}
 function panelKuota() {
   const inf = S.infra || {};
   const dbMb = (inf.db_bytes || 0) / 1048576, dbPct = (dbMb / 500) * 100;
@@ -289,7 +299,7 @@ function panelKuota() {
     <div><div class="judul"><span class="ik">${ik('db')}</span>Supabase${chip(dbPct < 80 ? 'Sehat' : 'Hampir penuh', dbPct < 80 ? 'hijau' : 'merah')}</div>
       <div class="angka">${dbMb.toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB <small>/ 500 MB</small></div>${meter(dbPct, dbPct < 80 ? 'var(--hijau)' : 'var(--merah)')}
       <p>${Number(inf.baris || 0).toLocaleString('id-ID')} baris · ${inf.koneksi ?? '—'} / ${inf.koneksi_maks ?? '—'} koneksi · ${S.latensi} ms</p></div>
-    <div><div class="judul"><span class="ik">${ik('surat')}</span>Email${chip(emLow ? emLow + ' menipis' : 'Aman', emLow ? 'kuning' : 'hijau')}</div>
+    <div><div class="judul"><span class="ik">${ik('surat')}</span>Email Klinik${chip(emLow ? emLow + ' menipis' : 'Aman', emLow ? 'kuning' : 'hijau')}</div>
       <div class="angka">${em ? em.email_sisa : '—'} <small>sisa terendah hari ini</small></div>${meter(em ? em.email_sisa : 0, warnaPct(em ? em.email_sisa : 100))}
       <p>${em ? esc(em.nama) + ' · Gmail biasa 100 penerima/hari' : 'Belum ada laporan klinik.'}</p></div>
     <div><div class="judul"><span class="ik">${ik('wa')}</span>WhatsApp${chip(waLow ? waLow + ' hampir habis' : 'Aman', waLow ? 'merah' : 'hijau')}</div>
@@ -297,7 +307,7 @@ function panelKuota() {
       <p>${wa ? esc(wa.nama) + (wa.wa_aktif_sampai ? ' · aktif s.d. ' + tgl(wa.wa_aktif_sampai) : '') : 'Belum ada laporan WhatsApp.'}</p></div>
     <div><div class="judul"><span class="ik">${ik('drive')}</span>Drive${chip(dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'Hampir penuh' : 'Aman', dr && dr.drive_terpakai_mb / dr.drive_kuota_mb > 0.8 ? 'merah' : 'hijau')}</div>
       <div class="angka">${dr ? mb(dr.drive_terpakai_mb) : '—'} <small>/ ${dr ? mb(dr.drive_kuota_mb) : '—'} tertinggi</small></div>${meter(dr ? (dr.drive_terpakai_mb / dr.drive_kuota_mb) * 100 : 0, 'var(--hijau)')}
-      <p>${dr ? esc(dr.nama) : 'Belum ada laporan Drive.'}</p></div></div>
+      <p>${dr ? esc(dr.nama) : 'Belum ada laporan Drive.'}</p></div>${tileEmailPortal(inf.email_portal)}</div>
     <div class="kaki-kuota"><span class="chip hijau">${ik('perisai')}Tanda tangan HMAC aktif</span><span>Trigger klinik: ${trg ? `<b style="color:var(--merah)">${trg} klinik ada trigger mati</b>` : 'semua jalan'}</span><span style="margin-left:auto">Angka dari laporan harian ${aktif.length} klinik · tanpa data pasien</span></div>`;
   return kartu('server', 'Status Infrastruktur', isi, `<span class="pil-garis" style="cursor:default">${jamMenit(Date.now())}</span>`, 'tegas');
 }
