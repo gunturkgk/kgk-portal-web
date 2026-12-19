@@ -225,3 +225,10 @@ a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-we
 .b-bukti-info{margin:0;font-size:13px;color:var(--merah)}
 .b-bukti-info:empty{display:none}
 .b-bukti-ok{padding:12px;border-radius:10px;background:#e0f7ea;color:var(--hijau);font-weight:700}
+
+/* V1.7.13 · lanjutkan pesanan */
+.b-lanjut{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:14px;background:#fff8e6;border:1px solid #f3d58b}
+.b-lanjut b{display:block;color:#6b4a00}.b-lanjut small{color:var(--redup);font-size:12.5px}
+.b-lanjut-aksi{display:flex;gap:8px;flex-wrap:wrap}
+.b-pulih{margin:0;font-size:13px;color:var(--hijau);font-weight:700}
+@media(max-width:480px){.b-lanjut-aksi{width:100%}.b-lanjut-aksi .b-btn{flex:1 1 auto;justify-content:center}}

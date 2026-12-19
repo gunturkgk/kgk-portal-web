@@ -158,10 +158,39 @@ document.addEventListener('submit', async (e) => {
     const r = DEMO ? { ok: true } : await rpc('kirim_bukti', { p_nomor: BAYAR.nomor, p_whatsapp: BAYAR.wa, p_metode: BAYAR.metode, p_gambar: fm._foto });
     if (!r || !r.ok) throw new Error((r && r.pesan) || 'Bukti belum terkirim.');
     fm.innerHTML = '<div class="b-bukti-ok">✓ Bukti bayar diterima. Kami cek mutasinya, lalu kode aktivasi dikirim ke email Anda.</div>';
+    const sp = bacaLokal(K_PSN); if (sp) simpanLokal(K_PSN, { ...sp, bukti: true });
   } catch (er) { info.textContent = er.message + ' Coba lagi atau kirim lewat WhatsApp.'; tb.disabled = false; }
 });
+// V1.7.13: pesanan & isian tidak hilang saat sinyal putus atau halaman ter-refresh (disimpan di perangkat pembeli).
+const K_DRAF = DEMO ? 'kgk-beli-draf-demo' : 'kgk-beli-draf', K_PSN = DEMO ? 'kgk-beli-pesanan-demo' : 'kgk-beli-pesanan';
+const simpanLokal = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* penyimpanan penuh/diblokir */ } };
+const bacaLokal = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const ISIAN_DRAF = ['klinik', 'pemilik', 'wa', 'email', 'kota', 'voucher'];
+document.addEventListener('input', (e) => {
+  const fm = e.target.closest('#bForm'); if (!fm) return;
+  const d = { paket: fm.querySelector('input[name="paket"]:checked')?.value || null };
+  ISIAN_DRAF.forEach((n) => { if (fm.elements[n]) d[n] = fm.elements[n].value; });
+  simpanLokal(K_DRAF, d);
+});
+function pulihkanDraf() {
+  const d = bacaLokal(K_DRAF), fm = $('#bForm'); if (!d || !fm) return;
+  ISIAN_DRAF.forEach((n) => { if (d[n] && fm.elements[n] && !fm.elements[n].value) fm.elements[n].value = d[n]; });
+  const r = d.paket && fm.querySelector(`input[name="paket"][value="${CSS.escape(d.paket)}"]`); if (r) { r.checked = true; gambarRingkas(); }
+  if (ISIAN_DRAF.some((n) => d[n])) $('#bGalat').insertAdjacentHTML('beforebegin', '<p class="b-pulih">✓ Isian sebelumnya dipulihkan.</p>');
+}
+function tawarkanLanjutan() {
+  const s = bacaLokal(K_PSN);
+  if (!s || !s.r || !s.f || Date.now() - s.t > 7 * 864e5) { if (s) simpanLokal(K_PSN, null); return; }
+  $('#bPesanIsi').insertAdjacentHTML('afterbegin', `<div class="b-lanjut" id="bLanjut"><div><b>Pesanan ${esc(s.r.nomor)} belum selesai</b><small>${esc(s.f.klinik)} · ${rp(s.r.harga_rp)} · dibuat ${new Date(s.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</small></div>
+    <div class="b-lanjut-aksi"><button type="button" class="b-btn b-btn-utama" data-lanjut>Lihat cara bayar &amp; kirim bukti</button><button type="button" class="b-btn b-btn-biasa" data-pesan-baru>Pesan baru</button></div></div>`);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-lanjut]')) { const s = bacaLokal(K_PSN); if (s) gambarSukses(s.r, s.f, true); return; }
+  if (e.target.closest('[data-pesan-baru]')) { simpanLokal(K_PSN, null); const el = $('#bLanjut'); if (el) el.remove(); if (!$('#bForm')) { gambarForm(); gambarRingkas(); } }
+});
 let BAYAR = null;
-function gambarSukses(r, f) {
+function gambarSukses(r, f, lanjutan = false) {
+  if (!lanjutan) { simpanLokal(K_PSN, { r, f, t: Date.now() }); simpanLokal(K_DRAF, null); }
   BAYAR = { nomor: r.nomor, wa: f.wa, metode: null };
   const p = T.paket.find((x) => x.kode === f.paket) || {};
   const teks = `Halo, saya sudah memesan KGK Pro Dokter Gigi.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\n${r.diskon_rp ? 'Voucher: ' + r.voucher + ' (-' + rp(r.diskon_rp) + ')\n' : ''}Total: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
@@ -187,6 +216,7 @@ function gambarSukses(r, f) {
       <button class="b-btn b-btn-utama" type="submit">Kirim bukti bayar</button><p class="b-bukti-info" data-bukti-info aria-live="polite"></p></form>
     ${T.catatan ? `<p class="b-redup">${esc(T.catatan)}</p>` : ''}
     <p class="b-redup">Kode aktivasi dikirim ke email <b>${esc(f.email)}</b> setelah pembayaran dicek. Bisa juga konfirmasi lewat WhatsApp.</p>
+    <p class="b-redup b-kecil">Halaman ini tersimpan di perangkat Anda. Kalau sinyal putus atau halaman tertutup, buka lagi halaman ini lalu tekan <b>Lihat cara bayar</b>. Jangan pesan ulang.</p>
     <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Konfirmasi lewat WhatsApp</a></div></div>`;
   if (T.qris) siapkanQrisNominal(r);
   $('#pesan').scrollIntoView({ block: 'start' });
@@ -211,7 +241,11 @@ document.addEventListener('submit', async (e) => {
     const r = DEMO ? { nomor: 'PSN-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), paket: pd.nama, harga_rp: pd.harga_rp - dd, harga_normal_rp: pd.harga_rp, diskon_rp: dd, voucher: dd ? kodeV : null }
       : await rpc('buat_pesanan', { p_nama_klinik: f.klinik, p_nama_pemilik: f.pemilik, p_whatsapp: f.wa, p_email: f.email, p_kota: f.kota, p_paket_harga: f.paket, p_voucher: kodeV || null, p_sumber: 'website' + (document.referrer ? ' · ' + new URL(document.referrer).hostname : '') });
     gambarSukses(r, f);
-  } catch (er) { g.textContent = er.message; b.disabled = false; b.textContent = 'Kirim pesanan'; }
+  } catch (er) {
+    const putus = !navigator.onLine || /fetch|network|jaringan|Failed/i.test(er.message || '');
+    g.textContent = putus ? 'Koneksi terputus saat mengirim. Isian Anda tersimpan. Tunggu sinyal kembali lalu tekan Kirim pesanan lagi. Kalau ragu pesanan sudah masuk, tanyakan lewat WhatsApp dulu.' : er.message;
+    b.disabled = false; b.textContent = 'Kirim pesanan';
+  }
 });
 
 (async () => {
@@ -219,7 +253,7 @@ document.addEventListener('submit', async (e) => {
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   // Halaman ini khusus KGK Pro Dokter Gigi; paket produk lain tampil di produk.html.
   T.paket = (T.paket || []).filter((x) => !x.produk || x.produk === 'kgk-basic');
-  terapkanTema(); gambarPaket(); gambarForm(); gambarRingkas(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+  terapkanTema(); gambarPaket(); gambarForm(); gambarRingkas(); pulihkanDraf(); tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
 })();
 
 // Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).
