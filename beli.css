@@ -89,7 +89,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inhe
 .b-faq summary::-webkit-details-marker{display:none}.b-faq summary:after{content:'+';font-size:20px;line-height:1;color:var(--accent)}
 .b-faq details[open] summary:after{content:'−'}.b-faq details p{margin:0 0 15px;color:var(--redup)}
 .b-wa-melayang{position:fixed;right:18px;bottom:18px;z-index:8;width:56px;height:56px;border-radius:50%;background:#1f9d57;display:grid;place-items:center;box-shadow:0 8px 24px #0004}
-.b-wa-melayang svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2}
+.b-wa-melayang svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;color:#fff}
 .b-wa-melayang[hidden]{display:none}
 @media(max-width:1000px){.b-modul{grid-template-columns:repeat(2,minmax(0,1fr))}.b-nav{display:none}}
 @media(max-width:760px){.b-grid,.b-langkah{grid-template-columns:minmax(0,1fr)}.b-masalah,.b-aman{grid-template-columns:repeat(2,minmax(0,1fr))}.b-kartu{padding:14px}.b-kartu p{font-size:13px}}

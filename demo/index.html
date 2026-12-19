@@ -36,7 +36,7 @@
 <head><meta name="robots" content="noindex"><title>Demo KGK — Klinik Gigi Senyum Demo</title><script>// Pengganti google.script.run untuk demo: panggilan diteruskan ke Web Worker yang menjalankan kode server KGK asli.
 (function () {
   'use strict';
-  const w = new Worker('kgk-pekerja.js?v=demo-mxt9no9k');
+  const w = new Worker('kgk-pekerja.js?v=demo-mxsv6eyj');
   let n = 0; const tunggu = new Map();
   const keadaan = { siap: false, dibuat: 0, catatan: [] };
   window.KGK_DEMO = keadaan;
@@ -35077,7 +35077,7 @@ const KGK804_I={
   usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
   chk:'<path d="M20 6 9 17l-5-5"/>',
-  wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5z"/>',
+  wa:'<path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/>',
   dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   l:'<path d="m15 18-6-6 6-6"/>',r:'<path d="m9 18 6-6-6-6"/>',
   ref:'<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/>',
@@ -40318,7 +40318,7 @@ function kgk725Run(raw){
   document.head.append(st);
 })();
 const KGK726={photos:new Map(),queue:[],busy:0};
-const KGK726_CHAT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.9-.9L3 20l1.1-4.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>';
+const KGK726_CHAT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>';
 function kgk726Initials(name){const parts=String(name||'').replace(/^(bapak|ibu|bpk|sdr|sdri|nn|ny|tn|an|drg|dr)\.?\s+/i,'').split(/\s+/).filter(Boolean);return ((parts[0]||'?')[0]+(parts[1]?parts[1][0]:'')).toUpperCase();}
 function kgk726Avatar(patientId,name,kind,glyph){
   const key=String(authToken||'')+'|'+String(patientId||''),photo=patientId?KGK726.photos.get(key):'';
@@ -41646,10 +41646,8 @@ p.lahir),patGenderFull1614(p.jk)||"Jenis kelamin belum diisi",pat1617AgeGroup(p.
       replaceOnce("<button type=\"submit\" class=\"btn primary\">Simpan Produk</button>\n   <button type=\"button\" class=\"btn\" data-editor-cancel>Batal</button></form>","<div class=\"k496-editor-actions\"><button type=\"button\" class=\"btn\" data-editor-cancel>Batal</button>\n   <button type=\"submit\" class=\"btn primary\">Simpan Produk</button></div></form>");
       replaceOnce("   run(async()=>{await rpc('Save',pending.payload);if(await load()&&valid())note.textContent='Produk tersimpan.';});","   run(async()=>{\n    await rpc('Save',pending.payload);\n    if(!await load()||!valid())return;\n    kgkToast('Produk tersimpan · '+input.name.trim());\n    const toast=document.getElementById('kgkToast'), pesan=toast?.firstElementChild;\n    if(!pesan)return;\n    const tanda=document.createElement('i');\n    tanda.className='k496-toast-tanda';\n    tanda.setAttribute('aria-hidden','true');\n    tanda.textContent='✓';\n    pesan.prepend(tanda);\n    setTimeout(()=>{if(toast.firstElementChild===pesan&&!toast.matches(':hover,:focus-within'))toast.hidden=true;},5500);\n   });");
       replaceOnce(" section.innerHTML='<header class=\"card bk596-settings-head\"><div><h2 id=\"bk596SettingsTitle\">Pengaturan Booking</h2></div>'+\n  '<button class=\"btn\" type=\"button\" data-bk596-back>'+svgIcon('arrow-left',16)+' Kembali ke Booking</button></header>'+\n  '<div class=\"bi114-tabs\"><button class=\"btn\" type=\"button\" data-bk596-integration>'+svgIcon('calendar-days',17)+' Integrasi Booking</button></div>'+\n"," section.innerHTML='<header class=\"card bk596-settings-head\"><div class=\"bk138-title\">'+svgIcon('calendar-days',22)+'<h2 id=\"bk596SettingsTitle\">Pengaturan Booking</h2></div>'+\n  '<div class=\"bk138-nav\" role=\"group\" aria-label=\"Navigasi pengaturan Booking\"><button class=\"btn\" type=\"button\" data-bk596-back>'+svgIcon('arrow-left',16)+' Kembali ke Booking</button>'+\n  '<button class=\"btn\" type=\"button\" data-bk596-integration>'+svgIcon('calendar-days',16)+' Integrasi Booking</button></div></header>'+\n");
-      // V1.6.711.146: jembatan sesi untuk modul Portal Bisnis (Index_11) yang berjalan di skrip terpisah.
-      replaceOnce('let activeUser=null,authBusy=false;','let activeUser=null,authBusy=false;window.kgk745Sesi=function(){return {token:authToken,user:activeUser};};window.kgk745PasangSesi=function(t,u){authToken=t;activeUser=u;};');
       const release118='const KGK142_RELEASES=[';
-      replaceOnce(release118,release118+'{"version":"1.6.711.147","date":"2026-12-19","title":"Tampilan Lisensi & Bantuan KGK","area":"Pengaturan","changes":["Ikon ikut tema dan label status di setiap kartu infrastruktur.","Satu tombol Lisensi & Bantuan KGK di menu akun.","Tombol WhatsApp Tim KGK di Hubungi KGK."]},{"version":"1.6.711.146","date":"2026-12-18","title":"Status Infrastruktur & Hubungi Tim KGK","area":"Pengaturan","changes":["Pemilik bisa melihat kapasitas database, Drive, kuota email dan cadangan dari menu akun.","Kirim keluhan ke Tim KGK lewat Hubungi KGK tanpa data pasien.","Halaman khusus untuk Operator / Super Admin masuk dengan token Akses Bantuan."]},{"version":"1.6.711.144","date":"2026-12-14","title":"Cetak Rekap Kunjungan Bulanan","area":"Laporan","changes":["Pilih bulan dan cetak total kunjungan selesai per tanggal." ]},{"version":"1.6.711.143","date":"2026-12-14","title":"Laporan Diagnosis Ringkas","area":"Laporan","changes":["Satukan tampilan diagnosis dalam tabel peringkat ICD-10 yang memakai lebar panel penuh."]},{"version":"1.6.711.141","date":"2026-12-14","title":"Rapikan navigasi Data Master","area":"Pengaturan","changes":["Satukan tombol kembali pada panel Data Master dan selaraskan posisinya dengan kepala halaman."]},{"version":"1.6.711.140","date":"2026-12-14","title":"Kembali ke Data Master","area":"Pengaturan","changes":["Panel yang dibuka dari Data Master menyediakan tombol kembali dan memulihkan posisi daftar."]},{"version":"1.6.711.139","date":"2026-12-14","title":"Pusat Data Master","area":"Pengaturan","changes":["Menu khusus Pemilik mengumpulkan pengaturan klinik, layanan, obat, stok, Retail dan rekening."]},{"version":"1.6.711.138","date":"2026-12-14","title":"Pengaturan Booking responsif","area":"Booking","changes":["Rapikan navigasi, kartu layanan, aksi urutan dan bagian simpan dari baseline V1.6.711.136."]},{"version":"1.6.711.136","date":"2026-12-14","title":"Pusat Utang dan Jadwal Cicilan","area":"Keuangan","changes":["Ringkasan utang, kalender, jadwal bulanan dan daftar pinjaman lebih rapat dan responsif."]},{"version":"1.6.711.135","date":"2026-12-14","title":"Tampilan Keuangan Klinik","area":"Keuangan","changes":["Header KGK, tombol sejajar, dan kartu jatuh tempo responsif."]},{"version":"1.6.711.134","date":"2026-12-14","title":"Tanggal dan jam Aktivitas Terkini","area":"Beranda","changes":["Waktu aktivitas dipisah dari jadwal booking dan mengikuti zona klinik."]},{"version":"1.6.711.133","date":"2026-12-14","title":"Konfirmasi simpan produk Retail","area":"Kasir","changes":["Notifikasi sukses di bawah, panel foto dan aksi formulir lebih rapi."]},{"version":"1.6.711.132","date":"2026-12-13","title":"Foto produk Retail","area":"Kasir","changes":["Foto dari kamera atau file tampil di Master Produk dan pemilih produk."]},{"version":"1.6.711.131","date":"2026-12-13","title":"Master Produk Retail responsif","area":"Kasir","changes":["Aksi Retail sejajar dan Master Produk tampil sebagai kartu di panel sempit."]},{"version":"1.6.711.130","date":"2026-12-13","title":"Pemilih produk Retail","area":"Kasir","changes":["Dialog produk dengan kartu stok, harga dan ringkasan keranjang."]},{"version":"1.6.711.129","date":"2026-12-13","title":"Nominal kartu Lunas","area":"Kasir","changes":["Nominal dan status Lunas sejajar di atas keterangan Dibayar."]},{"version":"1.6.711.128","date":"2026-12-13","title":"Kerangka dan kalender Jadwal Praktik","area":"Jadwal","changes":["Kerangka mengikuti tata letak jadwal. Chip Hari ini dan tanggal merah tampil pada strip minggu."]},{"version":"1.6.711.127","date":"2026-12-13","title":"Satu judul Jadwal Praktik","area":"Jadwal","changes":["Judul halaman disembunyikan ketika header jadwal tampil."]},{"version":"1.6.711.126","date":"2026-12-13","title":"Jadwal Praktik bergaya Booking","area":"Jadwal","changes":["Ringkasan mingguan, strip tanggal dan kalender bulan."]},{"version":"1.6.711.125","date":"2026-12-13","title":"Jadwal Praktik responsif","area":"Jadwal","changes":["Jadwal per hari, tombol seragam dan nama praktisi lengkap dengan gelar pada papan ruangan."]},{"version":"1.6.711.124","date":"2026-12-13","title":"Format nomor HP dan WhatsApp","area":"Pasien dan Booking","changes":["Nomor HP Indonesia dengan awalan +62, 62, 0062, 08 atau 8 dirapikan ke format lokal."]},{"version":"1.6.711.123","date":"2026-12-13","title":"Peringatan saat menyimpan pasien","area":"Pasien","changes":["Data yang kurang tampil dalam dialog saat menyimpan."]},{"version":"1.6.711.122","date":"2026-12-13","title":"Kelengkapan pendaftaran pasien","area":"Pasien","changes":["Formulir menunjukkan data utama yang belum terisi dan rincian wajib.","Alergi obat dan makanan dimulai tanpa pilihan untuk pasien baru."]},{"version":"1.6.711.121","date":"2026-12-13","title":"Sapaan sesuai data pasien","area":"Pelayanan","changes":["Ruangan dan antrean menggunakan sapaan master pasien sebelum perkiraan berdasarkan usia."]},{"version":"1.6.711.120","date":"2026-12-13","title":"Antrean Pelayanan responsif","area":"Pelayanan","changes":["Lima tombol status tersusun seimbang mengikuti lebar panel."]},{"version":"1.6.711.119","date":"2026-12-13","title":"Booking dari Identitas Pasien","area":"Pasien","changes":["Buka Booking dengan pasien lama langsung terpilih.","Pembayaran dan tombol lebih ringkas di HP."]},{"version":"1.6.711.118","date":"2026-12-13","title":"Identitas pasien responsif","area":"Pasien","changes":["Saklar status berada di kanan atas kartu.","Chip menampilkan Lk atau Pr, usia dalam tahun (th), dan kategori usia lengkap."]},');
+      replaceOnce(release118,release118+'{"version":"1.6.711.144","date":"2026-12-14","title":"Cetak Rekap Kunjungan Bulanan","area":"Laporan","changes":["Pilih bulan dan cetak total kunjungan selesai per tanggal." ]},{"version":"1.6.711.143","date":"2026-12-14","title":"Laporan Diagnosis Ringkas","area":"Laporan","changes":["Satukan tampilan diagnosis dalam tabel peringkat ICD-10 yang memakai lebar panel penuh."]},{"version":"1.6.711.141","date":"2026-12-14","title":"Rapikan navigasi Data Master","area":"Pengaturan","changes":["Satukan tombol kembali pada panel Data Master dan selaraskan posisinya dengan kepala halaman."]},{"version":"1.6.711.140","date":"2026-12-14","title":"Kembali ke Data Master","area":"Pengaturan","changes":["Panel yang dibuka dari Data Master menyediakan tombol kembali dan memulihkan posisi daftar."]},{"version":"1.6.711.139","date":"2026-12-14","title":"Pusat Data Master","area":"Pengaturan","changes":["Menu khusus Pemilik mengumpulkan pengaturan klinik, layanan, obat, stok, Retail dan rekening."]},{"version":"1.6.711.138","date":"2026-12-14","title":"Pengaturan Booking responsif","area":"Booking","changes":["Rapikan navigasi, kartu layanan, aksi urutan dan bagian simpan dari baseline V1.6.711.136."]},{"version":"1.6.711.136","date":"2026-12-14","title":"Pusat Utang dan Jadwal Cicilan","area":"Keuangan","changes":["Ringkasan utang, kalender, jadwal bulanan dan daftar pinjaman lebih rapat dan responsif."]},{"version":"1.6.711.135","date":"2026-12-14","title":"Tampilan Keuangan Klinik","area":"Keuangan","changes":["Header KGK, tombol sejajar, dan kartu jatuh tempo responsif."]},{"version":"1.6.711.134","date":"2026-12-14","title":"Tanggal dan jam Aktivitas Terkini","area":"Beranda","changes":["Waktu aktivitas dipisah dari jadwal booking dan mengikuti zona klinik."]},{"version":"1.6.711.133","date":"2026-12-14","title":"Konfirmasi simpan produk Retail","area":"Kasir","changes":["Notifikasi sukses di bawah, panel foto dan aksi formulir lebih rapi."]},{"version":"1.6.711.132","date":"2026-12-13","title":"Foto produk Retail","area":"Kasir","changes":["Foto dari kamera atau file tampil di Master Produk dan pemilih produk."]},{"version":"1.6.711.131","date":"2026-12-13","title":"Master Produk Retail responsif","area":"Kasir","changes":["Aksi Retail sejajar dan Master Produk tampil sebagai kartu di panel sempit."]},{"version":"1.6.711.130","date":"2026-12-13","title":"Pemilih produk Retail","area":"Kasir","changes":["Dialog produk dengan kartu stok, harga dan ringkasan keranjang."]},{"version":"1.6.711.129","date":"2026-12-13","title":"Nominal kartu Lunas","area":"Kasir","changes":["Nominal dan status Lunas sejajar di atas keterangan Dibayar."]},{"version":"1.6.711.128","date":"2026-12-13","title":"Kerangka dan kalender Jadwal Praktik","area":"Jadwal","changes":["Kerangka mengikuti tata letak jadwal. Chip Hari ini dan tanggal merah tampil pada strip minggu."]},{"version":"1.6.711.127","date":"2026-12-13","title":"Satu judul Jadwal Praktik","area":"Jadwal","changes":["Judul halaman disembunyikan ketika header jadwal tampil."]},{"version":"1.6.711.126","date":"2026-12-13","title":"Jadwal Praktik bergaya Booking","area":"Jadwal","changes":["Ringkasan mingguan, strip tanggal dan kalender bulan."]},{"version":"1.6.711.125","date":"2026-12-13","title":"Jadwal Praktik responsif","area":"Jadwal","changes":["Jadwal per hari, tombol seragam dan nama praktisi lengkap dengan gelar pada papan ruangan."]},{"version":"1.6.711.124","date":"2026-12-13","title":"Format nomor HP dan WhatsApp","area":"Pasien dan Booking","changes":["Nomor HP Indonesia dengan awalan +62, 62, 0062, 08 atau 8 dirapikan ke format lokal."]},{"version":"1.6.711.123","date":"2026-12-13","title":"Peringatan saat menyimpan pasien","area":"Pasien","changes":["Data yang kurang tampil dalam dialog saat menyimpan."]},{"version":"1.6.711.122","date":"2026-12-13","title":"Kelengkapan pendaftaran pasien","area":"Pasien","changes":["Formulir menunjukkan data utama yang belum terisi dan rincian wajib.","Alergi obat dan makanan dimulai tanpa pilihan untuk pasien baru."]},{"version":"1.6.711.121","date":"2026-12-13","title":"Sapaan sesuai data pasien","area":"Pelayanan","changes":["Ruangan dan antrean menggunakan sapaan master pasien sebelum perkiraan berdasarkan usia."]},{"version":"1.6.711.120","date":"2026-12-13","title":"Antrean Pelayanan responsif","area":"Pelayanan","changes":["Lima tombol status tersusun seimbang mengikuti lebar panel."]},{"version":"1.6.711.119","date":"2026-12-13","title":"Booking dari Identitas Pasien","area":"Pasien","changes":["Buka Booking dengan pasien lama langsung terpilih.","Pembayaran dan tombol lebih ringkas di HP."]},{"version":"1.6.711.118","date":"2026-12-13","title":"Identitas pasien responsif","area":"Pasien","changes":["Saklar status berada di kanan atas kartu.","Chip menampilkan Lk atau Pr, usia dalam tahun (th), dan kategori usia lengkap."]},');
       return source;
     }
     const script=document.createElement('script');script.id='kgk184MainScript';script.textContent=patch701(patch711(patch705(patch704(patch703(patch694(patch693(patch691(source))))))));
@@ -43991,7 +43989,6 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
 <div class="modal" id="kgk745Dialog" hidden role="dialog" aria-modal="true" aria-labelledby="kgk745Judul">
   <div class="modal-panel kgk745-panel">
     <div class="kgk745-kepala"><h2 id="kgk745Judul">Lisensi &amp; Akses Bantuan</h2><button class="btn" type="button" id="kgk745Tutup" aria-label="Tutup">&#x2715;</button></div>
-    <div class="kgk745-tab" role="tablist" aria-label="Bagian"><button type="button" role="tab" data-kgk745-tab="lisensi" data-ik="perisai"><span>Lisensi</span></button><button type="button" role="tab" data-kgk745-tab="infra" data-ik="server"><span>Infrastruktur</span></button><button type="button" role="tab" data-kgk745-tab="tiket" data-ik="chat"><span>Hubungi KGK</span></button></div>
     <div id="kgk745Isi"><p class="small-note">Memuat status…</p></div>
     <p class="small-note" id="kgk745Pesan" role="status" aria-live="polite"></p>
   </div>
@@ -43999,7 +43996,6 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
 <div class="modal" id="kgk745Masuk" hidden role="dialog" aria-modal="true" aria-labelledby="kgk745MasukJudul">
   <form class="modal-panel kgk745-panel" id="kgk745MasukForm" autocomplete="off">
     <div class="kgk745-kepala"><h2 id="kgk745MasukJudul">Masuk Tim KGK</h2><button class="btn" type="button" id="kgk745MasukTutup" aria-label="Tutup">&#x2715;</button></div>
-    <div class="kgk745-op-info"><span class="kgk745-op-lencana">Halaman Operator KGK</span><ol><li>Pemilik klinik menyalakan Akses Bantuan dari menu akun.</li><li>Di Portal Bisnis › Akses Bantuan, tekan <b>Buat token masuk</b>.</li><li>Tempel token di bawah. Token sekali pakai dan berlaku 10 menit.</li></ol></div>
     <p class="small-note">Khusus Tim KGK saat Pemilik klinik menyalakan Akses Bantuan. Tempel token dari Portal Bisnis.</p>
     <label for="kgk745Token">Token Akses Bantuan</label>
     <input id="kgk745Token" type="password" minlength="8" maxlength="12" placeholder="ABCD-1234" required spellcheck="false" autocomplete="off">
@@ -44020,7 +44016,7 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
 .kgk745-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .kgk745-chip.mati{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
 .kgk745-chip.nyala{background:#e7f6ee;color:#13784a}
-.kgk745-kartu input,.kgk745-kartu select,.kgk745-kartu textarea{width:100%;box-sizing:border-box}.kgk745-kartu textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;resize:vertical}
+.kgk745-kartu input,.kgk745-kartu select,.kgk745-kartu textarea{width:100%;box-sizing:border-box}
 .kgk745-kartu label{display:block;margin:9px 0 5px;font-size:12px}
 .kgk745-setuju{display:flex!important;gap:8px;align-items:flex-start;line-height:1.5}
 .kgk745-setuju input{width:auto!important;margin-top:3px}
@@ -44030,156 +44026,27 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
 .kgk745-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline}
 #kgk745Pita{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:calc(100vw - 20px);padding:8px 14px;border-radius:99px;background:#b4231f;color:#fff;font-size:12px;font-weight:700;box-shadow:0 8px 28px #0004;text-align:center}
 @media(min-width:900px){#kgk745Pita{bottom:18px}}
-.kgk745-tab{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
-.kgk745-tab button{flex:1 0 auto;min-height:38px;padding:0 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-.kgk745-tab button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.kgk745-meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden;margin:6px 0 2px}
-.kgk745-meter i{display:block;height:100%;border-radius:99px}
-.kgk745-infra{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.kgk745-infra .kgk745-kartu{margin:0}
-.kgk745-angka{font-size:20px;font-weight:800}.kgk745-angka small{font-size:12px;font-weight:600;color:var(--muted)}
-.kgk745-tiket{border:1px solid var(--border);border-radius:12px;margin:0 0 8px;overflow:hidden}
-.kgk745-tiket>button{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface);border:0;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.kgk745-tiket>button b{display:block;font-size:14px}.kgk745-tiket>button small{color:var(--muted);font-size:12px}
-.kgk745-obrolan{padding:10px 12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-.kgk745-pesan{max-width:88%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.kgk745-pesan small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;white-space:normal}
-.kgk745-pesan.klinik{align-self:flex-end;background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.kgk745-pesan.admin{align-self:flex-start;background:color-mix(in srgb,#13784a 12%,transparent)}
-.kgk745-baru{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d92d20;margin-left:6px;vertical-align:middle}
-.kgk745-op-info{display:none}
-#kgk745Masuk.kgk745-operator{background:linear-gradient(135deg,#0b2545,#13315c 55%,#1d4e89)}
-#kgk745Masuk.kgk745-operator .kgk745-op-info{display:block;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:13px}
-#kgk745Masuk.kgk745-operator .kgk745-op-info ol{margin:8px 0 0;padding-left:18px;line-height:1.6}
-.kgk745-op-lencana{display:inline-block;padding:3px 10px;border-radius:99px;background:#0b2545;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}
-
-/* V1.6.711.147 · tampilan ikut tema */
-#kgk745Dialog .kgk745-panel{width:min(640px,100%)}
-.kgk745-kk{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
-.kgk745-kk h3{margin:0;flex:1;min-width:0;font-size:14.5px;color:var(--brand,var(--text))}
-.kgk745-lencana{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
-.kgk745-lencana.besar{width:52px;height:52px;border-radius:16px;margin:0 auto 10px}
-.kgk745-chip.waspada{background:#fdf3d7;color:#8a5a00}
-.kgk745-chip.bahaya{background:#fde7e5;color:#b4231f}
-.kgk745-tab button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.kgk745-tab button .kgk745-ik{flex:none}
-.kgk745-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.kgk745-ds{padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));min-width:0}
-.kgk745-ds span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
-.kgk745-ds b{display:block;font-size:13px;font-weight:700;overflow-wrap:anywhere}
-.kgk745-infra .kgk745-lebar{grid-column:1/-1}
-.kgk745-kaki{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-.kgk745-kaki .small-note{margin:0;flex:1;min-width:200px}
-.kgk745-kaki .btn,.kgk745-aksi .btn{display:inline-flex;align-items:center;gap:7px}
-.kgk745-kosong{text-align:center;padding:22px 16px}
-.kgk745-kosong h3{margin:0 0 6px}
-.kgk745-aksi.tengah{justify-content:center}
-html body #kgk745Dialog a.btn.kgk745-wa,html body #kgk745Dialog a.btn.kgk745-wa:hover{background:#1fa855!important;background-image:none!important;border-color:#1fa855!important;color:#fff!important;text-decoration:none}
-.kgk745-awas{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;padding:9px 11px;border-radius:10px;background:#fdf3d7;color:#6b4a00;font-size:12.5px;line-height:1.45}
-.kgk745-awas .kgk745-ik{flex:none;margin-top:1px}
-#kgk745MenuBtn{display:flex;align-items:center;gap:8px}
-@media(max-width:480px){
-  #kgk745Dialog .kgk745-panel{padding:16px 14px}
-  .kgk745-tab{gap:4px}.kgk745-tab button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:12px;gap:4px}
-  .kgk745-tab button .kgk745-ik{width:15px;height:15px}
-  .kgk745-infra{grid-template-columns:1fr}
-  .kgk745-angka{font-size:19px}
-}
-@media(max-width:360px){.kgk745-tab button .kgk745-ik{display:none}.kgk745-dl{grid-template-columns:1fr}}
 </style>
 <script id="kgk745PortalBisnis">
 (function(){
   'use strict';
   var el=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  var sesi=function(){try{return typeof window.kgk745Sesi==='function'?window.kgk745Sesi()||{}:{};}catch(_e){return {};}};
-  var tok=function(){var t=sesi().token;return typeof t==='string'?t:'';};
-  var pengguna=function(){var u=sesi().user;return u&&typeof u==='object'?u:null;};
-  var status=null,mode='lisensi',infra=null,tiket=null,tiketBuka='';
-  var KATEGORI=[['AKUN','Akun & login'],['DATA','Data pasien / rekam medis'],['KASIR','Kasir & pembayaran'],['CETAK','Cetak & printer'],['CADANGAN','Cadangan data'],['LISENSI','Lisensi & aktivasi'],['SARAN','Saran fitur'],['LAINNYA','Lainnya']];
-  var JUDUL={lisensi:'Lisensi & Akses Bantuan',infra:'Status Infrastruktur',tiket:'Hubungi Tim KGK'};
-  var IKON={
-    perisai:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-    server:'<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
-    db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
-    drive:'<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
-    surat:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-    atur:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-    arsip:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
-    chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-    kirim:'<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>',
-    ulang:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-    centang:'<path d="M20 6 9 17l-5-5"/>',
-    peringatan:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
-    kunci:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>'
-  };
-  function ik(n,z){return '<svg class="lucide kgk745-ik" xmlns="http://www.w3.org/2000/svg" width="'+(z||17)+'" height="'+(z||17)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IKON[n]||'')+'</svg>';}
-  function kepala(n,judul,chip){return '<div class="kgk745-kk"><span class="kgk745-lencana">'+ik(n,18)+'</span><h3>'+judul+'</h3>'+(chip||'')+'</div>';}
-  function chipPct(p){if(p==null||p==='')return '';p=Number(p);if(!isFinite(p))return '';return p>=80?'<span class="kgk745-chip bahaya">Hampir penuh</span>':p>=50?'<span class="kgk745-chip waspada">Perlu dicek</span>':'<span class="kgk745-chip nyala">Aman</span>';}
-  function meter(pct){pct=Math.max(0,Math.min(100,Number(pct)||0));var w=pct>=80?'#d92d20':pct>=50?'#c98a00':'#13784a';return '<div class="kgk745-meter"><i style="width:'+Math.max(2,pct)+'%;background:'+w+'"></i></div>';}
-  function angka(n){return Number(n||0).toLocaleString('id-ID');}
-  function mbStr(n){return n==null?'-':n>=1024?(Math.round(n/102.4)/10).toLocaleString('id-ID')+' GB':angka(n)+' MB';}
-  function renderInfra(isi){
-    var r=infra;
-    if(!r){isi.innerHTML='<p class="small-note">Memeriksa kapasitas database, Drive dan kuota…</p>';return;}
-    var d=r.database||{},h='<div class="kgk745-infra">',pctOk=isFinite(Number(d.persen))&&d.persen!==null;
-    if(d.galat)h+='<section class="kgk745-kartu">'+kepala('db','Database (Sheets)','<span class="kgk745-chip bahaya">Gagal dibaca</span>')+'<p class="small-note" style="color:#b4231f">'+esc(d.galat)+'</p></section>';
-    else h+='<section class="kgk745-kartu">'+kepala('db','Database (Sheets)',chipPct(d.persen))+'<div class="kgk745-angka">'+(pctOk?esc(String(d.persen).replace('.',','))+'%':'–')+' <small>dari batas 10 juta sel</small></div>'+meter(d.persen)+'<p class="small-note">'+angka(d.sel)+' sel · '+angka(d.sheet)+' sheet'+(d.file_mb!=null?' · file '+mbStr(d.file_mb):'')+'</p></section>';
-    if(r.drive){var dp=r.drive.kuota_mb?r.drive.terpakai_mb/r.drive.kuota_mb*100:null;h+='<section class="kgk745-kartu">'+kepala('drive','Google Drive',dp==null?'':chipPct(dp))+'<div class="kgk745-angka">'+mbStr(r.drive.terpakai_mb)+' <small>'+(r.drive.kuota_mb?'dari '+mbStr(r.drive.kuota_mb):'terpakai')+'</small></div>'+(dp==null?'':meter(dp))+'<p class="small-note">Dipakai bersama Gmail dan Google Foto akun ini.</p></section>';}
-    var em=r.email_sisa;
-    h+='<section class="kgk745-kartu">'+kepala('surat','Kuota email hari ini',em==null?'':em<=10?'<span class="kgk745-chip bahaya">Hampir habis</span>':em<=30?'<span class="kgk745-chip waspada">Menipis</span>':'<span class="kgk745-chip nyala">Aman</span>')+'<div class="kgk745-angka">'+(em==null?'–':angka(em))+' <small>email tersisa</small></div><p class="small-note">Akun Gmail biasa sekitar 100 email per hari. Terisi ulang otomatis besok.</p></section>';
-    if(d&&!d.galat)h+='<section class="kgk745-kartu">'+kepala('atur','Pengaturan aplikasi',chipPct(d.props_kb/5))+'<div class="kgk745-angka">'+angka(d.props_kb)+' KB <small>dari 500 KB</small></div>'+meter(d.props_kb/5)+'<p class="small-note">Script Properties, tempat aplikasi menyimpan pengaturan.</p></section>';
-    var c=r.cadangan,cOk=c&&/BERHASIL|OK|SUKSES/i.test(c.status||'');
-    var baris=function(l,v){return '<div class="kgk745-ds"><span>'+l+'</span><b>'+v+'</b></div>';};
-    h+='<section class="kgk745-kartu kgk745-lebar">'+kepala('arsip','Cadangan & jadwal',c?(cOk?'<span class="kgk745-chip nyala">Cadangan berhasil</span>':'<span class="kgk745-chip bahaya">Cadangan bermasalah</span>'):'<span class="kgk745-chip waspada">Belum ada cadangan</span>')+'<div class="kgk745-dl">'+
-      baris('Cadangan terakhir',c?esc(c.pada?jam(c.pada):'-'):'Belum ada')+
-      baris('Jadwal otomatis',r.trigger_total==null?'-':angka(r.trigger_total)+' jadwal aktif')+
-      baris('Laporan ke Portal',r.portal_aktif?(r.lapor_terakhir?esc(jam(r.lapor_terakhir)):'Belum terkirim'):'Belum diaktifkan')+
-      baris('Versi aplikasi',esc(r.versi||'-'))+'</div></section>';
-    h+='</div><div class="kgk745-kaki"><p class="small-note">Diperiksa '+esc(jam(r.diperiksa))+'. Hanya membaca ukuran, tidak mengubah data.</p><button class="btn" type="button" data-kgk745="infra-segar">'+ik('ulang',16)+' Periksa ulang</button></div>';
-    isi.innerHTML=h;
-  }
-  function renderTiket(isi){
-    var s=status||{},u=pengguna()||{};
-    if(u.bantuan){isi.innerHTML='<p class="small-note">Pesan ke Tim KGK dikirim oleh Pemilik klinik.</p>';return;}
-    var wa=String(s.wa_kgk||'').replace(/[^0-9]/g,''),tWa=wa?'<a class="btn kgk745-wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent('Halo Tim KGK, saya dari '+(s.klinik||'klinik pengguna KGK PRO')+'. ')+'">'+ik('chat',17)+' Chat WhatsApp Tim KGK</a>':'';
-    if(!s.aktif){isi.innerHTML='<section class="kgk745-kartu kgk745-kosong"><span class="kgk745-lencana besar">'+ik('chat',26)+'</span><h3>Hubungi Tim KGK</h3><p class="small-note">Kirim keluhan langsung dari aplikasi setelah aplikasi diaktifkan ke Portal Bisnis.</p><div class="kgk745-aksi tengah"><button class="btn primary" type="button" data-kgk745="ke-lisensi">'+ik('kunci',16)+' Aktifkan di tab Lisensi</button>'+tWa+'</div></section>';return;}
-    var h='<section class="kgk745-kartu">'+kepala('kirim','Kirim kendala baru')+'<p class="kgk745-awas">'+ik('peringatan',16)+'<span>Jangan tulis nama, nomor RM atau data pasien. Cukup ceritakan kendalanya; bila perlu dicek langsung, Tim KGK akan meminta Akses Bantuan.</span></p>';
-    h+='<label for="kgk745TJudul">Judul singkat</label><input id="kgk745TJudul" maxlength="120" placeholder="mis. Struk kasir tidak tercetak">';
-    h+='<label for="kgk745TKat">Kategori</label><select id="kgk745TKat">'+KATEGORI.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>';}).join('')+'</select>';
-    h+='<label for="kgk745TIsi">Ceritakan kendalanya</label><textarea id="kgk745TIsi" rows="3" maxlength="2000" placeholder="Apa yang terjadi, sejak kapan, sudah dicoba apa saja"></textarea>';
-    h+='<div class="kgk745-aksi"><button class="btn primary" type="button" data-kgk745="tiket-baru">'+ik('kirim',16)+' Kirim ke Tim KGK</button>'+tWa+'</div></section>';
-    h+='<section class="kgk745-kartu">'+kepala('chat','Tiket saya',tiket&&tiket.length?'<span class="kgk745-chip">'+tiket.length+'</span>':'')+'';
-    if(tiket==null)h+='<p class="small-note">Memuat tiket…</p>';
-    else if(!tiket.length)h+='<p class="small-note">Belum ada tiket.</p>';
-    else h+=tiket.map(function(t){
-      var st=t.status==='SELESAI'?'<span class="kgk745-chip mati">Selesai</span>':t.status==='DIBALAS'?'<span class="kgk745-chip nyala">Dibalas</span>':'<span class="kgk745-chip">Menunggu</span>';
-      var o='<div class="kgk745-tiket"><button type="button" data-kgk745="tiket-buka" data-id="'+esc(t.id)+'"><span><b>'+esc(t.judul)+(t.belum_dibaca?'<span class="kgk745-baru" title="Balasan baru"></span>':'')+'</b><small>'+esc(t.nomor)+' · '+esc(jam(t.diubah_pada))+'</small></span>'+st+'</button>';
-      if(tiketBuka===t.id){
-        o+='<div class="kgk745-obrolan">'+(t.pesan||[]).map(function(m){return '<div class="kgk745-pesan '+(m.dari==='ADMIN'?'admin':'klinik')+'"><small>'+esc(m.nama)+' · '+esc(jam(m.dibuat_pada))+'</small>'+esc(m.isi)+'</div>';}).join('');
-        o+='<label for="kgk745TBalas" class="small-note">'+(t.status==='SELESAI'?'Tulis lagi untuk membuka kembali tiket ini':'Balas')+'</label><textarea id="kgk745TBalas" rows="2" maxlength="2000"></textarea><div class="kgk745-aksi"><button class="btn primary" type="button" data-kgk745="tiket-balas" data-id="'+esc(t.id)+'">Kirim</button>'+(t.status!=='SELESAI'?'<button class="btn" type="button" data-kgk745="tiket-selesai" data-id="'+esc(t.id)+'">Masalah sudah beres</button>':'')+'</div></div>';
-      }
-      return o+'</div>';
-    }).join('');
-    h+='<div class="kgk745-aksi"><button class="btn" type="button" data-kgk745="tiket-muat">Muat ulang</button></div></section>';
-    isi.innerHTML=h;
-  }
+  var tok=function(){try{return typeof authToken==='string'?authToken:'';}catch(_e){return '';}};
+  var pengguna=function(){try{return typeof activeUser==='object'?activeUser:null;}catch(_e){return null;}};
+  var status=null;
   var LABEL={BANTUAN_DINYALAKAN:'Akses dinyalakan',BANTUAN_DICABUT:'Akses dicabut',TOKEN_BANTUAN_DIBUAT:'Token dibuat Tim KGK',TOKEN_BANTUAN_DITOLAK:'Token ditolak',SUPER_ADMIN_MASUK:'Tim KGK masuk',AKSI_BANTUAN:'Tindakan Tim KGK'};
   function panggil(fn,args,ok,gagal){
     if(!(window.google&&google.script&&google.script.run)){if(gagal)gagal(new Error('Server belum tersedia.'));return;}
     var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){if(gagal)gagal(e);});
     r[fn].apply(r,args);
   }
-  function jam(iso){if(!iso)return '-';try{if(typeof iso==='string'&&/^\d{4}-\d{2}-\d{2} \d/.test(iso))iso=iso.replace(' ','T')+'+07:00';var dt=new Date(iso);if(isNaN(dt))return String(iso);return dt.toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';}catch(_e){return String(iso);}}
+  function jam(iso){if(!iso)return '-';try{return new Date(iso).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';}catch(_e){return String(iso);}}
   function pesan(t,galat){var p=el('kgk745Pesan');if(p){p.textContent=t||'';p.style.color=galat?'#b4231f':'';}}
   function render(){
     var s=status||{},u=pengguna()||{},isi=el('kgk745Isi');if(!isi)return;
-    document.querySelectorAll('[data-kgk745-tab]').forEach(function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-kgk745-tab')===mode));if(b.getAttribute('data-kgk745-tab')==='tiket')b.hidden=!!u.bantuan;});
-    var jd=el('kgk745Judul');if(jd)jd.textContent=JUDUL[mode]||JUDUL.lisensi;
-    if(mode==='infra')return renderInfra(isi);
-    if(mode==='tiket')return renderTiket(isi);
     var tim=!!u.bantuan,h='';
-    h+='<section class="kgk745-kartu">'+kepala('perisai','Lisensi Portal Bisnis',s.aktif?'<span class="kgk745-chip nyala">Terhubung</span>':'<span class="kgk745-chip mati">Belum aktif</span>');
+    h+='<section class="kgk745-kartu"><h3>Lisensi Portal Bisnis '+(s.aktif?'<span class="kgk745-chip nyala">Terhubung</span>':'<span class="kgk745-chip mati">Belum aktif</span>')+'</h3>';
     if(s.aktif){
       h+='<div class="kgk745-baris"><span>Klinik</span><b>'+esc(s.klinik||'-')+'</b><span>Paket</span><b>'+esc(s.paket||'-')+'</b><span>Status lisensi</span><b>'+esc(s.status_lisensi||'-')+'</b><span>Aktif sampai</span><b>'+esc(s.aktif_sampai?jam(s.aktif_sampai):'-')+'</b><span>Laporan terakhir</span><b>'+esc(s.lapor_terakhir?jam(s.lapor_terakhir):'Belum ada')+'</b><span>Jadwal harian</span><b>'+(s.jadwal?'Aktif (07.00)':'Belum terpasang')+'</b><span>Versi aplikasi</span><b>'+esc(s.versi||'-')+'</b></div>';
       if(s.lapor_galat)h+='<p class="small-note" style="color:#b4231f">Laporan terakhir gagal: '+esc(s.lapor_galat)+'</p>';
@@ -44209,14 +44076,9 @@ html body #kgk745Dialog a.btn.kgk745-wa,html body #kgk745Dialog a.btn.kgk745-wa:
   function muat(){pesan('');panggil('kgkV2PortalStatus',[tok()],function(r){status=r||{};render();},function(e){pesan(String(e&&e.message||e),true);});}
   function selesai(r){status=r||status;render();pesan((r&&r.message)||'',r&&r.ok===false);}
   function gagal(e){pesan(String(e&&e.message||e),true);}
-  function muatInfra(segar){panggil('kgkV2PortalInfra',[tok(),!!segar],function(r){infra=r||{};if(mode==='infra')render();},function(e){pesan(String(e&&e.message||e),true);});}
-  function muatTiket(baca){panggil('kgkV2PortalTiketDaftar',[tok(),baca||''],function(r){tiket=(r&&r.items)||[];if(mode==='tiket')render();},function(e){tiket=[];if(mode==='tiket')render();pesan(String(e&&e.message||e),true);});}
-  function gantiMode(m){mode=JUDUL[m]?m:'lisensi';pesan('');render();if(mode==='infra'&&!infra)muatInfra(false);if(mode==='tiket'&&(status||{}).aktif)muatTiket('');}
-  function buka(m){
+  function buka(){
     try{if(typeof toggleAccountMenu==='function')toggleAccountMenu(false);}catch(_e){}
-    el('kgk745Dialog').hidden=false;mode=JUDUL[m]?m:'lisensi';render();
-    pesan('');panggil('kgkV2PortalStatus',[tok()],function(r){status=r||{};render();if(mode==='tiket'&&status.aktif)muatTiket('');},function(e){pesan(String(e&&e.message||e),true);});
-    if(mode==='infra')muatInfra(false);
+    el('kgk745Dialog').hidden=false;render();muat();
   }
   function aksi(jenis,tombol){
     if(tombol)tombol.disabled=true;
@@ -44225,41 +44087,22 @@ html body #kgk745Dialog a.btn.kgk745-wa,html body #kgk745Dialog a.btn.kgk745-wa:
     if(jenis==='aktivasi'){var k=(el('kgk745Kode')||{}).value||'';pesan('Menghubungi Portal Bisnis…');panggil('kgkV2PortalAktivasi',[tok(),k],ok,no);}
     else if(jenis==='lapor'){pesan('Mengirim laporan…');panggil('kgkV2PortalLaporSekarang',[tok()],ok,no);}
     else if(jenis==='nyalakan'){pesan('Menyalakan…');panggil('kgkV2PortalBantuanNyalakan',[tok(),{alasan:(el('kgk745Alasan')||{}).value||'',jam:Number((el('kgk745Jam')||{}).value||24),setuju:!!(el('kgk745Setuju')||{}).checked}],ok,no);}
-    else if(jenis==='infra-segar'){infra=null;render();panggil('kgkV2PortalInfra',[tok(),true],function(r){lepas();infra=r||{};render();},no);}
-    else if(jenis==='ke-lisensi'){lepas();gantiMode('lisensi');}
-    else if(jenis==='tiket-muat'){tiket=null;render();lepas();muatTiket('');}
-    else if(jenis==='tiket-buka'){var id=tombol.getAttribute('data-id');tiketBuka=tiketBuka===id?'':id;lepas();var tk=(tiket||[]).filter(function(x){return x.id===id;})[0];if(tk)tk.belum_dibaca=false;render();if(tiketBuka)muatTiket(id);}
-    else if(jenis==='tiket-baru'){pesan('Mengirim…');panggil('kgkV2PortalTiketKirim',[tok(),{judul:(el('kgk745TJudul')||{}).value||'',kategori:(el('kgk745TKat')||{}).value||'LAINNYA',isi:(el('kgk745TIsi')||{}).value||''}],function(r){lepas();pesan((r&&r.message)||'',r&&r.ok===false);if(r&&r.ok){if(r.tiket&&r.tiket.id)tiketBuka=r.tiket.id;muatTiket('');}},no);}
-    else if(jenis==='tiket-balas'||jenis==='tiket-selesai'){var tid=tombol.getAttribute('data-id');pesan('Mengirim…');panggil('kgkV2PortalTiketKirim',[tok(),{tiket:tid,isi:jenis==='tiket-balas'?((el('kgk745TBalas')||{}).value||''):'',selesai:jenis==='tiket-selesai'}],function(r){lepas();pesan((r&&r.message)||'',r&&r.ok===false);if(r&&r.ok)muatTiket(tid);},no);}
     else if(jenis==='cabut'){pesan('Mencabut…');panggil('kgkV2PortalBantuanCabut',[tok()],ok,no);}
     else if(jenis==='riwayat'){panggil('kgkV2PortalRiwayat',[tok()],function(r){lepas();var ul=el('kgk745Riwayat');if(!ul)return;var it=(r&&r.items)||[];ul.innerHTML=it.length?it.map(function(x){return '<li><b>'+esc(LABEL[x.aksi]||x.aksi||'Akses')+'</b> · '+esc(jam(x.waktu))+(x.pelaku?' · '+esc(x.pelaku):'')+(x.objek?'<br><span class="small-note">'+esc(x.objek)+'</span>':'')+'</li>';}).join(''):'<li>Belum ada riwayat.</li>';},no);}
   }
   function pasangMenu(){
     var m=el('accountMenu'),u=pengguna();if(!m)return;
     var btn=el('kgk745MenuBtn');
-    if(!btn){
-      var auth=el('authButton');
-      btn=document.createElement('button');btn.type='button';btn.id='kgk745MenuBtn';btn.className='btn kgk703-account-link';btn.innerHTML=ik('kunci',17)+'<span>Lisensi &amp; Bantuan KGK</span>';btn.addEventListener('click',function(){buka('lisensi');});m.insertBefore(btn,auth||null);
-    }
-    var pem=!!(u&&u.role==='PEMILIK'&&tok());
-    btn.hidden=!pem;
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.id='kgk745MenuBtn';btn.className='btn kgk703-account-link';btn.textContent='Lisensi & Akses Bantuan';btn.addEventListener('click',buka);var auth=el('authButton');m.insertBefore(btn,auth||null);}
+    btn.hidden=!(u&&u.role==='PEMILIK'&&tok());
     var pita=el('kgk745Pita');
     if(pita){if(u&&u.bantuan){pita.hidden=false;pita.textContent='Mode Akses Bantuan Tim KGK · berakhir '+jam(u.bantuanSampai)+' · semua tindakan tercatat';}else pita.hidden=true;}
-  }
-  function bukaMasuk(operator){
-    var d=el('kgk745Masuk');d.classList.toggle('kgk745-operator',!!operator);
-    el('kgk745MasukJudul').textContent=operator?'Masuk Operator / Super Admin':'Masuk Tim KGK';
-    d.hidden=false;el('kgk745MasukPesan').textContent='';setTimeout(function(){el('kgk745Token').focus();},30);
   }
   function pasangLogin(){
     var f=el('loginForm');if(!f||el('kgk745LinkMasuk'))return;
     var a=document.createElement('button');a.type='button';a.id='kgk745LinkMasuk';a.className='kgk745-link';a.textContent='Masuk Tim KGK (Akses Bantuan)';
-    a.addEventListener('click',function(){bukaMasuk(false);});
+    a.addEventListener('click',function(){el('kgk745Masuk').hidden=false;el('kgk745MasukPesan').textContent='';setTimeout(function(){el('kgk745Token').focus();},30);});
     f.appendChild(a);
-  }
-  // Halaman Operator: buka aplikasi dengan alamat ...?operator (tautan tersedia di Portal Bisnis › Akses Bantuan).
-  function cekOperator(){
-    try{if(window.google&&google.script&&google.script.url)google.script.url.getLocation(function(l){var p=(l&&l.parameter)||{};if(p.operator!=null||String((l&&l.hash)||'')==='operator')bukaMasuk(true);});}catch(_e){}
   }
   function masukTim(ev){
     ev.preventDefault();
@@ -44269,7 +44112,7 @@ html body #kgk745Dialog a.btn.kgk745-wa,html body #kgk745Dialog a.btn.kgk745-wa:
       k.disabled=false;
       if(!res||!res.ok||!res.token){p.style.color='#b4231f';p.textContent=(res&&res.message)||'Token tidak bisa dipakai.';return;}
       el('kgk745Token').value='';el('kgk745Masuk').hidden=true;
-      try{if(typeof window.kgk745PasangSesi==='function')window.kgk745PasangSesi(res.token,res.user);}catch(_e){}
+      try{authToken=res.token;activeUser=res.user;}catch(_e){}
       try{sessionStorage.setItem('kgkv2-auth',res.token);}catch(_e){}
       try{if(typeof renderNav==='function')renderNav();}catch(_e){}
       try{if(typeof kgk1641CloseLogin==='function')kgk1641CloseLogin(true);}catch(_e){}
@@ -44287,8 +44130,6 @@ html body #kgk745Dialog a.btn.kgk745-wa,html body #kgk745Dialog a.btn.kgk745-wa:
     el('kgk745MasukTutup').addEventListener('click',function(){el('kgk745Masuk').hidden=true;});
     el('kgk745MasukForm').addEventListener('submit',masukTim);
     el('kgk745Isi').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-kgk745]');if(t)aksi(t.getAttribute('data-kgk745'),t);});
-    document.querySelectorAll('[data-kgk745-tab]').forEach(function(b){if(b.getAttribute('data-ik'))b.insertAdjacentHTML('afterbegin',ik(b.getAttribute('data-ik'),16));b.addEventListener('click',function(){gantiMode(b.getAttribute('data-kgk745-tab'));});});
-    cekOperator();
     var ab=el('accountBtn');if(ab)ab.addEventListener('click',function(){setTimeout(pasangMenu,0);});
     setInterval(pasangMenu,4000);
   }
