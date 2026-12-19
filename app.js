@@ -646,7 +646,8 @@ document.addEventListener('submit', async (e) => {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-rilis-aktif]'); if (!b) return;
   const id = Number(b.dataset.rilisAktif), nyala = b.dataset.nilai === '1';
-  if (!confirm(nyala ? 'Aktifkan rilis ini? Pemasangan baru dan tombol Perbarui di klinik akan memakai versi ini.' : 'Matikan rilis ini?')) return;
+  const v = ((RILIS.daftar || []).find((r) => r.id === id) || {}).versi || '';
+  if (!(await tanya(nyala ? { judul: 'Aktifkan rilis ' + v + '?', teks: 'Pemasangan baru dan tombol Perbarui aplikasi di klinik akan memakai versi ini.', ya: 'Aktifkan', ikon: 'centang' } : { judul: 'Matikan rilis ' + v + '?', teks: 'Klinik tidak akan ditawari versi ini lagi. Aplikasi yang sudah terpasang tetap berjalan.', ya: 'Matikan', bahaya: true }))) return;
   if (DEMO) return toast('Mode demo: aksi tidak disimpan.');
   try { const jml = (RILIS.jumlah || {})[id]; RILIS.daftar = await rpc('admin_rilis_aktif', { p_rilis: id, p_aktif: nyala, p_jumlah: jml == null ? null : jml }); gambarRilis(); toast(nyala ? 'Rilis aktif.' : 'Rilis dimatikan.'); } catch (er) { toast(er.message, true); }
 });
@@ -1006,6 +1007,18 @@ function pasangIntip(akar = document) {
 new MutationObserver(() => pasangIntip()).observe(document.getElementById('isi'), { childList: true, subtree: true });
 
 // ---------------------------------------------------------------- aksi
+// V1.7.5: jendela konfirmasi bertema (pengganti confirm() bawaan browser).
+function tanya({ judul, teks, ya = 'Ya, lanjutkan', ikon = 'centang', bahaya = false }) {
+  return new Promise((selesai) => {
+    const d = document.createElement('dialog'); d.className = 'tanya';
+    d.innerHTML = `<form method="dialog"><div class="tanya-kepala">${ik(bahaya ? 'silang' : ikon)}<h2>${esc(judul)}</h2></div><p>${esc(teks)}</p>
+      <div class="baris-tombol"><button class="btn btn-garis" value="batal">Batal</button><button class="btn ${bahaya ? 'btn-merah' : 'btn-utama'}" value="ya">${ik(ikon)}${esc(ya)}</button></div></form>`;
+    document.body.appendChild(d);
+    d.addEventListener('close', () => { selesai(d.returnValue === 'ya'); d.remove(); });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close('batal'); });
+    d.showModal(); d.querySelector('button[value=ya]').focus();
+  });
+}
 function toast(teks, galat = false) {
   const t = $('#toast'); t.textContent = teks; t.className = 'toast' + (galat ? ' galat' : ''); t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 4000);
@@ -1034,7 +1047,7 @@ document.addEventListener('click', async (e) => {
   if (tr) { location.hash = tr.dataset.ke; return; }
   const cabut = e.target.closest('[data-cabut]');
   if (cabut) {
-    if (!confirm('Cabut kode ini? Kode yang dicabut tidak bisa dipakai lagi.')) return;
+    if (!(await tanya({ judul: 'Cabut kode ini?', teks: 'Kode yang dicabut tidak bisa dipakai lagi.', ya: 'Cabut kode', bahaya: true }))) return;
     try { await rpc('admin_cabut_kode', { p_kode: cabut.dataset.cabut }); toast('Kode dicabut.'); await muat(); router(); } catch (er) { toast(er.message, true); }
     return;
   }
@@ -1054,7 +1067,7 @@ document.addEventListener('click', async (e) => {
   }
   const th = e.target.closest('[data-tim-hapus]');
   if (th) {
-    if (!confirm('Hapus ' + th.dataset.timHapus + ' dari tim portal?')) return;
+    if (!(await tanya({ judul: 'Hapus dari tim portal?', teks: th.dataset.timHapus + ' tidak bisa masuk portal lagi.', ya: 'Hapus', bahaya: true }))) return;
     try { await rpc('admin_hapus_tim', { p_email: th.dataset.timHapus }); toast('Anggota dihapus dari tim.'); await muat(); router(); } catch (er) { toast(er.message, true); }
     return;
   }

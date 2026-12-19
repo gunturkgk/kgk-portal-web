@@ -592,3 +592,17 @@ body.di-masuk main{padding:0}
 .tiket-balas{padding:0 18px 16px}
 .tiket-balas textarea{width:100%;box-sizing:border-box}
 .bar:has(.bar-tiket){flex-wrap:wrap;padding:8px 16px}
+
+/* V1.7.5 · jendela konfirmasi bertema */
+dialog.tanya{border:0;padding:0;border-radius:18px;width:min(420px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(10,25,50,.35);color:var(--teks);background:#fff;overflow:hidden}
+dialog.tanya::backdrop{background:rgba(12,24,44,.55)}
+dialog.tanya form{display:block}
+.tanya-kepala{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--hero);color:#fff}
+.tanya-kepala svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tanya-kepala h2{font-size:17px;margin:0;line-height:1.3}
+dialog.tanya p{margin:0;padding:16px 20px 4px;line-height:1.55;color:var(--redup)}
+dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
+.btn-merah{background:var(--merah);border-color:var(--merah);color:#fff}
+@media (max-width:480px){dialog.tanya .baris-tombol .btn{flex:1 1 0}}
+.isian input[type=file]{padding:8px;cursor:pointer}
+.isian input[type=file]::file-selector-button{font:inherit;font-weight:700;margin-right:12px;padding:8px 14px;border-radius:10px;border:1px solid var(--garis);background:var(--biru-l);color:var(--brand);cursor:pointer}
