@@ -111,17 +111,46 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => { if (e.target.id === 'bPakaiV') cekVoucher(); });
 document.addEventListener('change', (e) => { if (e.target.name === 'paket' && e.target.closest('#bForm')) { if ($('#bForm').elements.voucher?.value) cekVoucher(); else gambarRingkas(); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'voucher') { e.preventDefault(); cekVoucher(); } });
+async function siapkanQrisNominal(r) {
+  const info = $('#bQrisInfo'), statis = `Masukkan nominal <b>${rp(r.harga_rp)}</b> saat membayar. <button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin nominal</button>`;
+  try {
+    const q = await import('./qris.js?v=1.7.7');
+    const payload = await q.bacaQris(T.qris), dinamis = payload && q.qrisDinamis(payload, Number(r.harga_rp));
+    if (!dinamis) { info.innerHTML = statis; return; }
+    const url = q.gambarQr(dinamis);
+    $('#bQris .b-qris-gambar').innerHTML = `<img src="${url}" alt="QRIS ${esc(q.namaMerchant(dinamis))} nominal ${rp(r.harga_rp)}"><span class="b-qris-nama">${esc(q.namaMerchant(dinamis))}</span>`;
+    $('#bQrisUnduh').href = url;
+    info.innerHTML = `<span class="b-chip-ok">✓ Nominal ${rp(r.harga_rp)} sudah terisi otomatis</span><br>Scan, cek nominal, lalu bayar. Tidak perlu mengetik jumlah.`;
+  } catch { info.innerHTML = statis; }
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-bayar]'); if (!t) return;
+  document.querySelectorAll('[data-bayar]').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
+  document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.bayar));
+});
 function gambarSukses(r, f) {
   const p = T.paket.find((x) => x.kode === f.paket) || {};
   const teks = `Halo, saya sudah memesan KGK Pro Dokter Gigi.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\n${r.diskon_rp ? 'Voucher: ' + r.voucher + ' (-' + rp(r.diskon_rp) + ')\n' : ''}Total: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
-  $('#bPesanIsi').innerHTML = `<div class="b-kotak"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
-    <p>Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}. Silakan bayar <b>${rp(r.harga_rp)}</b> lewat salah satu cara berikut:</p>
-    ${T.bank && T.rekening ? `<div class="b-rek"><span class="b-rek-judul">Transfer bank</span><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i><span>Jumlah</span><b>${rp(r.harga_rp)}</b><button class="b-salin" type="button" data-salin="${esc(r.harga_rp)}">Salin</button></div>` : `<p>Total: <b>${rp(r.harga_rp)}</b></p>`}
-    ${adaEw() ? `<div class="b-ew"><b>Bayar lewat e-wallet</b>${EWALLET.filter(([k]) => T.ewallet[k]).map(([k, n]) => `<div class="b-ew-baris"><i class="ew ew-${k}">${n.slice(0, 1)}</i><span>${n}</span><b>${esc(T.ewallet[k])}</b><button class="b-salin" type="button" data-salin="${esc(T.ewallet[k])}">Salin</button></div>`).join('')}${T.ewallet.atas_nama ? `<small>Atas nama ${esc(T.ewallet.atas_nama)}</small>` : ''}</div>` : ''}
-    ${T.qris ? `<div class="b-qris"><b>Bayar dengan QRIS</b><img src="${esc(T.qris)}" alt="Kode QRIS pembayaran"><small>Masukkan nominal ${rp(r.harga_rp)} saat membayar.</small><a class="b-btn b-btn-biasa" href="${esc(T.qris)}" download="QRIS-${esc(r.nomor)}.png">Simpan gambar QRIS</a></div>` : ''}
+  const nominal = String(r.harga_rp), salinNom = `<button class="b-salin" type="button" data-salin="${esc(nominal)}">Salin nominal</button>`;
+  const metode = [];
+  if (T.qris) metode.push(['qris', 'QRIS', `<div class="b-qris" id="bQris"><div class="b-qris-gambar"><img src="${esc(T.qris)}" alt="Kode QRIS pembayaran"></div>
+      <p class="b-qris-info" id="bQrisInfo">Menyiapkan QRIS dengan nominal otomatis…</p>
+      <a class="b-btn b-btn-biasa" id="bQrisUnduh" href="${esc(T.qris)}" download="QRIS-${esc(r.nomor)}.png">Simpan gambar QRIS</a>
+      <small>Bisa dibayar dari aplikasi bank atau e-wallet apa pun (DANA, GoPay, OVO, ShopeePay, m-banking).</small></div>`]);
+  if (adaEw()) metode.push(['ew', 'E-wallet', `<div class="b-ew">${EWALLET.filter(([k]) => T.ewallet[k]).map(([k, n]) => `<div class="b-ew-baris"><i class="ew ew-${k}">${n.slice(0, 1)}</i><span>${n}</span><b>${esc(T.ewallet[k])}</b><button class="b-salin" type="button" data-salin="${esc(T.ewallet[k])}">Salin nomor</button></div>`).join('')}${T.ewallet.atas_nama ? `<small>Atas nama <b>${esc(T.ewallet.atas_nama)}</b></small>` : ''}
+      <div class="b-nominal"><span>Nominal transfer</span><b>${rp(r.harga_rp)}</b>${salinNom}</div></div>`]);
+  if (T.bank && T.rekening) metode.push(['bank', 'Bank', `<div class="b-rek"><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i>
+      <div class="b-nominal"><span>Nominal transfer</span><b>${rp(r.harga_rp)}</b>${salinNom}</div></div>`]);
+  const tab = metode.length > 1 ? `<div class="b-tab-bayar" role="tablist">${metode.map(([k, n], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-bayar="${k}">${n}</button>`).join('')}</div>` : '';
+  $('#bPesanIsi').innerHTML = `<div class="b-kotak b-bayar"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
+    <p class="b-redup">Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}</p>
+    <div class="b-total"><div><span>Total bayar</span><b>${rp(r.harga_rp)}</b></div>${salinNom}</div>
+    ${metode.length ? `<p class="b-langkah">Pilih cara bayar:</p>${tab}${metode.map(([k, , isi], i) => `<div class="b-panel-bayar" data-panel="${k}"${i ? ' hidden' : ''}>${isi}</div>`).join('')}` : ''}
+    <p class="b-redup b-kecil">Bayar tepat ${rp(r.harga_rp)}. Biaya admin dari aplikasi bank/e-wallet pembayar (jika ada) ditanggung pembayar.</p>
     ${T.catatan ? `<p class="b-redup">${esc(T.catatan)}</p>` : ''}
     <p class="b-redup">Setelah membayar, kirim bukti lewat WhatsApp. Kode aktivasi dikirim setelah pembayaran dicek.</p>
     <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Kirim bukti lewat WhatsApp</a></div></div>`;
+  if (T.qris) siapkanQrisNominal(r);
   $('#pesan').scrollIntoView({ block: 'start' });
 }
 document.addEventListener('click', async (e) => {
