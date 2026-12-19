@@ -734,3 +734,7 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 @media (max-width:480px){#formLunas .baris-tombol .btn{flex:1 1 100%}}
 /* V1.7.16: kotak Email Portal selebar baris */
 .kuota>div.lebar{grid-column:1/-1}
+/* V1.7.17: profil usaha (Tentang kami) di Website & Toko */
+.profil-atur{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.profil-foto{width:88px;height:88px;border-radius:50%;border:1px dashed var(--garis-kuat);background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--redup)}
+.profil-foto img{width:100%;height:100%;object-fit:cover}.profil-foto svg{width:36px;height:36px}

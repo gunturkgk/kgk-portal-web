@@ -930,6 +930,19 @@ function isiToko() {
       <label class="isian"><span class="lbl-ik">${ik('web')}Nama website</span><input data-toko="nama_website" maxlength="60" placeholder="mis. KGK Production" value="${esc(t.nama_website || '')}"><small>Tampil di judul, menu atas dan kaki website. Kosong = KGK Production.</small></label>
       <label class="isian"><span class="lbl-ik">${ik('catatan')}Slogan (opsional)</span><input data-toko="slogan_website" maxlength="160" placeholder="mis. Aplikasi klinik untuk tenaga kesehatan Indonesia" value="${esc(t.slogan_website || '')}"></label>
     </div>
+    <h3 class="sub-judul">${ik('orang')}Profil usaha (Tentang kami)</h3>
+    <small class="redup" style="display:block;margin:-4px 0 10px">Tampil di halaman depan website supaya pembeli tahu siapa di balik aplikasinya. Semua opsional, yang kosong tidak ditampilkan. Isi hanya yang benar.</small>
+    <div class="profil-atur"><div class="profil-foto">${t.profil_foto ? `<img src="${esc(t.profil_foto)}" alt="Foto profil">` : ik('orang')}</div>
+      <div class="atur-kolom"><div class="baris-tombol" style="margin:0"><label class="btn btn-garis">${ik('gambar')}${t.profil_foto ? 'Ganti foto' : 'Unggah foto'}<input type="file" accept="image/png,image/jpeg,image/webp" data-unggah-profil hidden></label>${t.profil_foto ? `<button type="button" class="btn btn-bahaya" data-hapus-profil>${ik('silang')}Hapus</button>` : ''}</div><small class="redup">Foto pengelola atau logo usaha. Dipotong persegi.</small></div></div>
+    <div class="grid-2 rata">
+      <label class="isian"><span class="lbl-ik">${ik('orang')}Nama pengelola</span><input data-toko="profil_pengelola" maxlength="80" placeholder="mis. drg. Nama Anda" value="${esc(t.profil_pengelola || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('bintang')}Peran / latar belakang</span><input data-toko="profil_peran" maxlength="100" placeholder="mis. Dokter gigi & pengembang aplikasi" value="${esc(t.profil_peran || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('pin')}Kota</span><input data-toko="profil_kota" maxlength="80" placeholder="mis. Pontianak, Kalimantan Barat" value="${esc(t.profil_kota || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('kalender')}Berdiri sejak (tahun)</span><input data-toko="profil_sejak" maxlength="4" inputmode="numeric" placeholder="mis. 2024" value="${esc(t.profil_sejak || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('surat')}Email kontak</span><input data-toko="profil_email" maxlength="120" inputmode="email" placeholder="mis. halo@domain.id" value="${esc(t.profil_email || '')}"></label>
+      <label class="isian"><span class="lbl-ik">${ik('web')}Instagram</span><input data-toko="profil_instagram" maxlength="30" placeholder="nama akun tanpa @" value="${esc(t.profil_instagram || '')}"></label>
+    </div>
+    <label class="isian" style="margin-top:12px"><span class="lbl-ik">${ik('catatan')}Cerita singkat</span><textarea data-toko="profil_teks" maxlength="700" rows="4" placeholder="mis. Kami membuat aplikasi ini karena mengalami sendiri repotnya mencatat rekam medis di buku…">${esc(t.profil_teks || '')}</textarea></label>
     <h3 class="sub-judul">${ik('bank')}Rekening & WhatsApp</h3>
     <div class="grid-2 rata">
       <label class="isian"><span class="lbl-ik">${ik('bank')}Nama bank</span><input data-toko="bank" maxlength="40" placeholder="mis. BCA" value="${esc(t.bank || '')}"></label>
@@ -952,9 +965,32 @@ function isiToko() {
 }
 function ambilToko() {
   const f = $('#formToko'), v = (k) => (f.querySelector(`[data-toko="${k}"]`) || {}).value || '';
-  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), nama_website: v('nama_website').trim(), slogan_website: v('slogan_website').trim(), qris: S.toko.toko?.qris || null, ewallet: Object.fromEntries([...EWALLET.map(([k]) => k), 'atas_nama'].map((k) => [k, ((f.querySelector(`[data-ew="${k}"]`) || {}).value || '').trim()])) };
+  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), nama_website: v('nama_website').trim(), slogan_website: v('slogan_website').trim(), ...Object.fromEntries(['profil_pengelola', 'profil_peran', 'profil_kota', 'profil_sejak', 'profil_email', 'profil_instagram', 'profil_teks'].map((k) => [k, v(k).trim()])), profil_foto: S.toko.toko?.profil_foto || null, qris: S.toko.toko?.qris || null, ewallet: Object.fromEntries([...EWALLET.map(([k]) => k), 'atas_nama'].map((k) => [k, ((f.querySelector(`[data-ew="${k}"]`) || {}).value || '').trim()])) };
   const paket = (S.toko.paket || []).map((x, n) => ({ kode: x.kode, nama: f.querySelector(`[data-paket-nama="${n}"]`).value.trim(), harga_rp: Number(String(f.querySelector(`[data-paket-harga="${n}"]`).value).replace(/[^0-9]/g, '') || 0), aktif: f.querySelector(`[data-paket-aktif="${n}"]`).checked, harga_coret: Number(String(f.querySelector(`[data-paket-coret="${n}"]`).value).replace(/[^0-9]/g, '') || 0) || null, label_promo: f.querySelector(`[data-paket-label="${n}"]`).value.trim(), keterangan: f.querySelector(`[data-paket-ket="${n}"]`).value.trim() }));
   return { toko, paket };
+}
+// V1.7.17: foto profil persegi 400 px untuk bagian Tentang kami di website.
+function kecilkanFotoProfil(file) {
+  return new Promise((ok, gagal) => {
+    if (file.size > 8e6) return gagal(new Error('Foto terlalu besar (maks 8 MB).'));
+    const r = new FileReader();
+    r.onerror = () => gagal(new Error('Foto tidak bisa dibaca.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => gagal(new Error('Format foto tidak didukung.'));
+      img.onload = () => {
+        const N = 400, c = document.createElement('canvas'), sisi = Math.min(img.width, img.height); c.width = N; c.height = N;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+        g.drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, N, N);
+        let d = c.toDataURL('image/jpeg', 0.88);
+        if (d.length > 300000) d = c.toDataURL('image/jpeg', 0.7);
+        if (d.length > 300000) return gagal(new Error('Foto masih terlalu besar.'));
+        ok(d);
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
 }
 function kecilkanQris(file) {
   return new Promise((ok, gagal) => {
@@ -981,6 +1017,10 @@ function kecilkanQris(file) {
 document.addEventListener('change', async (e) => {
   const t = e.target;
   if (!t.closest('#formToko')) return;
+  if (t.dataset.unggahProfil != null && t.files[0]) {
+    try { const d = ambilToko(), q = await kecilkanFotoProfil(t.files[0]); S.toko = { ...S.toko, toko: { ...S.toko.toko, ...d.toko, profil_foto: q }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); toast('Foto siap. Tekan Simpan supaya tampil di website.'); } catch (er) { toast(er.message, true); }
+    return;
+  }
   if (t.dataset.unggahQris != null && t.files[0]) {
     try { const d = ambilToko(), q = await kecilkanQris(t.files[0]); S.toko = { ...S.toko, toko: { ...S.toko.toko, ...d.toko, qris: q }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); toast('QRIS siap. Tekan Simpan supaya berlaku.'); } catch (er) { toast(er.message, true); }
     return;
@@ -988,6 +1028,7 @@ document.addEventListener('change', async (e) => {
   if (t.dataset.toko === 'buka' || t.dataset.paketAktif != null) { const d = ambilToko(); S.toko = { ...S.toko, toko: { ...S.toko.toko, ...d.toko }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); }
 });
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-hapus-profil]')) { const d = ambilToko(); S.toko = { ...S.toko, toko: { ...S.toko.toko, ...d.toko, profil_foto: null }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); return toast('Foto dihapus dari pratinjau. Tekan Simpan.'); }
   if (e.target.closest('[data-hapus-qris]')) { const d = ambilToko(); S.toko = { ...S.toko, toko: { ...S.toko.toko, ...d.toko, qris: null }, paket: S.toko.paket.map((x, n) => ({ ...x, ...d.paket[n] })) }; $('#formToko').innerHTML = isiToko(); return toast('QRIS dihapus dari pratinjau. Tekan Simpan.'); }
   const x = e.target.closest('[data-toko-simpan]');
   if (!x) return;

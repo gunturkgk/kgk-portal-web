@@ -23,7 +23,7 @@ const SVG = {
 const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG.aplikasi}</svg>`;
 
 // Mode ?demo: data contoh saja, tidak menyentuh database.
-const DEMO_TOKO = { nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
+const DEMO_TOKO = { profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
   { kode: 'LITE', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Lite (sekali bayar)', harga_rp: 1250000, bulan: null },
   { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
@@ -54,30 +54,113 @@ function terapkanTema() {
   if (T.whatsapp) for (const id of ['#bWaAtas', '#bWaMelayang']) { const a = $(id); a.href = waLink(T.whatsapp, 'Halo, saya ingin tanya tentang aplikasi ' + namaWeb() + '.'); a.hidden = false; }
 }
 
+// V1.7.17: katalog dirombak — hero dengan tampilan aplikasi, produk unggulan, cara kerja, FAQ, ajakan WhatsApp.
+const GAMBAR = { 'kgk-basic': { pc: './gambar/app-beranda.webp', hp: './gambar/hp-beranda.webp' } };
+const IK = {
+  awan: '<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M12 12v9M9 18l3 3 3-3"/>',
+  hp: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  perisai: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.1A8.5 8.5 0 1 1 21 11.5z"/>',
+  server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  segar: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  orang: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  panah: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  surat: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+};
+const ik2 = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IK[n] || ''}</svg>`;
+const warnaP = (p) => esc(warnaOk(p.warna) ? p.warna : '#0f766e');
+const hargaMulai = (p) => { const pk = (T.paket || []).filter((x) => x.produk === p.kode); return pk.length && p.status === 'TERSEDIA' ? Math.min(...pk.map((x) => x.harga_rp)) : null; };
+const tombolProduk = (p) => `<div class="k-tombol">${p.status === 'SEGERA'
+  ? `<a class="b-btn b-btn-utama" href="${esc(tautanProduk(p))}">Kabari saya</a>`
+  : `<a class="b-btn b-btn-utama" href="${esc(tautanProduk(p))}">Lihat produk ${ik2('panah')}</a>${p.demo ? `<a class="b-btn b-btn-biasa" href="${esc(p.demo)}">Coba demo gratis</a>` : ''}`}</div>`;
+
+function kartuUnggulan(p) {
+  const st = STATUS[p.status] || STATUS.SEGERA, m = hargaMulai(p), g = GAMBAR[p.kode];
+  return `<article class="k-unggul muncul" style="--warna:${warnaP(p)}">
+    <div class="k-unggul-isi">
+      <div class="k-kepala"><span class="k-ikon">${ikon(p.ikon)}</span><span class="k-status ${st[0]}">${st[1]}</span></div>
+      ${p.untuk ? `<p class="k-untuk">${esc(p.untuk)}</p>` : ''}<h3>${esc(p.nama)}</h3><p>${esc(p.tagline || '')}</p>
+      ${(p.fitur || []).length ? `<ul class="k-fitur dua">${p.fitur.slice(0, 6).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+      ${m != null ? `<p class="k-harga"><small>Mulai</small> ${rp(m)}</p>` : ''}
+      ${tombolProduk(p)}
+    </div>
+    ${g ? `<div class="k-unggul-gambar" aria-hidden="true"><img class="pc" src="${g.pc}" alt="" loading="lazy" width="1280" height="768"><img class="hp" src="${g.hp}" alt="" loading="lazy" width="360" height="738"></div>` : `<div class="k-unggul-gambar polos" aria-hidden="true"><span class="k-ikon besar">${ikon(p.ikon)}</span></div>`}
+  </article>`;
+}
 function kartu(p) {
-  const st = STATUS[p.status] || STATUS.SEGERA, pk = (T.paket || []).filter((x) => x.produk === p.kode), mulai = pk.length ? Math.min(...pk.map((x) => x.harga_rp)) : null;
-  return `<article class="k-kartu muncul" style="--warna:${esc(warnaOk(p.warna) ? p.warna : '#0f766e')}">
+  const st = STATUS[p.status] || STATUS.SEGERA;
+  return `<article class="k-kartu muncul" style="--warna:${warnaP(p)}">
     <div class="k-kepala"><span class="k-ikon">${ikon(p.ikon)}</span><span class="k-status ${st[0]}">${st[1]}</span></div>
     <h3>${esc(p.nama)}</h3>${p.untuk ? `<p class="k-untuk">${esc(p.untuk)}</p>` : ''}<p>${esc(p.tagline || '')}</p>
     ${(p.fitur || []).length ? `<ul class="k-fitur">${p.fitur.slice(0, 4).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-    <div class="k-bawah">${mulai != null && p.status === 'TERSEDIA' ? `<span class="k-harga"><small>Mulai</small> ${rp(mulai)}</span>` : ''}
-      <a class="b-btn ${p.status === 'SEGERA' ? 'b-btn-biasa' : 'b-btn-utama'}" href="${esc(tautanProduk(p))}">${p.status === 'SEGERA' ? 'Kabari saya' : 'Lihat produk'}</a>
-      ${p.demo && p.status !== 'SEGERA' ? `<a class="b-btn b-btn-biasa" href="${esc(p.demo)}">Coba demo</a>` : ''}</div></article>`;
+    <div class="k-bawah">${tombolProduk(p)}</div></article>`;
 }
 
+// V1.7.17: profil usaha dari Portal Bisnis › Website & Toko. Hanya data yang diisi Pemilik yang tampil.
+function profil() {
+  const p = T.profil || {}, ada = p.teks || p.pengelola || p.foto;
+  if (!ada) return '';
+  const fakta = [p.kota && ['pin', 'Berbasis di ' + p.kota], p.sejak && ['kalender', 'Berdiri sejak ' + p.sejak], T.whatsapp && ['wa', 'WhatsApp +' + T.whatsapp], p.email && ['surat', p.email], p.instagram && ['ig', '@' + p.instagram]].filter(Boolean);
+  const tautan = { wa: T.whatsapp && waLink(T.whatsapp, 'Halo ' + namaWeb() + '.'), surat: p.email && 'mailto:' + p.email, ig: p.instagram && 'https://instagram.com/' + encodeURIComponent(p.instagram) };
+  return `<section class="b-bagian" id="tentang"><span class="b-label muncul">TENTANG KAMI</span><h2 class="muncul">Siapa di balik ${esc(namaWeb())}</h2>
+    <div class="k-profil muncul">
+      <div class="k-profil-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.pengelola || namaWeb())}" loading="lazy">` : ikon('aplikasi')}</div>
+      <div class="k-profil-isi">${p.pengelola ? `<h3>${esc(p.pengelola)}</h3>` : ''}${p.peran ? `<p class="k-peran">${esc(p.peran)}</p>` : ''}${p.teks ? `<p class="k-cerita">${esc(p.teks)}</p>` : ''}
+        ${fakta.length ? `<ul class="k-fakta">${fakta.map(([i, t]) => `<li>${tautan[i] ? `<a href="${esc(tautan[i])}" target="_blank" rel="noopener">` : ''}<span>${ik2(i)}</span>${esc(t)}${tautan[i] ? '</a>' : ''}</li>`).join('')}</ul>` : ''}</div>
+    </div></section>`;
+}
 function halKatalog() {
-  const pr = T.produk || [];
+  const pr = T.produk || [], ada = pr.filter((p) => p.status !== 'SEGERA'), segera = pr.filter((p) => p.status === 'SEGERA');
+  const g = GAMBAR[(ada[0] || {}).kode] || GAMBAR['kgk-basic'];
+  const wa = (t) => T.whatsapp ? esc(waLink(T.whatsapp, t)) : '';
   document.title = namaWeb() + ' · Aplikasi praktik & klinik';
-  $('#kIsi').innerHTML = `<section class="b-hero"><span class="b-gelembung g1"></span><span class="b-gelembung g2"></span><div class="b-hero-wadah"><div class="b-hero-isi">
-      <span class="b-eyebrow">${esc(namaWeb().toUpperCase())}</span>
+  $('#kIsi').innerHTML = `<section class="b-hero k-hero-utama"><span class="b-gelembung g1"></span><span class="b-gelembung g2"></span><span class="b-gelembung g3"></span><div class="b-hero-wadah"><div class="b-hero-isi">
+      <span class="b-eyebrow">${esc(namaWeb().toUpperCase())} · APLIKASI KESEHATAN</span>
       <h1>${esc(T.slogan_website || 'Aplikasi untuk praktik dan klinik kesehatan Anda.')}</h1>
-      <p>Pilih aplikasi sesuai profesi. Data pasien disimpan di Google Drive milik praktik sendiri, bisa dibuka dari HP, tablet dan PC.</p>
-      <div class="b-hero-tombol"><a class="b-btn b-btn-putih" href="#produk">Lihat produk</a>${T.whatsapp ? `<a class="b-btn b-btn-kaca" target="_blank" rel="noopener" href="${esc(waLink(T.whatsapp, 'Halo, saya ingin tanya aplikasi yang cocok untuk praktik saya.'))}">Tanya lewat WhatsApp</a>` : ''}</div>
+      <p>Pilih aplikasi sesuai profesi. Rekam medis, antrean, kasir dan laporan berjalan di Google Drive milik praktik sendiri, bisa dibuka dari HP, tablet dan PC.</p>
+      <div class="b-hero-tombol"><a class="b-btn b-btn-putih" href="#produk">Lihat produk</a>${T.whatsapp ? `<a class="b-btn b-btn-kaca" target="_blank" rel="noopener" href="${wa('Halo, saya ingin tanya aplikasi yang cocok untuk praktik saya.')}"><span class="b-ik">${ik2('wa')}</span>Tanya lewat WhatsApp</a>` : ''}</div>
+      <ul class="b-lencana"><li><span class="b-ik">${ik2('awan')}</span>Data di Google Drive Anda</li><li><span class="b-ik">${ik2('hp')}</span>HP · tablet · PC</li><li><span class="b-ik">${ik2('wa')}</span>Dibantu lewat WhatsApp</li></ul>
+    </div>
+    <div class="b-hero-visual" aria-hidden="true">
+      <div class="b-laptop"><div class="b-laptop-layar"><img src="${g.pc}" alt="" width="1280" height="768" fetchpriority="high"></div><div class="b-laptop-alas"></div></div>
+      <div class="b-hp"><img src="${g.hp}" alt="" width="360" height="738"></div>
+      <div class="b-melayang m1"><b>✓ Data aman</b><small>Tersimpan di Google Drive praktik</small></div>
+      <div class="b-melayang m2"><b>☁ Bisa dari mana saja</b><small>HP, tablet dan PC</small></div>
     </div></div></section>
-    <section class="b-bagian" id="produk"><span class="b-label">PRODUK</span><h2>Aplikasi kami</h2>
-      ${pr.length ? `<div class="k-grid">${pr.map(kartu).join('')}</div>` : '<div class="b-kotak b-tutup"><p class="b-redup">Daftar produk segera hadir.</p></div>'}</section>
-    <section class="b-bagian" id="kenapa"><span class="b-label">KENAPA KAMI</span><h2>Dibuat untuk praktik kecil sampai klinik</h2>
-      <div class="b-grid"><div class="b-kartu"><b>Data milik Anda</b><p class="b-redup">Data pasien tersimpan di akun Google praktik sendiri, bukan di server kami.</p></div><div class="b-kartu"><b>Tanpa server khusus</b><p class="b-redup">Cukup akun Google dan browser di HP, tablet atau PC.</p></div><div class="b-kartu"><b>Dibantu sampai jalan</b><p class="b-redup">Tanya lewat WhatsApp. Bantuan jarak jauh hanya dengan izin Pemilik praktik.</p></div></div></section>`;
+
+    <section class="b-bagian" id="produk"><span class="b-label muncul">PRODUK</span><h2 class="muncul">Aplikasi kami</h2><p class="b-pengantar muncul">Setiap aplikasi dibuat untuk satu profesi, jadi menu dan isian sesuai kebutuhan praktik Anda.</p>
+      ${ada.length ? `<div class="k-daftar-unggul">${ada.map(kartuUnggulan).join('')}</div>` : ''}
+      ${segera.length ? `<h3 class="k-subjudul muncul">Segera hadir</h3><div class="k-grid">${segera.map(kartu).join('')}</div>` : ''}
+      ${!pr.length ? '<div class="b-kotak b-tutup"><p class="b-redup">Daftar produk segera hadir.</p></div>' : ''}</section>
+
+    <section class="b-bagian k-latar" id="cara"><span class="b-label muncul">CARA MULAI</span><h2 class="muncul">Dari pesan sampai pakai, tanpa ribet</h2>
+      <ol class="k-langkah"><li class="muncul"><span class="k-no">1</span><b>Pilih & pesan</b><p>Pilih paket di halaman produk, isi data praktik.</p></li><li class="muncul"><span class="k-no">2</span><b>Bayar</b><p>Transfer, QRIS atau e-wallet, lalu kirim bukti bayar di halaman yang sama.</p></li><li class="muncul"><span class="k-no">3</span><b>Pasang sendiri</b><p>Kode aktivasi dikirim ke email. Pasang ke Google Drive Anda dalam beberapa menit.</p></li><li class="muncul"><span class="k-no">4</span><b>Langsung pakai</b><p>Buka dari HP, tablet atau PC. Ajak staf dengan akun Google masing-masing.</p></li></ol></section>
+
+    <section class="b-bagian" id="kenapa"><span class="b-label muncul">KENAPA KAMI</span><h2 class="muncul">Dibuat untuk praktik kecil sampai klinik</h2>
+      <div class="k-alasan">${[
+        ['awan', 'Data milik Anda', 'Data pasien tersimpan di akun Google praktik sendiri, bukan di server kami.'],
+        ['server', 'Tanpa server khusus', 'Cukup akun Google dan browser. Tidak perlu beli komputer server.'],
+        ['hp', 'Di perangkat apa saja', 'Tampilan menyesuaikan HP, tablet dan PC.'],
+        ['kunci', 'Akses per peran', 'Pemilik, dokter dan staf melihat menu sesuai tugasnya.'],
+        ['segar', 'Pembaruan dari kami', 'Versi baru dipasang lewat tombol Perbarui tanpa memindah data.'],
+        ['perisai', 'Bantuan dengan izin', 'Bantuan jarak jauh hanya setelah Pemilik praktik menyalakan izinnya.'],
+      ].map(([i, b, t]) => `<div class="b-kartu muncul"><span class="b-ik">${ik2(i)}</span><b>${b}</b><p class="b-redup">${t}</p></div>`).join('')}</div></section>
+
+    ${profil()}
+    <section class="b-bagian" id="tanya"><span class="b-label muncul">PERTANYAAN</span><h2 class="muncul">Yang sering ditanyakan</h2>
+      <div class="b-faq">${[
+        ['Di mana data pasien disimpan?', 'Di Google Sheets dan Google Drive milik akun Google praktik Anda. Kami tidak menyimpan data pasien di server kami.'],
+        ['Apakah perlu internet?', 'Ya. Aplikasi berjalan di Google, jadi perangkat perlu tersambung ke internet saat dipakai.'],
+        ['Bisa dipakai di HP?', 'Bisa. Aplikasi dibuka lewat browser dan tampilannya menyesuaikan HP, tablet maupun PC.'],
+        ['Bagaimana cara bayar?', 'Lewat transfer bank, QRIS atau e-wallet sesuai yang tersedia di halaman bayar. Setelah pembayaran dicek, kode aktivasi dikirim ke email Anda.'],
+        ['Kalau kesulitan memasang?', 'Hubungi kami lewat WhatsApp. Kami pandu langkah demi langkah sampai aplikasi bisa dipakai.'],
+      ].map(([q, a]) => `<details class="muncul"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
+
+    ${T.whatsapp ? `<section class="b-bagian"><div class="k-ajak muncul"><div><h2>Belum yakin aplikasi mana yang cocok?</h2><p>Ceritakan praktik Anda, kami bantu pilihkan. Gratis konsultasi lewat WhatsApp.</p></div><a class="b-btn b-btn-putih" target="_blank" rel="noopener" href="${wa('Halo, saya ingin konsultasi aplikasi untuk praktik saya.')}"><span class="b-ik">${ik2('wa')}</span>Chat WhatsApp</a></div></section>` : ''}`;
 }
 
 function halDetail(p) {
