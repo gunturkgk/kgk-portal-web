@@ -8,7 +8,10 @@
 <title>Pasang KGK Pro · KGK Production</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef3f9;color:#23354b;min-height:100vh;display:flex;flex-direction:column}
-header{background:#17345c;color:#fff;padding:16px 20px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px;margin-top:2px}
+header{background:#17345c;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}header b{font-size:17px}header small{display:block;opacity:.8;font-size:12px;margin-top:2px}
+.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#ffffff1f;flex:none;overflow:hidden}.logo svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}.logo.ada-gambar{background:#fff}.logo img{width:100%;height:100%;object-fit:contain}
+.bantuan{margin-top:18px;padding-top:16px;border-top:1px solid #dce5f0}.bantuan p{margin:0 0 10px;font-size:13px}
+.btn-wa{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#128c4a;border:1.5px solid #25d366;text-decoration:none;font-weight:800;padding:10px 18px;border-radius:10px;font-size:14px}.btn-wa svg{width:18px;height:18px;fill:#25d366}
 main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
 .kartu{background:#fff;border:1px solid #dce5f0;border-radius:16px;padding:26px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 8px 24px #17345c14}
 h1{font-size:20px;margin:0 0 8px;color:#17345c}p{margin:8px 0;line-height:1.55;font-size:14px;color:#586b84}
@@ -19,19 +22,28 @@ h1{font-size:20px;margin:0 0 8px;color:#17345c}p{margin:8px 0;line-height:1.55;f
 </style>
 </head>
 <body>
-<header><b>KGK Production</b><small>Pemasangan KGK Pro</small></header>
-<main><div class="kartu" id="isi">
+<header><span class="logo" id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.6 5.5 1.4 0 1.6-3.6 2.4-5.4.4-.9 1.6-.9 2 0 .8 1.8 1 5.4 2.4 5.4 1.6 0 2.1-3.5 2.6-5.5.8-3 2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/></svg></span><span><b id="nama">KGK Production</b><small>Pemasangan KGK Pro</small></span></header>
+<main><div class="kartu"><div id="isi">
   <div class="putar" aria-hidden="true"></div>
   <h1>Membuka Halaman Pemasangan…</h1>
   <p>Anda akan diarahkan ke halaman pemasangan resmi KGK di <b>script.google.com</b>.</p>
   <div class="aman">Kenapa alamatnya Google? Aplikasi dipasang ke Google Drive milik klinik Anda sendiri, jadi pemasangan harus berjalan di server Google dan memakai login Gmail Anda. KGK tidak bisa melihat kata sandi Gmail Anda.</div>
-</div></main>
+</div><div class="bantuan" id="bantuan" hidden><p>Kesulitan memasang? Tim KGK siap membantu.</p><a class="btn-wa" id="waBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>Chat WhatsApp Tim KGK</a></div></div></main>
 <script type="module">
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js?v=1.4.4';
 const isi = document.getElementById('isi');
 const kode = (new URLSearchParams(location.search).get('kode') || '').trim().toUpperCase();
 const kodeSah = /^[A-Z0-9-]{8,60}$/.test(kode) ? kode : '';
 function gagal(t) { isi.innerHTML = `<h1>Halaman belum bisa dibuka</h1><p class="galat">${t}</p><p>Hubungi Tim KGK lewat WhatsApp, kami bantu kirim link pemasangan.</p>`; }
+const rpc = (n, a) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${n}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(a || {}) }).then((r) => (r.ok ? r.json() : null));
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+rpc('toko_publik').then((T) => {
+  if (!T) return;
+  if (T.logo && /^data:image\//.test(T.logo)) { const l = document.getElementById('logo'); l.classList.add('ada-gambar'); l.innerHTML = `<img src="${esc(T.logo)}" alt="">`; }
+  if (T.nama_website) document.getElementById('nama').textContent = T.nama_website;
+  const wa = String(T.whatsapp || '').replace(/[^0-9]/g, '');
+  if (wa) { document.getElementById('waBtn').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Tim KGK, saya butuh bantuan memasang KGK Pro' + (kodeSah ? ' (kode berakhiran ' + kodeSah.slice(-4) + ')' : '') + '.')}`; document.getElementById('bantuan').hidden = false; }
+}).catch(() => {});
 try {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/rilis_info`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_produk: 'kgk-basic' }) });
   const d = r.ok ? await r.json() : null;
@@ -39,7 +51,7 @@ try {
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url || '')) throw new Error('Alamat pemasangan belum diatur.');
   const tujuan = url + (kodeSah ? '?kode=' + encodeURIComponent(kodeSah) : '');
   isi.insertAdjacentHTML('beforeend', `<a class="btn" href="${tujuan}">Lanjut ke pemasangan</a>`);
-  setTimeout(() => location.replace(tujuan), 1200);
+  setTimeout(() => location.replace(tujuan), 2500);
 } catch (e) { gagal(e.message === 'Failed to fetch' ? 'Koneksi internet terputus. Coba muat ulang halaman ini.' : e.message); }
 </script>
 </body>
