@@ -676,3 +676,24 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 }
 .kode-baris .chip{justify-self:start}
 @media (max-width:340px){.atas{gap:8px;padding:0 10px}.atas .jam small,.atas .jam .wib,.atas .logo{display:none}}
+
+/* V1.7.8 · tab halaman Pesanan & lihat kode */
+.tab-pesan{display:flex;gap:6px;padding:5px;margin:14px 0;border-radius:14px;background:#fff;border:1px solid var(--garis);overflow-x:auto;scrollbar-width:none}
+.tab-pesan button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;color:var(--redup);cursor:pointer;white-space:nowrap}
+.tab-pesan button[aria-selected=true]{background:var(--brand);color:#fff}
+.tab-pesan button[aria-selected=true] .lencana{background:#fff;color:var(--brand)}
+.tab-pesan .lencana{position:static;margin:0}
+.panel-pesan>.kartu{margin:0}
+.kb-aksi{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kode-dialog{width:min(520px,calc(100vw - 24px))}
+.kode-dialog-isi{padding:16px 20px 4px}
+.kode-dialog .kode-besar{font-family:ui-monospace,Consolas,monospace;font-size:clamp(15px,4.4vw,22px);font-weight:800;letter-spacing:.5px;color:var(--brand);background:var(--biru-l);border:1px dashed var(--garis-kuat);border-radius:12px;padding:14px;text-align:center;overflow-wrap:anywhere}
+.kode-dialog p{padding:10px 0 0!important}
+.kode-dialog-isi .baris-tombol{padding:8px 0 0!important;justify-content:flex-start!important;flex-wrap:wrap}
+.kode-dialog-tutup{padding:12px 20px 18px;justify-content:flex-end}
+@media (max-width:420px){.kode-baris .kb-aksi{grid-column:1/-1;justify-content:flex-start}.tab-pesan button{padding:0 10px;font-size:13px}}
+.tab-pesan .lencana{background:var(--aksi);color:#fff}
+.tp-pendek{display:none}
+@media (max-width:480px){.tp-panjang{display:none}.tp-pendek{display:inline}.tab-pesan button{flex:1 1 0;min-width:0}}
+.kode-dialog-tutup{display:flex}
+.kode-dialog-tutup .btn{flex:0 0 auto!important;margin-left:auto}

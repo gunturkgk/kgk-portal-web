@@ -346,6 +346,42 @@ async function halDetail(id) {
     `<div class="grid-2"><div style="display:flex;flex-direction:column;gap:14px">${kartu('pin', 'Lokasi', lokasi)}${kartu('server', 'Data instalasi & kuota', data)}</div>${kartu('jam', 'Riwayat', riwayat)}</div>`;
 }
 
+// V1.7.8: halaman Pesanan memakai tab.
+let PESAN_TAB = null;
+function tabPesanan(daftar, aktif) {
+  if (!daftar.some(([k]) => k === aktif)) aktif = daftar[0][0];
+  return `<div class="tab-pesan" role="tablist">${daftar.map(([k, l, n]) => `<button type="button" role="tab" data-tab-pesan="${k}" aria-selected="${k === aktif}"><span class="tp-panjang">${esc(l.split('|')[0])}</span><span class="tp-pendek">${esc(l.split('|')[1] || l)}</span>${n ? `<span class="lencana biru">${n}</span>` : ''}</button>`).join('')}</div>` +
+    daftar.map(([k, , , isi]) => `<div class="panel-pesan" data-panel-pesan="${k}"${k === aktif ? '' : ' hidden'}>${isi}</div>`).join('');
+}
+function pilihTabPesanan(k) {
+  PESAN_TAB = k;
+  document.querySelectorAll('[data-tab-pesan]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabPesan === k)));
+  document.querySelectorAll('[data-panel-pesan]').forEach((p) => (p.hidden = p.dataset.panelPesan !== k));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab-pesan]'); if (b) return pilihTabPesanan(b.dataset.tabPesan);
+  const a = e.target.closest('a[href="#pesanan"]'); if (a && document.querySelector('[data-tab-pesan]') && location.hash.startsWith('#pesanan')) { e.preventDefault(); pilihTabPesanan('cek'); }
+});
+async function lihatKode(id) {
+  let k;
+  if (DEMO) { const c = S.kode.find((x) => x.id === id) || {}; k = { id, kode: 'KGK-DEMO12-CONTOH-ABCDEF-12' + (c.akhiran || 'AB').slice(-2), berlaku_sampai: c.berlaku_sampai, dipakai_pada: c.dipakai_pada, klinik: namaKlinik(c.klinik_id) }; }
+  else { await muatPemasangUrl(); k = await rpc('admin_lihat_kode', { p_kode: id }); }
+  const d = document.createElement('dialog'); d.className = 'tanya kode-dialog';
+  d.innerHTML = `<div class="tanya-kepala">${ik('kunci')}<h2>Kode aktivasi · ${esc(k.klinik)}</h2></div>
+    <div class="kode-dialog-isi"><div class="kode-besar">${esc(k.kode)}</div>
+    <p>${k.dipakai_pada ? `Sudah dipakai ${tglJam(k.dipakai_pada)}.` : `Berlaku sampai ${tglJam(k.berlaku_sampai)}.`} Kirim hanya ke pembeli klinik ini.</p>
+    <div class="baris-tombol"><button class="btn btn-utama" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${k.dipakai_pada ? '' : pesanPemasangan(k).replace('btn-kaca', 'btn-garis')}</div></div>
+    <form method="dialog" class="baris-tombol kode-dialog-tutup"><button class="btn btn-garis" value="tutup">Tutup</button></form>`;
+  document.body.appendChild(d);
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.showModal();
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-lihat-kode]'); if (!b) return;
+  b.disabled = true;
+  try { await lihatKode(b.dataset.lihatKode); } catch (er) { toast(er.message, true); } finally { b.disabled = false; }
+});
 function halPesanan() {
   const baru = S.pesanan.filter((p) => p.status === 'BARU');
   const p = baru[0];
@@ -357,12 +393,16 @@ function halPesanan() {
   const daftar = S.pesanan.length ? `<div class="gulir tabel-pesanan"><table><thead><tr><th class="kiri">Pesanan</th><th>Masuk</th><th>Paket</th><th class="kanan">Harga</th><th>Status</th></tr></thead><tbody>${S.pesanan.map((x) => `<tr><td class="kiri"><b>${esc(x.nama_klinik)}</b><small>${esc(x.nomor)}</small></td><td>${relatif(x.dibuat_pada)}</td><td>${esc(namaProduk(x.produk))}<small>${esc(jenisLisensi(x.paket, x.periode))}</small></td><td class="kanan">${rp(x.harga_rp)}</td><td><span class="chip ${x.status === 'LUNAS' ? 'hijau' : x.status === 'BATAL' ? 'merah' : 'kuning'}">${x.status === 'LUNAS' ? 'Lunas' : x.status === 'BATAL' ? 'Batal' : 'Menunggu cek'}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada pesanan dari website.</div>';
   const kode = S.kode.length ? `<div class="isi-kartu daftar">${S.kode.map((c) => {
     const st = c.dicabut_pada ? ['abu', 'Dicabut'] : c.dipakai_pada ? ['hijau', 'Dipakai'] : new Date(c.berlaku_sampai) < Date.now() ? ['abu', 'Kedaluwarsa'] : ['biru', 'Belum dipakai'];
-    const cabut = st[1] === 'Belum dipakai' ? `<button class="btn btn-bahaya kecil" data-cabut="${esc(c.id)}">${ik('silang')}Cabut</button>` : '';
-    return `<div class="kode-baris"><div class="kb-info"><b>${esc(namaKlinik(c.klinik_id))}</b><small>KGK-…-${esc(c.akhiran)} · dibuat ${tgl(c.dibuat_pada)}</small></div><span class="chip ${st[0]}">${st[1]}</span>${cabut}</div>`;
+    const cabut = (st[1] === 'Belum dipakai' || st[1] === 'Dipakai' ? `<button class="btn btn-garis kecil" data-lihat-kode="${esc(c.id)}">${ik('kunci')}Lihat kode</button>` : '') + (st[1] === 'Belum dipakai' ? `<button class="btn btn-bahaya kecil" data-cabut="${esc(c.id)}">${ik('silang')}Cabut</button>` : '');
+    return `<div class="kode-baris"><div class="kb-info"><b>${esc(namaKlinik(c.klinik_id))}</b><small>KGK-…-${esc(c.akhiran)} · dibuat ${tgl(c.dibuat_pada)}</small></div><span class="chip ${st[0]}">${st[1]}</span><span class="kb-aksi">${cabut}</span></div>`;
   }).join('')}</div>` : '<div class="kosong">Belum ada kode aktivasi.</div>';
   return hero({ judul: 'Pesanan &amp; Kode Aktivasi', sub: 'Pembeli dari website. Cek mutasi rekening, tandai lunas, lalu kode aktivasi dibuat otomatis.' }) +
     (baru.length ? strip({ jenis: 'kuning', ik: 'uang', judul: 'Menunggu Cek Mutasi', teks: `${baru.length} pesanan menunggu. Cocokkan jumlah dan nama pengirim di mutasi rekening sebelum tandai lunas.`, ke: '#pesanan', tombol: 'Cek' }) : '') +
-    `<div id="kodeBaru"></div><div class="grid-2">${kartu('pesanan', 'Cek Pembayaran', formLunas)}<div data-bagian-kode style="scroll-margin-top:80px">${kartu('kunci', 'Kode aktivasi terbaru', kode)}</div></div>` + kartu('pesanan', 'Semua Pesanan', daftar + kartuPesan, '', 'tegas');
+    `<div id="kodeBaru"></div>` + tabPesanan([
+      ['cek', 'Cek Pembayaran|Cek bayar', baru.length, kartu('pesanan', 'Cek Pembayaran', formLunas)],
+      ['kode', 'Kode Aktivasi|Kode', S.kode.filter((c) => !c.dicabut_pada && !c.dipakai_pada && new Date(c.berlaku_sampai) >= Date.now()).length, kartu('kunci', 'Kode aktivasi', kode)],
+      ['semua', 'Semua Pesanan|Semua', 0, kartu('pesanan', 'Semua Pesanan', daftar + kartuPesan, '', 'tegas')],
+    ], location.hash.startsWith('#kode') ? 'kode' : PESAN_TAB || (baru.length ? 'cek' : 'kode'));
 }
 
 function halBantuan() {
@@ -493,7 +533,6 @@ async function router() {
   } catch (e) { isi.innerHTML = `<div class="kosong">Gagal menampilkan halaman: ${esc(e.message)}</div>`; }
   gambarNotif(); tutupPanel();
   window.scrollTo(0, 0);
-  if (hal === 'kode') { const k = document.querySelector('[data-bagian-kode]'); if (k) k.scrollIntoView({ block: 'start' }); }
 }
 
 // ---------------------------------------------------------------- pengaturan
@@ -1110,10 +1149,10 @@ document.addEventListener('submit', async (e) => {
     if (!hasil.perpanjangan) {
       await muatPemasangUrl();
       const k = await rpc('admin_buat_kode', { p_klinik: hasil.klinik_id, p_bulan: hasil.bulan || 12, p_hari_berlaku: 14 });
-      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode tampil sekali. Portal hanya menyimpan sidiknya. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${pesanPemasangan(k)}</div></section>`;
+      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode ini bisa dilihat lagi di tab Kode Aktivasi. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${pesanPemasangan(k)}</div></section>`;
     }
     await muat(); await router();
-    if (kodeHtml) $('#kodeBaru').innerHTML = kodeHtml;
+    if (kodeHtml) { pilihTabPesanan('kode'); $('#kodeBaru').innerHTML = kodeHtml; }
     toast(hasil.perpanjangan ? 'Lunas. Masa aktif klinik diperpanjang.' : 'Lunas. Kode aktivasi dibuat.');
   } catch (er) { toast(er.message, true); btn.disabled = false; }
 });
