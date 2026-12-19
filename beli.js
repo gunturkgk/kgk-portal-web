@@ -180,7 +180,7 @@ function pulihkanDraf() {
 }
 function tawarkanLanjutan() {
   const s = bacaLokal(K_PSN);
-  if (!s || !s.r || !s.f || Date.now() - s.t > 7 * 864e5) { if (s) simpanLokal(K_PSN, null); return; }
+  if (!s || !s.r || !s.f || Date.now() - s.t > (s.bukti ? 7 : 3) * 864e5) { if (s) simpanLokal(K_PSN, null); return; }
   $('#bPesanIsi').insertAdjacentHTML('afterbegin', `<div class="b-lanjut" id="bLanjut"><div><b>Pesanan ${esc(s.r.nomor)} belum selesai</b><small>${esc(s.f.klinik)} · ${rp(s.r.harga_rp)} · dibuat ${new Date(s.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</small></div>
     <div class="b-lanjut-aksi"><button type="button" class="b-btn b-btn-utama" data-lanjut>Lihat cara bayar &amp; kirim bukti</button><button type="button" class="b-btn b-btn-biasa" data-pesan-baru>Pesan baru</button></div></div>`);
 }
@@ -210,7 +210,7 @@ function gambarSukses(r, f, lanjutan = false) {
     <p class="b-redup">Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}</p>
     <div class="b-total"><div><span>Total bayar</span><b>${rp(r.harga_rp)}</b></div>${salinNom}</div>
     ${metode.length ? `<p class="b-langkah">Pilih cara bayar:</p>${tab}${metode.map(([k, , isi], i) => `<div class="b-panel-bayar" data-panel="${k}"${i ? ' hidden' : ''}>${isi}</div>`).join('')}` : ''}
-    <p class="b-redup b-kecil">Bayar tepat ${rp(r.harga_rp)}. Biaya admin dari aplikasi bank/e-wallet pembayar (jika ada) ditanggung pembayar.</p>
+    <p class="b-redup b-kecil">Bayar tepat ${rp(r.harga_rp)}. Biaya admin dari aplikasi bank/e-wallet pembayar (jika ada) ditanggung pembayar. Pesanan yang belum dibayar dalam 3 hari batal otomatis.</p>
     <form class="b-bukti" id="bBukti"><b>Sudah bayar? Kirim bukti bayar</b><small>Foto atau screenshot bukti transfer. Bukti tersimpan di sistem kami, jadi tidak hilang walau chat WhatsApp terhapus.</small>
       <label class="b-bukti-zona"><input type="file" name="foto" accept="image/*" required><span data-bukti-label>📷 Pilih foto bukti bayar</span><img data-bukti-pratinjau alt="" hidden></label>
       <button class="b-btn b-btn-utama" type="submit">Kirim bukti bayar</button><p class="b-bukti-info" data-bukti-info aria-live="polite"></p></form>
