@@ -940,8 +940,10 @@ function isiToko() {
       <label class="isian"><span class="lbl-ik">${ik('pin')}Kota</span><input data-toko="profil_kota" maxlength="80" placeholder="mis. Pontianak, Kalimantan Barat" value="${esc(t.profil_kota || '')}"></label>
       <label class="isian"><span class="lbl-ik">${ik('kalender')}Berdiri sejak (tahun)</span><input data-toko="profil_sejak" maxlength="4" inputmode="numeric" placeholder="mis. 2024" value="${esc(t.profil_sejak || '')}"></label>
       <label class="isian"><span class="lbl-ik">${ik('surat')}Email kontak</span><input data-toko="profil_email" maxlength="120" inputmode="email" placeholder="mis. halo@domain.id" value="${esc(t.profil_email || '')}"></label>
-      <label class="isian"><span class="lbl-ik">${ik('web')}Instagram</span><input data-toko="profil_instagram" maxlength="30" placeholder="nama akun tanpa @" value="${esc(t.profil_instagram || '')}"></label>
     </div>
+    <h3 class="sub-judul">${ik('web')}Media sosial</h3>
+    <small class="redup" style="display:block;margin:-4px 0 10px">Tempel link profil atau ketik nama akunnya saja. Bisa diganti kapan saja, website ikut berubah setelah Simpan. Yang kosong tidak ditampilkan.</small>
+    <div class="grid-2 rata">${SOSMED.map(([k, n, c]) => `<label class="isian"><span class="lbl-ik"><i class="sm sm-${k}">${n.slice(0, 1)}</i>${n}</span><input data-toko="profil_${k}" data-sosmed="${k}" maxlength="120" placeholder="${c}" value="${esc(t['profil_' + k] || '')}"></label>`).join('')}</div>
     <label class="isian" style="margin-top:12px"><span class="lbl-ik">${ik('catatan')}Cerita singkat</span><textarea data-toko="profil_teks" maxlength="700" rows="4" placeholder="mis. Kami membuat aplikasi ini karena mengalami sendiri repotnya mencatat rekam medis di buku…">${esc(t.profil_teks || '')}</textarea></label>
     <h3 class="sub-judul">${ik('bank')}Rekening & WhatsApp</h3>
     <div class="grid-2 rata">
@@ -965,9 +967,17 @@ function isiToko() {
 }
 function ambilToko() {
   const f = $('#formToko'), v = (k) => (f.querySelector(`[data-toko="${k}"]`) || {}).value || '';
-  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), nama_website: v('nama_website').trim(), slogan_website: v('slogan_website').trim(), ...Object.fromEntries(['profil_pengelola', 'profil_peran', 'profil_kota', 'profil_sejak', 'profil_email', 'profil_instagram', 'profil_teks'].map((k) => [k, v(k).trim()])), profil_foto: S.toko.toko?.profil_foto || null, qris: S.toko.toko?.qris || null, ewallet: Object.fromEntries([...EWALLET.map(([k]) => k), 'atas_nama'].map((k) => [k, ((f.querySelector(`[data-ew="${k}"]`) || {}).value || '').trim()])) };
+  const toko = { buka: f.querySelector('[data-toko="buka"]').checked, bank: v('bank').trim(), rekening: v('rekening').trim(), atas_nama: v('atas_nama').trim(), whatsapp: v('whatsapp').trim(), catatan: v('catatan').trim(), nama_website: v('nama_website').trim(), slogan_website: v('slogan_website').trim(), ...Object.fromEntries(['profil_pengelola', 'profil_peran', 'profil_kota', 'profil_sejak', 'profil_email', 'profil_teks'].map((k) => [k, v(k).trim()])), ...Object.fromEntries(SOSMED.map(([k]) => ['profil_' + k, akunSosmed(k, v('profil_' + k))])), profil_foto: S.toko.toko?.profil_foto || null, qris: S.toko.toko?.qris || null, ewallet: Object.fromEntries([...EWALLET.map(([k]) => k), 'atas_nama'].map((k) => [k, ((f.querySelector(`[data-ew="${k}"]`) || {}).value || '').trim()])) };
   const paket = (S.toko.paket || []).map((x, n) => ({ kode: x.kode, nama: f.querySelector(`[data-paket-nama="${n}"]`).value.trim(), harga_rp: Number(String(f.querySelector(`[data-paket-harga="${n}"]`).value).replace(/[^0-9]/g, '') || 0), aktif: f.querySelector(`[data-paket-aktif="${n}"]`).checked, harga_coret: Number(String(f.querySelector(`[data-paket-coret="${n}"]`).value).replace(/[^0-9]/g, '') || 0) || null, label_promo: f.querySelector(`[data-paket-label="${n}"]`).value.trim(), keterangan: f.querySelector(`[data-paket-ket="${n}"]`).value.trim() }));
   return { toko, paket };
+}
+// V1.7.18: akun media sosial. Link yang ditempel diubah jadi nama akun saja.
+const SOSMED = [['instagram', 'Instagram', 'mis. instagram.com/kgkpro atau kgkpro'], ['tiktok', 'TikTok', 'mis. tiktok.com/@kgkpro atau kgkpro'], ['facebook', 'Facebook', 'mis. facebook.com/kgkpro atau kgkpro'], ['youtube', 'YouTube', 'mis. youtube.com/@kgkpro atau kgkpro']];
+function akunSosmed(k, x) {
+  let a = String(x || '').trim().replace(/^https?:\/\//i, '').replace(/^(www\.|m\.)/i, '');
+  a = a.replace(/^(instagram\.com|tiktok\.com|facebook\.com|fb\.com|youtube\.com)\//i, '').replace(/^@/, '');
+  a = a.split(/[/?#]/)[0].replace(/^@/, '');
+  return a.replace(k === 'instagram' || k === 'tiktok' ? /[^A-Za-z0-9._]/g : /[^A-Za-z0-9._-]/g, '').slice(0, k === 'facebook' ? 60 : k === 'youtube' ? 40 : 30);
 }
 // V1.7.17: foto profil persegi 400 px untuk bagian Tentang kami di website.
 function kecilkanFotoProfil(file) {

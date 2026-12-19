@@ -23,7 +23,7 @@ const SVG = {
 const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG.aplikasi}</svg>`;
 
 // Mode ?demo: data contoh saja, tidak menyentuh database.
-const DEMO_TOKO = { profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
+const DEMO_TOKO = { profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh', tiktok: 'contoh', facebook: 'contoh', youtube: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
   { kode: 'LITE', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Lite (sekali bayar)', harga_rp: 1250000, bulan: null },
   { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dokter Gigi Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
@@ -70,6 +70,9 @@ const IK = {
   kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
   surat: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/>',
+  fb: '<path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .3-1.6 1.7-1.6H18V3a24 24 0 0 0-2.7-.2C12.6 2.8 11 4.4 11 7.3v2.2H8V13h3v8"/>',
+  yt: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/>',
 };
 const ik2 = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IK[n] || ''}</svg>`;
 const warnaP = (p) => esc(warnaOk(p.warna) ? p.warna : '#0f766e');
@@ -100,16 +103,41 @@ function kartu(p) {
     <div class="k-bawah">${tombolProduk(p)}</div></article>`;
 }
 
+// V1.7.18: tautan media sosial dari Portal › Website & Toko › Media sosial.
+function sosmed() {
+  const p = T.profil || {};
+  return [p.instagram && ['ig', 'Instagram', 'https://instagram.com/' + encodeURIComponent(p.instagram)], p.tiktok && ['tiktok', 'TikTok', 'https://www.tiktok.com/@' + encodeURIComponent(p.tiktok)],
+    p.facebook && ['fb', 'Facebook', 'https://facebook.com/' + encodeURIComponent(p.facebook)], p.youtube && ['yt', 'YouTube', 'https://www.youtube.com/@' + encodeURIComponent(p.youtube)],
+    T.whatsapp && ['wa', 'WhatsApp', waLink(T.whatsapp, 'Halo ' + namaWeb() + '.')]].filter(Boolean);
+}
+const ikonSosmed = (kelas = '') => sosmed().map(([i, n, u]) => `<a class="k-sm k-sm-${i} ${kelas}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${ik2(i)}</a>`).join('');
+const adaProfil = () => { const p = T.profil || {}; return !!(p.teks || p.pengelola || p.foto); };
+function pasangNavKaki() {
+  const link = [['#produk', 'Produk'], ['#cara', 'Cara mulai'], ['#kenapa', 'Kenapa kami'], adaProfil() && ['#tentang', 'Tentang kami'], ['#tanya', 'Tanya jawab']].filter(Boolean);
+  const a = link.map(([h, n]) => `<a href="produk.html${DEMO ? '?demo' : ''}${h}">${n}</a>`).join('');
+  $('.b-nav').innerHTML = a;
+  $('#kMenu').innerHTML = `<nav>${a}</nav>${sosmed().length ? `<div class="k-menu-sm">${ikonSosmed()}</div>` : ''}`;
+  const p = T.profil || {};
+  $('.b-kaki').innerHTML = `<div class="k-kaki"><div class="k-kaki-merek"><b>${esc(namaWeb())}</b><p>${esc(T.slogan_website || 'Aplikasi untuk praktik dan klinik kesehatan.')}</p>${sosmed().length ? `<div class="k-kaki-sm">${ikonSosmed()}</div>` : ''}</div>
+    <div><b>Jelajahi</b>${a}</div><div><b>Kontak</b>${T.whatsapp ? `<a href="${esc(waLink(T.whatsapp, 'Halo ' + namaWeb() + '.'))}" target="_blank" rel="noopener">WhatsApp +${esc(T.whatsapp)}</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}${p.kota ? `<span>${esc(p.kota)}</span>` : ''}</div></div>
+    <div class="k-hak">© ${new Date().getFullYear()} ${esc(namaWeb())}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#kBurger'), m = $('#kMenu');
+  if (b) { const buka = m.hidden; m.hidden = !buka; b.setAttribute('aria-expanded', String(buka)); return; }
+  if (m && !m.hidden && (e.target.closest('#kMenu a') || !e.target.closest('#kMenu'))) { m.hidden = true; $('#kBurger').setAttribute('aria-expanded', 'false'); }
+});
 // V1.7.17: profil usaha dari Portal Bisnis › Website & Toko. Hanya data yang diisi Pemilik yang tampil.
 function profil() {
   const p = T.profil || {}, ada = p.teks || p.pengelola || p.foto;
   if (!ada) return '';
-  const fakta = [p.kota && ['pin', 'Berbasis di ' + p.kota], p.sejak && ['kalender', 'Berdiri sejak ' + p.sejak], T.whatsapp && ['wa', 'WhatsApp +' + T.whatsapp], p.email && ['surat', p.email], p.instagram && ['ig', '@' + p.instagram]].filter(Boolean);
-  const tautan = { wa: T.whatsapp && waLink(T.whatsapp, 'Halo ' + namaWeb() + '.'), surat: p.email && 'mailto:' + p.email, ig: p.instagram && 'https://instagram.com/' + encodeURIComponent(p.instagram) };
+  const fakta = [p.kota && ['pin', 'Berbasis di ' + p.kota], p.sejak && ['kalender', 'Berdiri sejak ' + p.sejak], T.whatsapp && ['wa', 'WhatsApp +' + T.whatsapp], p.email && ['surat', p.email]].filter(Boolean);
+  const tautan = { wa: T.whatsapp && waLink(T.whatsapp, 'Halo ' + namaWeb() + '.'), surat: p.email && 'mailto:' + p.email };
   return `<section class="b-bagian" id="tentang"><span class="b-label muncul">TENTANG KAMI</span><h2 class="muncul">Siapa di balik ${esc(namaWeb())}</h2>
     <div class="k-profil muncul">
       <div class="k-profil-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.pengelola || namaWeb())}" loading="lazy">` : ikon('aplikasi')}</div>
       <div class="k-profil-isi">${p.pengelola ? `<h3>${esc(p.pengelola)}</h3>` : ''}${p.peran ? `<p class="k-peran">${esc(p.peran)}</p>` : ''}${p.teks ? `<p class="k-cerita">${esc(p.teks)}</p>` : ''}
+        ${sosmed().length ? `<div class="k-profil-sm"><span>Ikuti kami</span>${ikonSosmed('besar')}</div>` : ''}
         ${fakta.length ? `<ul class="k-fakta">${fakta.map(([i, t]) => `<li>${tautan[i] ? `<a href="${esc(tautan[i])}" target="_blank" rel="noopener">` : ''}<span>${ik2(i)}</span>${esc(t)}${tautan[i] ? '</a>' : ''}</li>`).join('')}</ul>` : ''}</div>
     </div></section>`;
 }
@@ -203,6 +231,7 @@ document.addEventListener('submit', async (e) => {
   const p = KODE && T.produk.find((x) => x.kode === KODE);
   if (KODE && !p) { $('#kIsi').innerHTML = `<div class="b-bagian"><div class="b-kotak b-tutup"><p class="b-redup">Produk tidak ditemukan.</p><a class="b-btn b-btn-utama" href="produk.html${DEMO ? '?demo' : ''}">Lihat semua produk</a></div></div>`; return; }
   if (p) halDetail(p); else halKatalog();
+  pasangNavKaki();
   const el = document.querySelectorAll('.muncul');
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.forEach((x) => x.classList.add('tampak')); return; }
   const io = new IntersectionObserver((xs) => xs.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('tampak'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });

@@ -61,3 +61,34 @@
 @media(max-width:900px){.k-unggul{grid-template-columns:minmax(0,1fr)}.k-unggul-gambar{min-height:230px;order:-1}.k-langkah{grid-template-columns:repeat(2,minmax(0,1fr))}.k-langkah li::after{display:none}.k-alasan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.k-fitur.dua{grid-template-columns:minmax(0,1fr)}.k-langkah,.k-alasan{grid-template-columns:minmax(0,1fr)}.k-profil{grid-template-columns:minmax(0,1fr);text-align:center}.k-profil-foto{margin:0 auto}.k-fakta{justify-content:center}.k-ajak{text-align:center;justify-content:center}.k-ajak .b-btn{width:100%;justify-content:center}.k-hero-utama .b-hero-tombol .b-btn{flex:1 1 100%;justify-content:center}.k-unggul-gambar{min-height:190px}}
 @media(prefers-reduced-motion:reduce){.k-hero-utama{animation:none}}
+
+/* V1.7.18: menu HP, media sosial, kaki halaman */
+.k-burger{display:none;width:42px;height:42px;border-radius:11px;border:1px solid #ffffff40;background:#ffffff14;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px;margin-left:6px}
+.k-burger span{display:block;width:18px;height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .25s}
+.k-burger[aria-expanded=true] span:nth-child(1){transform:translateY(6px) rotate(45deg)}.k-burger[aria-expanded=true] span:nth-child(2){opacity:0}.k-burger[aria-expanded=true] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.k-menu{position:absolute;top:100%;left:0;right:0;background:var(--brand);padding:8px clamp(14px,4vw,40px) 16px;box-shadow:0 14px 26px #0003;animation:k-turun .2s ease}
+.k-menu nav{display:flex;flex-direction:column}.k-menu nav a{color:#fff;font-weight:700;padding:13px 4px;border-bottom:1px solid #ffffff1f}
+.k-menu-sm{display:flex;gap:10px;padding-top:14px}
+@keyframes k-turun{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(max-width:1000px){.k-burger{display:flex}}
+@media(min-width:1001px){.k-menu{display:none}}
+@media(max-width:480px){#bWaAtas{display:none}}
+
+.k-sm{width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;color:#fff;background:#ffffff1f;border:1px solid #ffffff33;transition:transform .2s,background .2s}
+.k-sm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.k-sm:hover{transform:translateY(-2px)}
+.k-sm-ig:hover{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.k-sm-tiktok:hover{background:#111}.k-sm-fb:hover{background:#1877f2}.k-sm-yt:hover{background:#ff0000}.k-sm-wa:hover{background:#1f9d57}
+.k-profil-sm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.k-profil-sm>span{font-size:13px;font-weight:700;color:var(--redup);margin-right:4px}
+.k-sm.besar{color:#fff;border:0;width:42px;height:42px}
+.k-sm.besar.k-sm-ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.k-sm.besar.k-sm-tiktok{background:#111}.k-sm.besar.k-sm-fb{background:#1877f2}.k-sm.besar.k-sm-yt{background:#ff0000}.k-sm.besar.k-sm-wa{background:#1f9d57}
+
+.b-kaki{text-align:left;color:#ffffffcc;background:color-mix(in srgb,var(--brand) 92%,#000);margin-top:clamp(36px,6vw,64px);padding:clamp(28px,5vw,44px) clamp(16px,4vw,40px) 18px;font-size:14px}
+.k-kaki{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+.k-kaki b{display:block;color:#fff;font-size:15px;margin-bottom:10px}.k-kaki-merek b{font-size:18px}
+.k-kaki p{margin:0 0 14px;line-height:1.55}.k-kaki a,.k-kaki span{display:block;color:#ffffffcc;padding:4px 0}.k-kaki a:hover{color:#fff}
+.k-kaki-sm{display:flex;gap:8px;flex-wrap:wrap}.k-kaki-sm a{padding:0}
+.k-hak{max-width:1040px;margin:26px auto 0;padding-top:16px;border-top:1px solid #ffffff1f;font-size:12px;color:#ffffff99}
+@media(max-width:700px){.k-kaki{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.k-kaki-merek{grid-column:1/-1}}
+@media(max-width:560px){.k-profil-sm{justify-content:center}}
+.k-kaki a.k-sm{display:inline-grid;padding:0;color:#fff}
+.b-bagian[id]{scroll-margin-top:72px}

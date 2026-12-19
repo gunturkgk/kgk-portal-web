@@ -738,3 +738,5 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 .profil-atur{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .profil-foto{width:88px;height:88px;border-radius:50%;border:1px dashed var(--garis-kuat);background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;color:var(--redup)}
 .profil-foto img{width:100%;height:100%;object-fit:cover}.profil-foto svg{width:36px;height:36px}
+.sm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-style:normal;font-size:11px;font-weight:800;color:#fff;margin-right:2px}
+.sm-instagram{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.sm-tiktok{background:#111}.sm-facebook{background:#1877f2}.sm-youtube{background:#ff0000}
