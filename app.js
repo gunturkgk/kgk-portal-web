@@ -362,20 +362,53 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab-pesan]'); if (b) return pilihTabPesanan(b.dataset.tabPesan);
   const a = e.target.closest('a[href="#pesanan"]'); if (a && document.querySelector('[data-tab-pesan]') && location.hash.startsWith('#pesanan')) { e.preventDefault(); pilihTabPesanan('cek'); }
 });
+// V1.7.11: kirim kode ke email pembeli lewat Gmail Pemilik (antrean email di portal + web app KGK Pengirim Email).
+async function kirimEmailKode(id) {
+  if (DEMO) return { ok: true, ke: 'pembeli@contoh.id' };
+  try { return await rpc('admin_kirim_kode_email', { p_kode: id }); } catch (er) { return { ok: false, pesan: er.message }; }
+}
+const teksEmail = (r) => r.ok ? `${ik('surat')}Email berisi kode sedang dikirim ke <b>${esc(r.ke)}</b>.` : `${ik('surat')}Email belum terkirim: ${esc(r.pesan || '')}`;
+async function statusEmailKode(id) {
+  if (DEMO) return { siap: true, ada: true, ke: 'pembeli@contoh.id', terkirim_pada: new Date().toISOString() };
+  try { return await rpc('admin_status_email', { p_kode: id }); } catch { return null; }
+}
+function baris_email(st) {
+  if (!st || !st.siap) return '<p class="email-status redup">Pengirim email otomatis belum dipasang.</p>';
+  if (!st.ada) return '<p class="email-status">Belum dikirim ke email pembeli.</p>';
+  if (st.terkirim_pada) return `<p class="email-status ok">${ik('centang')}Terkirim ke <b>${esc(st.ke)}</b> · ${tglJam(st.terkirim_pada)}</p>`;
+  if (st.galat) return `<p class="email-status galat">Gagal kirim ke ${esc(st.ke)}: ${esc(st.galat)}</p>`;
+  return `<p class="email-status">Sedang dikirim ke <b>${esc(st.ke)}</b>…</p>`;
+}
 async function lihatKode(id) {
   let k;
   if (DEMO) { const c = S.kode.find((x) => x.id === id) || {}; k = { id, kode: 'KGK-DEMO12-CONTOH-ABCDEF-12' + (c.akhiran || 'AB').slice(-2), berlaku_sampai: c.berlaku_sampai, dipakai_pada: c.dipakai_pada, klinik: namaKlinik(c.klinik_id) }; }
   else { await muatPemasangUrl(); k = await rpc('admin_lihat_kode', { p_kode: id }); }
+  const st = k.dipakai_pada ? null : await statusEmailKode(k.id);
   const d = document.createElement('dialog'); d.className = 'tanya kode-dialog';
   d.innerHTML = `<div class="tanya-kepala">${ik('kunci')}<h2>Kode aktivasi · ${esc(k.klinik)}</h2><button type="button" class="tutup-x" data-tutup-dialog aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="kode-dialog-isi"><div class="kode-besar">${esc(k.kode)}</div>
     <p>${k.dipakai_pada ? `Sudah dipakai ${tglJam(k.dipakai_pada)}.` : `Berlaku sampai ${tglJam(k.berlaku_sampai)}.`} Kirim hanya ke pembeli klinik ini.</p>
-    <div class="baris-tombol"><button class="btn btn-utama" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${k.dipakai_pada ? '' : pesanPemasangan(k).replace('btn-kaca', 'btn-garis')}</div></div>`;
+    <div class="baris-tombol"><button class="btn btn-utama" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${k.dipakai_pada ? '' : pesanPemasangan(k).replace('btn-kaca', 'btn-garis')}</div>
+    ${k.dipakai_pada ? '' : `<div class="email-kotak"><div data-email-status>${baris_email(st)}</div>${st && st.siap ? `<button class="btn btn-garis" type="button" data-kirim-email="${esc(k.id)}">${ik('surat')}${st.ada ? 'Kirim ulang ke email' : 'Kirim ke email pembeli'}</button>` : ''}</div>`}</div>`;
   document.body.appendChild(d);
+  if (st && st.ada && !st.terkirim_pada && !st.galat) setTimeout(() => segarkanEmail(d, k.id), 4000);
   d.addEventListener('close', () => d.remove());
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-tutup-dialog]')) d.close(); });
   d.showModal();
 }
+async function segarkanEmail(d, id, n = 0) {
+  if (!d.isConnected) return;
+  const st = await statusEmailKode(id), el = d.querySelector('[data-email-status]'); if (el) el.innerHTML = baris_email(st);
+  if (st && st.ada && !st.terkirim_pada && !st.galat && n < 6) setTimeout(() => segarkanEmail(d, id, n + 1), 5000);
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-kirim-email]'); if (!b) return;
+  b.disabled = true;
+  const r = await kirimEmailKode(b.dataset.kirimEmail), d = b.closest('dialog');
+  if (r.ok) { toast('Email dikirim ke ' + r.ke); const el = d.querySelector('[data-email-status]'); if (el) el.innerHTML = `<p class="email-status">Sedang dikirim ke <b>${esc(r.ke)}</b>…</p>`; setTimeout(() => segarkanEmail(d, b.dataset.kirimEmail), 4000); b.innerHTML = `${ik('surat')}Kirim ulang ke email`; }
+  else { const el = d.querySelector('[data-email-status]'); if (el) el.innerHTML = `<p class="email-status galat">${esc(r.pesan)}</p>`; }
+  b.disabled = false;
+});
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-lihat-kode]'); if (!b) return;
   b.disabled = true;
@@ -385,7 +418,7 @@ document.addEventListener('click', async (e) => {
     if (!(await tanya({ judul: 'Kode lama tidak tersimpan', teks: `Kode untuk ${namaKlinik(c.klinik_id)} dibuat sebelum fitur Lihat kode ada, jadi portal tidak bisa menampilkannya. Buat kode baru? Kode lama otomatis dicabut, dan kode baru bisa dilihat lagi kapan saja.`, ya: 'Buat kode baru', ikon: 'kunci' }))) return;
     try {
       const k = await rpc('admin_buat_kode', { p_klinik: c.klinik_id, p_bulan: null, p_hari_berlaku: 14 });
-      await muat(); await router(); pilihTabPesanan('kode'); await lihatKode(k.id); toast('Kode baru dibuat. Kode lama dicabut.');
+      const em = await kirimEmailKode(k.id); await muat(); await router(); pilihTabPesanan('kode'); await lihatKode(k.id); toast(em.ok ? 'Kode baru dibuat dan dikirim ke ' + em.ke : 'Kode baru dibuat. Kode lama dicabut.');
     } catch (er2) { toast(er2.message, true); }
   } finally { b.disabled = false; }
 });
@@ -1163,7 +1196,8 @@ document.addEventListener('submit', async (e) => {
     if (!hasil.perpanjangan) {
       await muatPemasangUrl();
       const k = await rpc('admin_buat_kode', { p_klinik: hasil.klinik_id, p_bulan: hasil.bulan || 12, p_hari_berlaku: 14 });
-      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode ini bisa dilihat lagi di tab Kode Aktivasi. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${pesanPemasangan(k)}</div></section>`;
+      const em = await kirimEmailKode(k.id);
+      kodeHtml = `<section class="hero"><span class="pil">${ik('kunci')}Kode siap · ${esc(k.klinik)}</span><div class="kode-besar">${esc(k.kode)}</div><p>Kode ini bisa dilihat lagi di tab Kode Aktivasi. Berlaku sampai ${tglJam(k.berlaku_sampai)} dan hanya untuk satu instalasi.</p><p class="email-hero">${teksEmail(em)}</p><div class="baris-tombol"><button class="btn btn-putih" data-salin="${esc(k.kode)}">${ik('salin')}Salin kode</button>${pesanPemasangan(k)}</div></section>`;
     }
     await muat(); await router();
     if (kodeHtml) { pilihTabPesanan('kode'); $('#kodeBaru').innerHTML = kodeHtml; }

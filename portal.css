@@ -703,3 +703,10 @@ dialog.tanya .baris-tombol{padding:12px 20px 18px;justify-content:flex-end}
 .tutup-x svg{width:18px!important;height:18px!important;fill:none;stroke:currentColor;stroke-width:2.8!important;stroke-linecap:round}
 .kode-dialog-isi{padding-bottom:20px}
 .btn.tersalin{background:var(--hijau)!important;border-color:var(--hijau)!important;color:#fff!important}
+
+/* V1.7.11 · status email kode */
+.email-kotak{margin-top:14px;padding:12px 14px;border:1px solid var(--garis);border-radius:12px;background:#f6f9fc;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.email-status{margin:0!important;padding:0!important;font-size:13.5px;color:var(--teks);line-height:1.5}.email-status svg{vertical-align:-3px;margin-right:4px}
+.email-status svg,.email-hero svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.email-status.ok{color:var(--hijau)}.email-status.galat{color:var(--merah)}
+.email-hero{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;opacity:.95}
