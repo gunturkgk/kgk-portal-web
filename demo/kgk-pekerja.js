@@ -1,4 +1,4 @@
-/* KGK demo browser demo-mxt9no9k — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
+/* KGK demo browser demo-mxsv6eyj — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
 ;
 /* fflate 0.8.2 — MIT License (c) 2023 Arjun Barrett — lihat vendor/fflate-LICENSE */
 ;
@@ -421,7 +421,7 @@ Object.assign(self, self.KGK_GAS.global);
 ;
 //# AksesKlinisService.js
 /**
- * KGK PRO V2 — AKSES REKAM MEDIS & KASIR UNTUK AKUN BERIZIN (V1.6.711.34)
+ * KGK Pro Dental — AKSES REKAM MEDIS & KASIR UNTUK AKUN BERIZIN (V1.6.711.34)
  *
  * Sebelumnya semua pintu rekam medis dan Kasir lewat kgk149User_ yang menolak semua akun selain Pemilik.
  * Permenkes 24/2022 Pasal 13 & 16: rekam medis diisi tenaga kesehatan yang memberi pelayanan, atas namanya
@@ -558,7 +558,7 @@ function kgkV2SaveStaffAccess712(token, username, payload) {
 ;
 //# AksesRekamMedisService.js
 /**
- * KGK PRO V2 — LOG AKSES REKAM MEDIS (V1.6.711.23)
+ * KGK Pro Dental — LOG AKSES REKAM MEDIS (V1.6.711.23)
  *
  * Mencatat SIAPA membuka rekam medis pasien MANA dan KAPAN, ke sheet LOG_AKSES_RM
  * (format B4/B5, kolom A kosong). Dasar: Permenkes 24/2022 (kerahasiaan RME) dan
@@ -640,7 +640,7 @@ function kgkV2AksesRmRingkasan(){
 ;
 //# AturLoginGoogle.js
 /**
- * KGK PRO V2 — PENGATURAN MASUK DENGAN GOOGLE (cara mudah)
+ * KGK Pro Dental — PENGATURAN MASUK DENGAN GOOGLE (cara mudah)
  *
  * 1. Tempel 3 nilai di antara tanda kutip '' di bawah.
  * 2. Simpan (Ctrl+S), pilih fungsi kgkV2GoogleLoginAtur, klik Run.
@@ -677,12 +677,12 @@ function kgkV2GoogleLoginAtur(){
 ;
 //# BackupHarianService.js
 /**
- * KGK PRO V2 — CADANGAN HARIAN OTOMATIS (V1.6.711.5)
+ * KGK Pro Dental — CADANGAN HARIAN OTOMATIS (V1.6.711.5)
  *
  * Setiap hari sekitar pukul 02.00 (zona waktu proyek) skrip:
  *  1. Menyalin spreadsheet DATABASE UTAMA klinik (ID dari Script Properties
  *     KGK_V2_INSTALLATION, tanpa ID tertulis di kode) ke folder
- *     "KGK PRO V2 — CADANGAN HARIAN" di My Drive akun pemasang.
+ *     "KGK Pro Dental — CADANGAN HARIAN" di My Drive akun pemasang.
  *  2. Menyimpan DAFTAR FILE (CSV) seluruh folder MASTER klinik: foto, PDF,
  *     tanda tangan, dll. Berkas Drive tidak disalin ulang setiap hari agar
  *     tidak menghabiskan kuota/penyimpanan; daftar ini dipakai untuk mencocokkan
@@ -707,7 +707,7 @@ const KGK_BACKUP_V1 = Object.freeze({
   KEEP_DAYS:14,
   KEEP_MONTHS:6,
   KEEP_MIN:7,
-  ROOT_NAME:'KGK PRO V2 — CADANGAN HARIAN',
+  ROOT_NAME:'KGK Pro Dental — CADANGAN HARIAN',
   LOG_NAME:'LOG CADANGAN HARIAN',
   PREFIX:'KGK-CADANGAN ',
   PROP_FOLDER:'KGK_V2_BACKUP_FOLDER_ID',
@@ -772,7 +772,7 @@ function kgkBackupHarianOtomatis(e){
   if(!result.ok){
     try{
       const to=Session.getEffectiveUser().getEmail();
-      if(to)MailApp.sendEmail(to,'[KGK PRO V2] Cadangan harian GAGAL',
+      if(to)MailApp.sendEmail(to,'[KGK Pro Dental] Cadangan harian GAGAL',
         'Cadangan harian otomatis gagal pada '+result.at+'.\n\nPesan: '+result.message
         +'\n\nBuka editor Apps Script lalu jalankan kgkBackupJalankanSekarang untuk mencoba lagi, '
         +'atau kgkBackupLihatStatus untuk melihat status.\n\nEmail ini hanya dikirim saat gagal.');
@@ -801,7 +801,7 @@ function kgkBackupRun_(trigger){
       SpreadsheetApp.flush();
       const copy=source.makeCopy(KGK_BACKUP_V1.PREFIX+stamp+' — DATABASE — '+source.getName(),folder);
       row.DATABASE_FILE=copy.getName();row.DATABASE_ID=copy.getId();
-      try{copy.setDescription('Cadangan otomatis KGK PRO V2 dari '+cfg.spreadsheetId+' pada '+row.WAKTU+'. Jangan diedit; buat salinan bila perlu dipulihkan.');}catch(_d){}
+      try{copy.setDescription('Cadangan otomatis KGK Pro Dental dari '+cfg.spreadsheetId+' pada '+row.WAKTU+'. Jangan diedit; buat salinan bila perlu dipulihkan.');}catch(_d){}
       row.STATUS='BERHASIL';
       try{
         const m=kgkBackupManifest_(cfg.folderId,folder,stamp);
@@ -830,7 +830,7 @@ function kgkBackupRun_(trigger){
 
 function kgkBackupConfig_(){
   const raw=PropertiesService.getScriptProperties().getProperty('KGK_V2_INSTALLATION');
-  if(!raw)throw new Error('Instalasi KGK PRO V2 belum dibuat di proyek ini.');
+  if(!raw)throw new Error('Instalasi KGK Pro Dental belum dibuat di proyek ini.');
   let cfg;try{cfg=JSON.parse(raw);}catch(_e){throw new Error('Konfigurasi instalasi rusak.');}
   if(!cfg||!cfg.spreadsheetId)throw new Error('ID spreadsheet DATABASE UTAMA tidak ditemukan di konfigurasi.');
   return cfg;
@@ -844,7 +844,7 @@ function kgkBackupRootFolder_(){
     try{const f=DriveApp.getFolderById(id);if(!f.isTrashed())return f;}catch(_e){}
   }
   const folder=DriveApp.createFolder(KGK_BACKUP_V1.ROOT_NAME);
-  try{folder.setDescription('Cadangan harian otomatis KGK PRO V2. Berisi data pasien: jangan dibagikan.');}catch(_d){}
+  try{folder.setDescription('Cadangan harian otomatis KGK Pro Dental. Berisi data pasien: jangan dibagikan.');}catch(_d){}
   props.setProperty(KGK_BACKUP_V1.PROP_FOLDER,folder.getId());
   props.deleteProperty(KGK_BACKUP_V1.PROP_LOG);
   return folder;
@@ -953,7 +953,7 @@ function kgkBackupRemoveTriggers_(){
 
 ;
 //# BerandaService.js
-// KGK PRO V2 V1.6.711.27 | BerandaService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.711.27 | BerandaService.gs | FULL REPLACE
 // Ringkasan Beranda (baca-saja): angka hari ini, booking hari ini, pasien berikutnya, dan aktivitas terkini.
 // Setiap bagian memeriksa izinnya sendiri. Bagian tanpa izin dikirim sebagai null dan tidak ditampilkan.
 // Tidak menulis apa pun ke sheet dan tidak menyimpan data pasien di cache server.
@@ -1420,7 +1420,7 @@ function kgkV2BookingSemua804(token){
 
 ;
 //# BookingRegistrationService.js
-/** KGK PRO V2 V1.6.105 — pendaftaran dari booking HARI INI (Asia/Jakarta).
+/** KGK Pro Dental V1.6.105 — pendaftaran dari booking HARI INI (Asia/Jakarta).
  * File BARU BookingRegistrationService.gs. Memerlukan BookingService V1.6.84,
  * PasienService V1.6.105 dan TestModeService V1.6.104. Tidak memasang/menghapus data.
  */
@@ -1450,16 +1450,16 @@ function kgkReg105Finish_(reg,id){
 
 ;
 //# BookingService.js
-// KGK PRO V2 V1.6.690 — SIMPAN TURBO CORE: pemulihan Booking hanya mengambil lock bila ada kandidat.
-// KGK PRO V2 — BookingService.gs V1.6.543 — DUA ALUR BOOKING (FULL REPLACE)
-// KGK PRO V2 — V1.6.540 REPLACE FULL | BookingService V538 + Riwayat Aktivitas Booking–Kunjungan–Kasir Baca Saja
+// KGK Pro Dental V1.6.690 — SIMPAN TURBO CORE: pemulihan Booking hanya mengambil lock bila ada kandidat.
+// KGK Pro Dental — BookingService.gs V1.6.543 — DUA ALUR BOOKING (FULL REPLACE)
+// KGK Pro Dental — V1.6.540 REPLACE FULL | BookingService V538 + Riwayat Aktivitas Booking–Kunjungan–Kasir Baca Saja
 
 // V1.6.111: label compatibility; UUID, journal history and Calendar identity retained.
 function kgkBi111Number_(value){const s=String(value||'').trim().toUpperCase(),m=/^BKG-(\d{4})(\d{2})(\d{2})-(\d+)$/.exec(s);return m?'BKG-'+m[4].padStart(3,'0')+'-'+m[3]+m[2]+m[1]:s;}
 function kgkBi111Next_(state,date){const day=date.split('-').reverse().join(''),seq=Object.values(state.latest).map(e=>/^BKG-(\d+)-(\d{8})$/.exec(kgkBi111Number_(e.data.number))).filter(m=>m&&m[2]===day).map(m=>Number(m[1]));return 'BKG-'+String(Math.max(0,...seq)+1).padStart(3,'0')+'-'+day;}
 function kgkBi111Phone_(value){const s=String(value||'');return s.startsWith('62')?'0'+s.slice(2):s;}
 function kgkBi111Title_(value){return String(value||'').replace(/\.(?=[A-Za-z])/g,'.\u200b');}
-/** KGK PRO V2 — Booking V1.6.110 — Kalender dan WA manual. Tambah sebagai BookingService.gs.
+/** KGK Pro Dental — Booking V1.6.110 — Kalender dan WA manual. Tambah sebagai BookingService.gs.
  * Kalender internal klinik. Jurnal append-only, header B4/B5, kolom berdasarkan nama.
  * Pembacaan awal tidak membuat sheet. Tidak membuat kunjungan atau mengubah pasien.
  */
@@ -1484,7 +1484,7 @@ function kgkBook1657Conflict_(state,data,id){const clash=Object.values(state.lat
 function kgkBook1657Request_(p){if(!p||typeof p!=='object'||Array.isArray(p)||!(/^[a-zA-Z0-9-]{12,100}$/).test(String(p.requestId||'')))throw Error('ID permintaan tidak valid.');return kgkBook1657Hash_(JSON.stringify(Object.keys(p).sort().map(k=>[k,p[k]])));}
 function kgkBook1657Append_(cx,state,user,p,action,data,id,hash){const revision=Utilities.getUuid(),now=new Date(),stored={...data,requestHash:hash},json=JSON.stringify(stored),meta=kgkBook1657Meta_(cx,true);kgkV2MsAddRow_(meta,{ID_BOOKING:id,ID_REVISI:revision,AKSI:action,DATA_JSON:json,WAKTU:now,OLEH:user.username,ID_PERMINTAAN:p.requestId,SHA256:kgkBook1657Hash_(json)});SpreadsheetApp.flush();return kgkBook1657Public_({id,revision,action,data:stored,at:now.toISOString(),by:user.username,requestId:p.requestId});}
 
-/** KGK PRO V2 V1.6.538 — Sinkron permanen Booking/Kunjungan.
+/** KGK Pro Dental V1.6.538 — Sinkron permanen Booking/Kunjungan.
  * Integritas: hanya relasi bookingId UUID + patientId sama; tidak cocokkan berdasarkan nama/HP.
  * Status SELESAI hanya ketika kunjungan administratif benar-benar SELESAI.
  * Harus dipanggil dengan LockService.getScriptLock() SUDAH dipegang;
@@ -1690,7 +1690,7 @@ function kgkV2BookingIntegrationAuto108(token,p){kgkV2RequireOwner_(token);const
  const pending=kgkBi108Setup_();let calendar;
  if(pending.calendarId)calendar=kgkBi108Verify_(pending.calendarId,marker);else calendar=kgkBi108Find_(marker);
  if(!calendar&&pending.phase==='CREATING')throw Error('Hasil pembuatan sebelumnya belum dapat dipastikan. Tekan Siapkan Kalender Klinik lagi untuk memeriksa ulang. Kalender tambahan tidak dibuat. Jika tetap belum ditemukan, periksa akun Google pemilik deployment.');
- if(!calendar){const record={install:old.install,phase:'CREATING',at:new Date().toISOString()};props.setProperty(KGK_BI108_SETUP_KEY,JSON.stringify(record));try{calendar=Calendar.Calendars.insert({summary:('Booking '+values.clinicName).slice(0,180),description:'Kalender booking klinik yang dikelola melalui KGK PRO V2.\n'+marker,timeZone:'Asia/Jakarta'});}catch(error){
+ if(!calendar){const record={install:old.install,phase:'CREATING',at:new Date().toISOString()};props.setProperty(KGK_BI108_SETUP_KEY,JSON.stringify(record));try{calendar=Calendar.Calendars.insert({summary:('Booking '+values.clinicName).slice(0,180),description:'Kalender booking klinik yang dikelola melalui KGK Pro Dental.\n'+marker,timeZone:'Asia/Jakarta'});}catch(error){
  // Known rejection means Google did not accept the creation; otherwise retain
  // CREATING and reconcile by marker on retry, never blindly insert twice.
  if([400,401,403,429].some(code=>kgkBi107Code_(error,code)))props.setProperty(KGK_BI108_SETUP_KEY,JSON.stringify({...record,phase:'REJECTED'}));throw Error('Kalender belum terhubung: '+String(error.message||error).slice(0,350));}
@@ -1706,11 +1706,11 @@ function kgkBi109Message_(item,c,history,title){const d=item.data,contact=kgkBi1
 /** V110 — Modello acara/WA dan profil pasien kartu Booking. */
 function kgkBi110Phone_(value){let phone=String(value||'').replace(/[^0-9]/g,'');if(phone.startsWith('0'))phone='62'+phone.slice(1);else if(phone.startsWith('8'))phone='62'+phone;return /^[1-9]\d{7,14}$/.test(phone)?phone:'';}
 function kgkBi110Contact_(d){let x=null;if(d.patientId){try{const hits=kgkBook1657Patients_().filter(p=>String(p.id)===String(d.patientId));if(hits.length===1)x=hits[0];}catch(e){/* Snapshot booking tetap tersedia. */}}return {name:x?kgkBook1667PatientName_(x):String(d.patientName||''),phone:kgkBi110Phone_(d.phone||x?.hp),email:String(d.patientEmail||d.email||x?.email||'').trim()};}
-function kgkBi110Description_(item,contact,title){const d=item.data,services=Array.isArray(d.services)&&d.services.length?d.services:[d.service||''];return ['ID Booking: '+kgkBi111Number_(d.number),'Pasien: '+contact.name,'WhatsApp: '+(kgkBi111Phone_(contact.phone)||'-'),'Email: '+(contact.email||'-'),'Dokter / Praktisi: '+kgkBi111Title_(title),'Pelayanan:',...services.map(s=>'• '+s),'Keluhan:',d.complaint||'Tidak ada keterangan','Status: '+d.status,'','Dibuat otomatis oleh KGK PRO V2.'].join('\n');}
+function kgkBi110Description_(item,contact,title){const d=item.data,services=Array.isArray(d.services)&&d.services.length?d.services:[d.service||''];return ['ID Booking: '+kgkBi111Number_(d.number),'Pasien: '+contact.name,'WhatsApp: '+(kgkBi111Phone_(contact.phone)||'-'),'Email: '+(contact.email||'-'),'Dokter / Praktisi: '+kgkBi111Title_(title),'Pelayanan:',...services.map(s=>'• '+s),'Keluhan:',d.complaint||'Tidak ada keterangan','Status: '+d.status,'','Dibuat otomatis oleh KGK Pro Dental.'].join('\n');}
 function kgkV2BookingPatientCards110(token,p){const user=kgkBook1657Access_(token,'booking.lihat'),month=String(p?.month||'');if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Bulan tidak valid.');if(user.role!=='PEMILIK'&&kgkV2Accounts_()[user.username]?.permissions?.['pasien.lihat']!==true)return {ok:true,allowed:false,month,items:[]};kgkV2PasienAccess_(token,'pasien.lihat');const state=kgkBook1657Read_(kgkBook1657Context_()),ids=new Set(Object.values(state.latest).filter(x=>x.data.date.startsWith(month+'-')&&x.data.patientId).map(x=>String(x.data.patientId))),all=kgkBook1657Patients_(),byId=new Map();for(const x of all){const id=String(x.id);if(ids.has(id)){if(byId.has(id))throw Error('ID pasien ganda. Periksa data pasien sebelum melanjutkan.');byId.set(id,x);}}const items=[];for(const [id,x] of byId){let birth=x.lahir instanceof Date?Utilities.formatDate(x.lahir,KGK_BOOK1657.TZ,'yyyy-MM-dd'):String(x.lahir||'');if(/^\d{4}-\d{2}-\d{2}T/.test(birth))birth=birth.slice(0,10);items.push({id,name:kgkBook1667PatientName_(x),gender:String(x.jk||''),birthDate:birth,address:String(x.alamat||''),village:String(x.desa||''),district:String(x.kecamatan||''),phone:String(x.hp||''),email:String(x.email||''),registeredAt:x.dibuat instanceof Date?x.dibuat.toISOString():String(x.dibuat||''),status:String(x.status||''),lastVisit:null,visitSource:'UNAVAILABLE'});}return {ok:true,allowed:true,month,items};}
 
 /**
- * KGK PRO V2 — V1.6.540: Riwayat Aktivitas Booking terpadu (BACA SAJA).
+ * KGK Pro Dental — V1.6.540: Riwayat Aktivitas Booking terpadu (BACA SAJA).
  * Sumber: BOOKING_RIWAYAT, KUNJUNGAN_RIWAYAT, ANTREAN_PENDAFTARAN, KASIR_RIWAYAT.
  * Pembayaran hanya tampil jika benar-benar tercatat PAY/VOID di Kasir dan ID kunjungan cocok.
  * Tidak membuat atau mengubah baris, status, nomor, maupun Google Calendar.
@@ -1851,7 +1851,7 @@ function kgkV2BookingActivity539(token,p){
 ;
 //# CekKapasitasDatabase.js
 /**
- * KGK PRO V2 V1.6.711.16 — CEK KAPASITAS DATABASE (baca-saja).
+ * KGK Pro Dental V1.6.711.16 — CEK KAPASITAS DATABASE (baca-saja).
  * FILE BARU: CekKapasitasDatabase.gs. Jalankan kgkV2CekKapasitasDatabase dari editor akun pemilik.
  * Hanya membaca ukuran sheet, Script Properties dan kuota Google Drive. Tidak menulis atau menghapus apa pun.
  * Batas Google: 10.000.000 sel per spreadsheet (dihitung dari SEMUA sel grid, termasuk baris/kolom kosong),
@@ -2439,8 +2439,8 @@ function kgkV2Clinic711Write(token,p) {
 
 ;
 //# Code.js
-/** KGK PRO V2 \u2014 CODE SDM V1.6.2. Session revision untuk penonaktifan/reset akun. FULL REPLACE. */
-/** KGK PRO V2 \u2014 PENGATURAN IDENTITAS P1. FULL REPLACE Code.gs bersama Index.html dan PengaturanService.gs. Tidak menjalankan migrasi bahasa atau installer ulang. */
+/** KGK Pro Dental \u2014 CODE SDM V1.6.2. Session revision untuk penonaktifan/reset akun. FULL REPLACE. */
+/** KGK Pro Dental \u2014 PENGATURAN IDENTITAS P1. FULL REPLACE Code.gs bersama Index.html dan PengaturanService.gs. Tidak menjalankan migrasi bahasa atau installer ulang. */
 /**
  * PAKET LENGKAP BAHASA INDONESIA ID1 \u2014 CODE.GS.
  * FULL REPLACE Code.gs bersama enam file utama lain dalam paket lengkap ID1.
@@ -2448,7 +2448,7 @@ function kgkV2Clinic711Write(token,p) {
  * JANGAN menjalankan installer pada klinik aktif. Kasir V2.4 tetap diparkir.
  */
 /**
- * KGK PRO V2 \u2014 CODE.GS V2.2-ID1 \u2014 BAHASA INDONESIA TAHAP 1 \u2014 FULL REPLACE
+ * KGK Pro Dental \u2014 CODE.GS V2.2-ID1 \u2014 BAHASA INDONESIA TAHAP 1 \u2014 FULL REPLACE
  * BASELINE: Code.gs user V2.0.7C.10 (950 baris) + backend B1/B4 dual-layout.
  * PENTING: Penggantian Code.gs TIDAK memigrasi 8 sheet aktif secara otomatis.
  * Jangan jalankan installer pada klinik yang sudah aktif.
@@ -2456,9 +2456,9 @@ function kgkV2Clinic711Write(token,p) {
  * Login, token, role, audit test & endpoint dipertahankan.
  */
 
-/** KGK PRO V2.0.7C.1 \u2014 UNIVERSAL INSTALLER FOUNDATION \u2014 FULL REPLACE
+/** KGK Pro Dental.0.7C.1 \u2014 UNIVERSAL INSTALLER FOUNDATION \u2014 FULL REPLACE
 
- * HANYA untuk proyek baru KGK PRO V2. Belum menyambungkan data klinik.
+ * HANYA untuk proyek baru KGK Pro Dental. Belum menyambungkan data klinik.
 
  * Pengujian akun lokal; sebelum produksi perlu audit keamanan dan deployment privat.
 
@@ -2476,7 +2476,7 @@ function kgkV2Clinic711Write(token,p) {
 
 const KGK_V2 = Object.freeze({
 
-  appName:'KGK PRO V2',clinicName:'Klinik Baru',version:'2.0.7C.11-MD2.2-ID1-P1',
+  appName:'KGK Pro Dental',clinicName:'Klinik Baru',version:'2.0.7C.11-MD2.2-ID1-P1',
 
   panels:['beranda','pasien','booking','kunjungan','apotek','kasir','inventori','pembelian','sdm','pengaturan']
 
@@ -2486,7 +2486,7 @@ const KGK_AUTH = Object.freeze({KEY:'KGK_V2_ACCOUNTS',SESSION_PREFIX:'kgkv2sessi
 
 
 /**
- * KGK PRO V2 \u2014 MASTER SAFE V1.3 CORE (DUAL HEADER)
+ * KGK Pro Dental \u2014 MASTER SAFE V1.3 CORE (DUAL HEADER)
  * Mendukung header di baris 1 / baris 4, kolom A kosong, kolom B+ boleh diurut ulang.
  * Tidak melakukan migrasi otomatis pada database aktif.
  * Penting: deteksi header wajib cocok dengan NAMA KOLOM yang dipersyaratkan.
@@ -2679,7 +2679,7 @@ function kgkV2MsAddHeader_(meta,key) {
 function kgkV2MsNewSheet_(sh,headers) {
   if (sh.getMaxColumns()<headers.length+1) sh.insertColumnsAfter(sh.getMaxColumns(),headers.length+1-sh.getMaxColumns());
   sh.getRange(1,2).setValue(kgkV2IdSheetLabel_(sh.getName()).replace(/_/g,' ')).setFontWeight('bold').setFontSize(15);
-  sh.getRange(2,2).setValue('KGK PRO V2 \u2014 BASIS DATA KLINIK').setFontColor('#475569');
+  sh.getRange(2,2).setValue('KGK Pro Dental \u2014 BASIS DATA KLINIK').setFontColor('#475569');
   sh.getRange(3,2).setValue('Nama kolom baris 4 \u00b7 Data baris 5 \u00b7 Kolom A kosong').setFontColor('#64748b');
   sh.getRange(4,2,1,headers.length).setValues([headers.map(h=>kgkV2IdHeaderLabel_(sh.getName(),h))]).setFontWeight('bold').setBackground('#17345c').setFontColor('#ffffff');
   sh.setFrozenRows(4);
@@ -2760,7 +2760,7 @@ function kgkV2IndexHtml_(){
 }
 function kgkV2IndexHalamanMasalah_(hasil){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  return '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>KGK PRO V2 — File Index belum lengkap</title></head>'
+  return '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>KGK Pro Dental — File Index belum lengkap</title></head>'
     +'<body style="font-family:system-ui,sans-serif;max-width:680px;margin:32px auto;padding:0 16px;color:#23354b;line-height:1.55">'
     +'<h1 style="font-size:1.3rem;color:#b53b47">Halaman belum bisa dibuka: file Index belum lengkap</h1>'
     +'<p>Halaman aplikasi disimpan di '+esc(hasil.bagian||'beberapa')+' file HTML (Index, Index_02, Index_03, ...). Perbaiki file berikut di editor Apps Script, simpan, lalu buat versi deployment baru:</p>'
@@ -2795,7 +2795,7 @@ function doGet(e) {
   const indexHasil = kgkV2IndexHasil_();
   if (!indexHasil.ok) {
     return HtmlService.createHtmlOutput(kgkV2IndexHalamanMasalah_(indexHasil))
-      .setTitle('KGK PRO V2 — File Index belum lengkap')
+      .setTitle('KGK Pro Dental — File Index belum lengkap')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   let output = HtmlService.createHtmlOutput(indexHasil.html);
@@ -3022,7 +3022,7 @@ function kgkV2InstallerPrepare(){
     const folder=DriveApp.createFolder(KGK_V2_STORAGE_V20.ROOT_NAME);
     try{
       const storage=kgkV2StorageEnsureTree_(folder.getId());
-      const spreadsheet=SpreadsheetApp.create('KGK PRO V2 - DATABASE UTAMA (B4-B5)');
+      const spreadsheet=SpreadsheetApp.create('KGK Pro Dental - DATABASE UTAMA (B4-B5)');
       DriveApp.getFileById(spreadsheet.getId()).moveTo(DriveApp.getFolderById(storage.folders.DATABASE_ACTIVE));
       const definitions=[
         ['SYS_SETUP',['KEY','VALUE','UPDATED_AT']],
@@ -3404,7 +3404,7 @@ function kgkV2ActivateFirstOwner(payload){
     props.deleteProperty('KGK_V2_ACTIVATION_SECRET');cache.remove('kgk-v2-activation-attempts');
     // Label root klinik berdasarkan nama klinik setelah aktivasi. ID tetap.
     try {
-      DriveApp.getFolderById(config.folderId).setName('KGK PRO V2 \u2014 '+clinic.replace(/\s+/g,' ').slice(0,80)+' \u2014 MASTER KLINIK');
+      DriveApp.getFolderById(config.folderId).setName('KGK Pro Dental \u2014 '+clinic.replace(/\s+/g,' ').slice(0,80)+' \u2014 MASTER KLINIK');
     }catch(_folderNameErr){} // Gagal mengganti label Drive tidak membatalkan akun yang sudah aktif.
     return {ok:true,message:'Aktivasi berhasil. Silakan login sebagai Pemilik.',clinicName:clinic};
   }finally{lock.releaseLock();}
@@ -3509,7 +3509,7 @@ function kgkV2StaffSheet_(){
 }
 
 /**
- * KGK PRO V2 \u2014 MASTER SAFE V2.2: ID PEGAWAI RESMI.
+ * KGK Pro Dental \u2014 MASTER SAFE V2.2: ID PEGAWAI RESMI.
  * USER_ID internal UUID TIDAK DIUBAH. ID_SDM adalah kode publik yang stabil.
  * Hanya Code.gs yang diperbarui; DriveMasterService/PasienFotoService tetap V2.1.
  * Penomoran serial disimpan terpisah untuk mencegah penggunaan ulang ID yang sudah
@@ -3593,7 +3593,7 @@ function kgkV2StaffBackupV22_(cfg){
     return {fileId:existingId,reused:true};
   }
   const stamp=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss');
-  const file=DriveApp.getFileById(cfg.spreadsheetId).makeCopy('KGK PRO V2 \u2014 BACKUP SEBELUM ID_SDM V2.2 \u2014 '+stamp,folder);
+  const file=DriveApp.getFileById(cfg.spreadsheetId).makeCopy('KGK Pro Dental \u2014 BACKUP SEBELUM ID_SDM V2.2 \u2014 '+stamp,folder);
   if(!file||!file.getId())throw new Error('Backup otomatis gagal; ID_SDM belum diubah.');
   props.setProperty(key,file.getId());
   return {fileId:file.getId(),reused:false};
@@ -3788,7 +3788,7 @@ function kgkV2StaffPhotoList(token){
 
 
 
-/** KGK PRO V2.0.7C.10 \u2014 Foto profil MILIK AKUN YANG SEDANG LOGIN.
+/** KGK Pro Dental.0.7C.10 \u2014 Foto profil MILIK AKUN YANG SEDANG LOGIN.
 
  * Semua role yang memiliki sesi sah boleh membaca fotonya sendiri.
 
@@ -3815,7 +3815,7 @@ function kgkV2MyProfilePhoto(token){
 
 ;
 //# DiagnosisICDService.js
-/** KGK PRO V2 - DIAGNOSIS ICD-10 V1.6.42 - FILE BARU.
+/** KGK Pro Dental - DIAGNOSIS ICD-10 V1.6.42 - FILE BARU.
  * Katalog resmi yang ditautkan Kemenkes/SATUSEHAT; versi sumber ICD10_2010.
  * Baca awal tidak membuat sheet. Snapshot hanya disiapkan melalui tombol Pemilik.
  * Pembaruan ditinjau dan diterapkan Pemilik; tidak mengubah riwayat pasien.
@@ -3841,7 +3841,7 @@ function kgkIcd1642Put_(cx,state){cx.props.setProperty(cx.key,JSON.stringify(sta
 function kgkIcd1642Hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(v=>('0'+(v&255).toString(16)).slice(-2)).join('');}
 function kgkIcd1642Literal_(v){return typeof v==='string'&&/^[=+@\-]/.test(v)?"'"+v:v;}
 function kgkIcd1642Table_(cx,name,headers,create){
- let sh=cx.db.getSheetByName(name);if(!sh){if(!create)return null;sh=cx.db.insertSheet(name);if(sh.getMaxColumns()<headers.length+1)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length+1-sh.getMaxColumns());sh.getRange('B1').setValue(name.replace(/_/g,' '));sh.getRange('B2').setValue('KGK PRO V2 - Acuan diagnosis klinik');sh.getRange('B3').setValue('HEADER B4 / DATA B5+ / KOLOM A KOSONG');sh.getRange(4,2,1,headers.length).setValues([headers]);sh.getRange('B1:B3').setHorizontalAlignment('left').setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);sh.getRange(4,2,1,headers.length).setBackground('#116C86').setFontColor('#FFFFFF').setFontWeight('bold').setHorizontalAlignment('center');sh.setFrozenRows(4);sh.setHiddenGridlines(true);sh.setColumnWidth(1,31);}
+ let sh=cx.db.getSheetByName(name);if(!sh){if(!create)return null;sh=cx.db.insertSheet(name);if(sh.getMaxColumns()<headers.length+1)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length+1-sh.getMaxColumns());sh.getRange('B1').setValue(name.replace(/_/g,' '));sh.getRange('B2').setValue('KGK Pro Dental - Acuan diagnosis klinik');sh.getRange('B3').setValue('HEADER B4 / DATA B5+ / KOLOM A KOSONG');sh.getRange(4,2,1,headers.length).setValues([headers]);sh.getRange('B1:B3').setHorizontalAlignment('left').setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);sh.getRange(4,2,1,headers.length).setBackground('#116C86').setFontColor('#FFFFFF').setFontWeight('bold').setHorizontalAlignment('center');sh.setFrozenRows(4);sh.setHiddenGridlines(true);sh.setColumnWidth(1,31);}
  const h=sh.getRange(4,2,1,headers.length).getDisplayValues()[0];if(h.some((x,i)=>x!==headers[i]))throw new Error(name+': header B4 tidak sesuai.');return sh;
 }
 function kgkIcd1642Rows_(sh,width){return !sh||sh.getLastRow()<5?[]:sh.getRange(5,2,sh.getLastRow()-4,width).getValues();}
@@ -3954,7 +3954,7 @@ const KGK_ICD1642_BUNDLE='H4sIAAAAAAACA7y9W7PcNrIu+D6/omI/bEtxtGwVybpw3qyLL7vdtk
 ;
 //# DiagnostikIndex.js
 /**
- * KGK PRO V2 — PEMERIKSAAN SUMBER HALAMAN SERVER V1.
+ * KGK Pro Dental — PEMERIKSAAN SUMBER HALAMAN SERVER V1.
  * FILE BARU: DiagnostikIndex.gs. Jangan ditempel ke Index.html atau Code.gs.
  * Jalankan kgkV2PeriksaIndexEditorV1 dari editor akun pemilik proyek.
  * Hanya membaca sumber/output HTML dan metadata proyek. Tidak menulis database.
@@ -3986,7 +3986,7 @@ function kgkV2PeriksaIndexEditorV1(){
   }catch(e){report.indexMentah={error:e.message};}
   try{
     const tpl=typeof kgkV2IndexHtml_==='function'?HtmlService.createTemplate(kgkV2IndexHtml_()):HtmlService.createTemplateFromFile('Index');
-    tpl.bootstrap=JSON.stringify({appName:'KGK PRO V2',clinicName:'Pemeriksaan',version:'SERVER-1'});
+    tpl.bootstrap=JSON.stringify({appName:'KGK Pro Dental',clinicName:'Pemeriksaan',version:'SERVER-1'});
     report.indexSetelahTemplate=summary(tpl.evaluate().getContent());
   }catch(e){report.indexSetelahTemplate={error:e.message};}
   try{
@@ -4001,7 +4001,7 @@ function kgkV2PeriksaIndexEditorV1(){
 
 ;
 //# DiagnostikSimpanService.js
-/** KGK PRO V2 V1.6.689.4 — DIAGNOSTIK SIMPAN (BACA SAJA).
+/** KGK Pro Dental V1.6.689.4 — DIAGNOSTIK SIMPAN (BACA SAJA).
  * File tambahan: DiagnostikSimpanService.gs. Bukan pengganti modul lain.
  * Jalankan kgkDiagnostikSimpan6894 dari editor pemilik.
  * Tidak menyimpan, menghapus, mengubah izin, membuat sheet, atau membaca isi pasien/gaji.
@@ -4106,7 +4106,7 @@ function kgkSiapkanJurnalGaji6895() {
 //# DisplayAntreanService.js
 
 
-/** KGK PRO V2 V1.6.271 — DisplayAntreanService.gs (protokol V1.6.243) (GANTI SELURUH ISI).
+/** KGK Pro Dental V1.6.271 — DisplayAntreanService.gs (protokol V1.6.243) (GANTI SELURUH ISI).
  * TV uses a revocable read-only device token, never an operator session.
  * Reads KUNJUNGAN_RIWAYAT V191; does not mutate visits or spreadsheet schema.
  */
@@ -4141,7 +4141,7 @@ function kgk243RegistrationBoard_(){const now=kgk144Now_(),cache=CacheService.ge
  * Kasir V2.4 tetap diparkir; file ini tidak mengaktifkan pembayaran.
  */
 /**
- * KGK PRO V2 — DOKUMEN ARSIP SERVICE V2.3-ID1 — BAHASA INDONESIA / FULL REPLACE
+ * KGK Pro Dental — DOKUMEN ARSIP SERVICE V2.3-ID1 — BAHASA INDONESIA / FULL REPLACE
  * BASELINE: Code.gs Master Safe V2.2 + DriveMasterService.gs V2.1.
  *
  * TUJUAN:
@@ -4238,7 +4238,7 @@ function kgkV2DocsRowsId1_(meta){
 
 function kgkV2DocsInstalledV23_(){
   const raw=PropertiesService.getScriptProperties().getProperty('KGK_V2_INSTALLATION');
-  if(!raw)throw new Error('Instalasi aktif KGK PRO V2 belum ditemukan.');
+  if(!raw)throw new Error('Instalasi aktif KGK Pro Dental belum ditemukan.');
   let cfg;try{cfg=JSON.parse(raw);}catch(_e){throw new Error('Konfigurasi instalasi rusak.');}
   if(cfg.status!=='ACTIVE'||!cfg.spreadsheetId||!cfg.folderId)
     throw new Error('Konfigurasi database/folder klinik belum lengkap.');
@@ -4418,7 +4418,7 @@ function kgkV2DocsPreflightV23(){
  * Kunci teknis Script Properties, kategori internal dan format ID tetap kompatibel.
  */
 /**
- * KGK PRO V2 — PENYIMPANAN KLINIK V2.1-ID1 — BAHASA INDONESIA — FULL REPLACE
+ * KGK Pro Dental — PENYIMPANAN KLINIK V2.1-ID1 — BAHASA INDONESIA — FULL REPLACE
  * Satu instalasi klinik = satu folder MASTER privat; subfolder tetap dan terdaftar.
  * Disimpan pada Script Properties KGK_V2_STORAGE_MAP; tidak menyimpan data pasien di properties.
  * TIDAK otomatis memindahkan/menghapus foto/data lama.
@@ -4428,7 +4428,7 @@ function kgkV2DocsPreflightV23(){
 const KGK_V2_STORAGE_V20 = Object.freeze({
   VERSION:'2.1-ID1',
   KEY:'KGK_V2_STORAGE_MAP',
-  ROOT_NAME:'KGK PRO V2 — DATA UTAMA KLINIK',
+  ROOT_NAME:'KGK Pro Dental — DATA UTAMA KLINIK',
   SPECS:Object.freeze([
     ['DATABASE_ACTIVE','ROOT','01_BASIS_DATA_AKTIF'],
     ['PASIEN','ROOT','02_PASIEN'],
@@ -4673,8 +4673,8 @@ function kgkV2StoragePrepareExistingV20(){
 ;
 //# FarmasiProdukService.js
 
-// KGK PRO V2 V1.6.390 — Heartbeat terpisah dan pelacakan kunci transaksi. FULL REPLACE.
-/** KGK PRO V2 V378 — Produk/kemasan dan paket awal. FarmasiService V373 tetap diperlukan. */
+// KGK Pro Dental V1.6.390 — Heartbeat terpisah dan pelacakan kunci transaksi. FULL REPLACE.
+/** KGK Pro Dental V378 — Produk/kemasan dan paket awal. FarmasiService V373 tetap diperlukan. */
 const KGK377={sheet:'FARMASI_PRODUK_RIWAYAT',headers:['ID_REVISI','ID_PRODUK','REVISI_SEBELUM','AKSI','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256']};
 function kgk377Read_(cx){const sh=cx.ss.getSheetByName(KGK377.sheet),events=[],latest=Object.create(null);if(!sh)return{events,latest};const m=kgkV2MsSchema_(sh,KGK377.headers);if(m.headerRow!==4)throw Error('Produk obat memerlukan header B4/B5.');const seen=new Set(),requests=new Set();for(const row of kgkV2MsRows_(m)){const v=row.data;if(!v.ID_REVISI){if(Object.values(v).some(x=>String(x||'').trim()))throw Error('Baris produk tidak lengkap.');continue;}const json=String(v.DATA_JSON),d=JSON.parse(json),id=String(v.ID_PRODUK),revision=String(v.ID_REVISI);if(kgkInv119Hash_(json)!==String(v.SHA256)||d.id!==id||seen.has(revision)||requests.has(String(v.ID_PERMINTAAN))||String(v.REVISI_SEBELUM||'')!==(latest[id]?.revision||''))throw Error('Integritas riwayat produk tidak sesuai.');const e={id,revision,data:d,requestId:String(v.ID_PERMINTAAN),hash:String(v.HASH_PERMINTAAN),by:String(v.PETUGAS),at:String(v.WAKTU)};events.push(e);latest[id]=e;seen.add(revision);requests.add(e.requestId);}if(events.length>12000)throw Error('Riwayat produk memerlukan pengarsipan.');return{events,latest};}
 function kgk377Public_(e){return{...e.data,revision:e.revision,updatedAt:e.at};}
@@ -4862,7 +4862,7 @@ function kgk390LockDiagnostic_(token){
 
 ;
 //# FarmasiService.js
-// KGK PRO V2 V1.6.373 — FarmasiService.gs — FULL REPLACE
+// KGK Pro Dental V1.6.373 — FarmasiService.gs — FULL REPLACE
 // Master Obat only. No stock movements, prescriptions, purchases, or installer calls.
 const KGK371={sheet:'FARMASI_OBAT_RIWAYAT',headers:['ID_REVISI','ID_OBAT','REVISI_SEBELUM','AKSI','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256'],text:{name:160,genericName:160,form:60,strength:150,unit:40,therapyClass:100,therapySubclass:100,regulatoryClass:100,purchaseUnit:40,defaultDirections:500,defaultInstructions:500,notes:1000}};
 function kgk371User_(token,write){const u=kgkV2Session_(token);if(!u)throw Error('Sesi berakhir. Silakan masuk kembali.');if(u.role==='PEMILIK')return u;const a=kgkV2Accounts_()[u.username];if(write||!a?.active||a.archived||(a.permissions?.['apotek.lihat']!==true&&a.permissions?.['pengaturan.obat']!==true))throw Error('Akses Farmasi ditolak. Perubahan Master Obat tahap ini khusus Pemilik.');return u;}
@@ -4917,7 +4917,7 @@ function kgkV2FarmasiPrices373(token,json){
 
 ;
 //# FotoTindakanService.js
-// KGK PRO V2 V1.6.364 — FotoTindakanService.gs — FULL REPLACE
+// KGK Pro Dental V1.6.364 — FotoTindakanService.gs — FULL REPLACE
 // Memerlukan KlinisService V338 dan PelaksanaanService V359. Tidak menjalankan installer.
 const KGK362={sheet:'FOTO_TINDAKAN_V2',headers:['ID_REVISI','ID_KUNJUNGAN','ID_PASIEN','REVISI_SEBELUM','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256'],stages:['BEFORE','PROSES','AFTER','KONTROL']};
 function kgk362Meta_(cx,create){let sh=cx.ss.getSheetByName(KGK362.sheet);if(!sh){if(!create)return null;sh=cx.ss.insertSheet(KGK362.sheet);kgkV2MsNewSheet_(sh,KGK362.headers);}const m=kgkV2MsSchema_(sh,KGK362.headers);if((m.headerRow==null?m.dataRow-1:m.headerRow)!==4||sh.getRange(1,1,Math.max(4,sh.getLastRow()),1).getDisplayValues().some(r=>r[0]!==''))throw Error('Foto memerlukan kolom A kosong, header B4 dan data B5.');return m;}
@@ -4932,14 +4932,14 @@ function kgk362Append_(x,p,data){const json=JSON.stringify(data);if(json.length>
 function kgk362Text_(v,max){if(typeof v!=='string'||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v))throw Error('Teks foto tidak valid.');return v.trim();}
 function kgk362Packet_(json,allowed,max){if(typeof json!=='string'||json.length>max)throw Error('Paket foto terlalu besar atau tidak valid.');const p=JSON.parse(json);if(!p||Array.isArray(p)||Object.keys(p).some(k=>!allowed.includes(k))||typeof p.requestId!=='string'||!/^[A-Za-z0-9-]{12,100}$/.test(p.requestId))throw Error('Paket foto tidak sesuai.');return p;}
 function kgk362Retry_(x,p){const e=x.st.events.find(e=>e.requestId===p.requestId);if(e&&(e.by!==x.user.username||e.requestHash!==p.hash))throw Error('ID permintaan foto dipakai untuk data lain.');return e;}
-function kgkV2FotoUpload362(token,json){kgk149User_(token);const p=kgk362Packet_(json,['visitId','expectedVisitRevision','expectedClinicalRevision','requestId','stage','takenLocal','planIds','note','reason','original','thumbnail'],7400000),original=kgk362Image_(p.original,5*1024*1024),thumb=kgk362Image_(p.thumbnail,160000,true),note=kgk362Text_(p.note,1000),reason=kgk362Text_(p.reason,500);if(!KGK362.stages.includes(p.stage)||typeof p.takenLocal!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.takenLocal)||!Array.isArray(p.planIds)||!p.planIds.length||p.planIds.length>20||new Set(p.planIds).size!==p.planIds.length||p.planIds.some(id=>typeof id!=='string'))throw Error('Pilih tahap, waktu foto dan tindakan terkait.');const taken=new Date(p.takenLocal+':00+07:00');if(!Number.isFinite(taken.getTime())||Utilities.formatDate(taken,'Asia/Jakarta',"yyyy-MM-dd'T'HH:mm")!==p.takenLocal||taken.getTime()>Date.now()+60000)throw Error('Waktu foto tidak valid atau berada di masa depan.');const digest={...p,original:{mime:original.mime,hash:original.hash},thumbnail:{mime:thumb.mime,hash:thumb.hash}};p.hash=kgk144Hash_(kgk144Canonical_(digest));const lock=LockService.getScriptLock();lock.waitLock(20000);try{const x=kgk362Context_(token,p),retry=kgk362Retry_(x,p);if(retry)return{...kgk362DTO_(x),savedPhotoId:retry.data.photoId,reused:true};if(!['DILAYANI','SELESAI'].includes(x.visit.status))throw Error('Foto hanya dapat ditambahkan pada kunjungan dilayani atau selesai.');if(!kgk712Penulis_(x.visit,x.user))throw Error('Foto tindakan hanya dapat ditambahkan Pemilik atau praktisi/asisten kunjungan ini yang berizin Rekam Medis · Isi.');if(x.user.role!=='PEMILIK'&&x.visit.status!=='DILAYANI')throw Error('Pelayanan sudah selesai dan terkunci. Minta Pemilik menambahkan foto susulan.');const choices=kgk362Choices_(x);if(p.expectedVisitRevision!==x.visit.revision||p.expectedClinicalRevision!==choices.clinicalRevision)throw Error('Kunjungan atau rencana berubah. Muat ulang panel lalu tinjau pilihan tindakan.');const links=p.planIds.map(id=>{const row=choices.choices.find(c=>c.id===id);if(!row)throw Error('Tindakan tidak lagi tersedia pada kunjungan ini.');return row;});const today=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyy-MM-dd'),late=x.visit.status==='SELESAI'||p.takenLocal.slice(0,10)<today||x.visit.date<today;if(late&&!reason)throw Error('Isi alasan unggah susulan.');if(typeof kgkInv119Guard_==='function')kgkInv119Guard_();const actor=kgk300Actors_(x.user)[x.user.username],photoId=Utilities.getUuid(),folder=kgk362Folder_(true),base=[x.visit.patientId,x.visit.number,p.stage,photoId].map(v=>String(v).replace(/[^A-Za-z0-9_-]/g,'_')).join('_'),ext={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'},created=[];let attempted=false;try{const make=(image,name)=>{const f=folder.createFile(Utilities.newBlob(image.bytes,image.mime,name));created.push(f);f.setDescription('KGK PRO V2 | '+x.visit.patientId+' | '+x.visit.id+' | '+photoId);return{id:f.getId(),name,mime:image.mime,hash:image.hash};};const data={schema:1,action:'UPLOAD',photoId,visitId:x.visit.id,patientId:x.visit.patientId,stage:p.stage,takenLocal:p.takenLocal,takenAt:taken.toISOString(),note,reason,late,links,clinicalRevision:choices.clinicalRevision,actor,at:new Date().toISOString(),original:make(original,base+ext[original.mime]),thumbnail:make(thumb,base+'_thumb.jpg')};attempted=true;kgk362Append_(x,p,data);}catch(error){if(!attempted)for(const f of created)try{f.setTrashed(true);}catch(ignored){}throw error;}return{...kgk362DTO_(kgk362Context_(token,p)),savedPhotoId:photoId};}finally{lock.releaseLock();}}
+function kgkV2FotoUpload362(token,json){kgk149User_(token);const p=kgk362Packet_(json,['visitId','expectedVisitRevision','expectedClinicalRevision','requestId','stage','takenLocal','planIds','note','reason','original','thumbnail'],7400000),original=kgk362Image_(p.original,5*1024*1024),thumb=kgk362Image_(p.thumbnail,160000,true),note=kgk362Text_(p.note,1000),reason=kgk362Text_(p.reason,500);if(!KGK362.stages.includes(p.stage)||typeof p.takenLocal!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.takenLocal)||!Array.isArray(p.planIds)||!p.planIds.length||p.planIds.length>20||new Set(p.planIds).size!==p.planIds.length||p.planIds.some(id=>typeof id!=='string'))throw Error('Pilih tahap, waktu foto dan tindakan terkait.');const taken=new Date(p.takenLocal+':00+07:00');if(!Number.isFinite(taken.getTime())||Utilities.formatDate(taken,'Asia/Jakarta',"yyyy-MM-dd'T'HH:mm")!==p.takenLocal||taken.getTime()>Date.now()+60000)throw Error('Waktu foto tidak valid atau berada di masa depan.');const digest={...p,original:{mime:original.mime,hash:original.hash},thumbnail:{mime:thumb.mime,hash:thumb.hash}};p.hash=kgk144Hash_(kgk144Canonical_(digest));const lock=LockService.getScriptLock();lock.waitLock(20000);try{const x=kgk362Context_(token,p),retry=kgk362Retry_(x,p);if(retry)return{...kgk362DTO_(x),savedPhotoId:retry.data.photoId,reused:true};if(!['DILAYANI','SELESAI'].includes(x.visit.status))throw Error('Foto hanya dapat ditambahkan pada kunjungan dilayani atau selesai.');if(!kgk712Penulis_(x.visit,x.user))throw Error('Foto tindakan hanya dapat ditambahkan Pemilik atau praktisi/asisten kunjungan ini yang berizin Rekam Medis · Isi.');if(x.user.role!=='PEMILIK'&&x.visit.status!=='DILAYANI')throw Error('Pelayanan sudah selesai dan terkunci. Minta Pemilik menambahkan foto susulan.');const choices=kgk362Choices_(x);if(p.expectedVisitRevision!==x.visit.revision||p.expectedClinicalRevision!==choices.clinicalRevision)throw Error('Kunjungan atau rencana berubah. Muat ulang panel lalu tinjau pilihan tindakan.');const links=p.planIds.map(id=>{const row=choices.choices.find(c=>c.id===id);if(!row)throw Error('Tindakan tidak lagi tersedia pada kunjungan ini.');return row;});const today=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyy-MM-dd'),late=x.visit.status==='SELESAI'||p.takenLocal.slice(0,10)<today||x.visit.date<today;if(late&&!reason)throw Error('Isi alasan unggah susulan.');if(typeof kgkInv119Guard_==='function')kgkInv119Guard_();const actor=kgk300Actors_(x.user)[x.user.username],photoId=Utilities.getUuid(),folder=kgk362Folder_(true),base=[x.visit.patientId,x.visit.number,p.stage,photoId].map(v=>String(v).replace(/[^A-Za-z0-9_-]/g,'_')).join('_'),ext={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'},created=[];let attempted=false;try{const make=(image,name)=>{const f=folder.createFile(Utilities.newBlob(image.bytes,image.mime,name));created.push(f);f.setDescription('KGK Pro Dental | '+x.visit.patientId+' | '+x.visit.id+' | '+photoId);return{id:f.getId(),name,mime:image.mime,hash:image.hash};};const data={schema:1,action:'UPLOAD',photoId,visitId:x.visit.id,patientId:x.visit.patientId,stage:p.stage,takenLocal:p.takenLocal,takenAt:taken.toISOString(),note,reason,late,links,clinicalRevision:choices.clinicalRevision,actor,at:new Date().toISOString(),original:make(original,base+ext[original.mime]),thumbnail:make(thumb,base+'_thumb.jpg')};attempted=true;kgk362Append_(x,p,data);}catch(error){if(!attempted)for(const f of created)try{f.setTrashed(true);}catch(ignored){}throw error;}return{...kgk362DTO_(kgk362Context_(token,p)),savedPhotoId:photoId};}finally{lock.releaseLock();}}
 function kgkV2FotoHide362(token,json){const p=kgk362Packet_(json,['visitId','photoId','expectedRevision','requestId','reason'],4000);p.reason=kgk362Text_(p.reason,500);if(!p.reason)throw Error('Isi alasan menghapus foto.');p.hash=kgk144Hash_(kgk144Canonical_(p));const lock=LockService.getScriptLock();lock.waitLock(20000);try{const x=kgk362Context_(token,p);if(kgk362Retry_(x,p))return kgk362DTO_(x);if(!['DILAYANI','SELESAI'].includes(x.visit.status)||p.expectedRevision!==(x.st.latest[x.visit.id]?.revision||''))throw Error('Status atau riwayat foto berubah. Muat ulang panel.');if(!x.events.some(e=>e.data.photoId===p.photoId&&e.data.action==='UPLOAD')||x.events.some(e=>e.data.photoId===p.photoId&&e.data.action==='HIDE'))throw Error('Foto tidak tersedia pada kunjungan ini.');if(typeof kgkInv119Guard_==='function')kgkInv119Guard_();kgk362Append_(x,p,{schema:1,action:'HIDE',visitId:x.visit.id,patientId:x.visit.patientId,photoId:p.photoId,reason:p.reason,actor:kgk300Actors_(x.user)[x.user.username],at:new Date().toISOString()});return kgk362DTO_(kgk362Context_(token,p));}finally{lock.releaseLock();}}
 function kgkV2FotoImage362(token,p){const x=kgk362Context_(token,p),event=x.events.find(e=>e.data.action==='UPLOAD'&&e.data.photoId===p?.photoId);if(!event||x.events.some(e=>e.data.photoId===p.photoId&&e.data.action==='HIDE'))throw Error('Foto tidak tersedia pada kunjungan ini.');if(!['thumbnail','original'].includes(p.kind))throw Error('Jenis foto tidak valid.');const ref=event.data[p.kind],f=DriveApp.getFileById(ref.id),parents=f.getParents(),folder=kgk362Folder_(false);let count=0,owned=false;while(parents.hasNext()){count++;if(parents.next().getId()===folder.getId())owned=true;}if(!owned||count!==1||f.isTrashed())throw Error('Foto tidak berada di penyimpanan klinik.');const blob=f.getBlob(),base64=Utilities.base64Encode(blob.getBytes());if(blob.getContentType()!==ref.mime||kgk144Hash_(base64)!==ref.hash)throw Error('Isi berkas foto berubah.');if(p.kind==='original')kgkV2AksesRmCatat_(token,'FOTO_ASLI',[{patientId:x.visit.patientId,visitId:x.visit.id}],'Foto '+String(p.photoId).slice(0,60));return{ok:true,visitId:x.visit.id,patientId:x.visit.patientId,photoId:p.photoId,kind:p.kind,data:'data:'+ref.mime+';base64,'+base64,filename:ref.name};}
 
 ;
 //# GoogleLoginService.js
 /**
- * KGK PRO V2 — MASUK DENGAN GOOGLE (V1.6.711.8)
+ * KGK Pro Dental — MASUK DENGAN GOOGLE (V1.6.711.8)
  *
  * Alur OAuth 2.0 "authorization code" Google, tanpa library:
  *  1. Layar login memanggil kgkV2GoogleLoginInfo() → URL Google + state sekali pakai (10 menit).
@@ -5131,7 +5131,7 @@ function kgkV2GoogleLoginCek(){
 ;
 //# IntegrasiService.js
 /**
- * KGK PRO V2 V1.6.711.29 — Integrasi SATUSEHAT & BPJS P-Care · Tahap 1.
+ * KGK Pro Dental V1.6.711.29 — Integrasi SATUSEHAT & BPJS P-Care · Tahap 1.
  *
  * Pengaturan kredensial per klinik (setiap instalasi Apps Script punya Script Properties
  * sendiri) dan tes koneksi SATUSEHAT sandbox. Tahap ini TIDAK mengirim data pasien.
@@ -6417,8 +6417,8 @@ function kgkV2Integrasi738SimpanNikNakes(token, p) {
 
 ;
 //# InventoriService.js
-// KGK PRO V2 V1.6.390 — Pelacakan kunci transaksi. Memerlukan FarmasiProdukService V390.
-/** KGK PRO V2 V1.6.129 — Inventori, lokasi, dan nilai perolehan. Tambah sebagai InventoriService.gs.
+// KGK Pro Dental V1.6.390 — Pelacakan kunci transaksi. Memerlukan FarmasiProdukService V390.
+/** KGK Pro Dental V1.6.129 — Inventori, lokasi, dan nilai perolehan. Tambah sebagai InventoriService.gs.
  * Single journal, one append per successful operation. Read does not create sheets.
  * Master biaya is linked by ID and read only. Clinical stock consumption is not automatic yet.
  */
@@ -6808,7 +6808,7 @@ function kgk709Bep_(data){
 ;
 //# JadwalService.js
 
-/** KGK PRO V2 — Jadwal & Jam Kerja V1.6.188.
+/** KGK Pro Dental — Jadwal & Jam Kerja V1.6.188.
  * Ganti SELURUH JadwalService.gs. Tambahkan PraktikService.gs V1.6.188. Memakai BookingService V1.6.79 dan Master Safe B4/B5.
  * Snapshot append-only. Membaca tidak membuat sheet. Pengaturan khusus Pemilik.
  */
@@ -6845,8 +6845,8 @@ function kgk735Profesi_(raw,role,title){
 
 ;
 //# KasirService.js
-// KGK PRO V2 V1.6.639 | KasirService.gs | FULL REPLACE
-// KGK PRO V2 V1.6.514 — KasirService.gs
+// KGK Pro Dental V1.6.639 | KasirService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.514 — KasirService.gs
 const KGK480 = {
   sheet: 'KASIR_RIWAYAT',
   headers: ['ID_REVISI','ID_KUNJUNGAN','DATA_JSON','SHA256']
@@ -7924,8 +7924,8 @@ function kgk497Install_(cx, journal, user, codes) {
 
 ;
 //# KeuanganService.js
-// KGK PRO V2 V1.6.688 | AUDIT TERBATAS | FULL REPLACE | baseline V1.6.685
-// KGK PRO V2 V1.6.683 | MODAL & INVESTOR | FULL REPLACE | baseline V1.6.682
+// KGK Pro Dental V1.6.688 | AUDIT TERBATAS | FULL REPLACE | baseline V1.6.685
+// KGK Pro Dental V1.6.683 | MODAL & INVESTOR | FULL REPLACE | baseline V1.6.682
 const KGK629_SHEET = 'KEUANGAN_KLINIK';
 const KGK629_HEADERS = ['ID_PERMINTAAN','DATA_JSON','SHA256'];
 const KGK643_EXPENSE_CATEGORIES = {
@@ -8975,7 +8975,7 @@ function kgk684CashReport_(data,today){
 ;
 //# KioskAntreanService.js
 
-/** KGK PRO V2 V1.6.263 — GANTI SELURUH ISI KioskAntreanService.gs.
+/** KGK Pro Dental V1.6.263 — GANTI SELURUH ISI KioskAntreanService.gs.
  * Nomor anjungan ditulis pada jurnal ANTREAN_PENDAFTARAN yang sama.
  * Tidak membaca master pasien/booking/klinis; tidak membuat kunjungan.
  * Device token hanya dapat melihat status anjungan dan mengambil nomornya sendiri.
@@ -8995,10 +8995,10 @@ function kgkV2KioskTake251(token,p){const lock=LockService.getScriptLock();lock.
 
 ;
 //# KlinisService.js
-// KGK PRO V2 V1.6.566 | KlinisService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.566 | KlinisService.gs | FULL REPLACE
 
 
-// KGK PRO V2 V1.6.547 — KlinisService.gs — REPLACE FULL
+// KGK Pro Dental V1.6.547 — KlinisService.gs — REPLACE FULL
 // Pemeriksaan, SOAP, odontogram dan riwayat. Kontrak clinical-164.
 const KGK149 = { sheet: "KLINIS_DRAF_RIWAYAT", headers: ["ID_REVISI", "ID_KUNJUNGAN", "ID_PASIEN", "REVISI_SEBELUM", "DATA_JSON", "PETUGAS", "WAKTU", "ID_PERMINTAAN", "HASH_PERMINTAAN", "SHA256"], allergy: ["BELUM_DITANYAKAN", "TIDAK_DIKETAHUI", "TIDAK_ADA", "ADA"] };
 // OHI-S: six permanent index surfaces. Empty scores never become zero.
@@ -9609,8 +9609,8 @@ function kgk338Verify_(input,previous,diagnoses,token,cx,st,visit){const data=c3
 
 ;
 //# KunjunganService.js
-// KGK PRO V2 V1.6.608 | Simpan Kedatangan | KunjunganService.gs | FULL REPLACE
-/** KGK PRO V2 V1.6.547 — Kunjungan administrasi, mode Mandiri tanpa panggilan nomor, GANTI SELURUH ISI KunjunganService.gs.
+// KGK Pro Dental V1.6.608 | Simpan Kedatangan | KunjunganService.gs | FULL REPLACE
+/** KGK Pro Dental V1.6.547 — Kunjungan administrasi, mode Mandiri tanpa panggilan nomor, GANTI SELURUH ISI KunjunganService.gs.
  * Memakai sesi, Master Safe B4/B5, dan helper BookingService yang sudah ada.
  * Menyinkronkan status Booking yang tertaut secara append-only melalui BookingService V1.6.538.
  * Tidak mengubah stok dan tagihan; bila sinkron tertunda, simpan kunjungan tetap berhasil.
@@ -10194,7 +10194,7 @@ function kgk708Html_(brand,filters,view,today,logo='',stamp='',signature='',scop
 
 ;
 //# LaporanService.js
-// KGK PRO V2 V1.6.597 | LaporanService.gs
+// KGK Pro Dental V1.6.597 | LaporanService.gs
 const KGK597_TIME_ZONE = 'Asia/Jakarta';
 
 function kgkV2LaporanGet597(token, filters) {
@@ -10415,7 +10415,7 @@ function kgk597Commission_(token, actions) {
 
 ;
 //# ManajemenService.js
-// KGK PRO V2 V1.6.628 | Rekap Limbah Bulanan | ManajemenService.gs
+// KGK Pro Dental V1.6.628 | Rekap Limbah Bulanan | ManajemenService.gs
 const KGK600_SHEET = 'MANAJEMEN_KLINIK';
 const KGK600_HEADERS = ['ID_PERMINTAAN','DATA_JSON','SHA256'];
 const KGK600_MIME = {'application/pdf':'.pdf','image/jpeg':'.jpg','image/png':'.png'};
@@ -11249,7 +11249,7 @@ function kgk610CachePdf_(folder,blob,read) {
 ;
 //# MasterSafeAudit.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.0 — AUDIT ONLY.
+ * KGK Pro Dental — MASTER SAFE V1.0 — AUDIT ONLY.
  * Tambahkan sebagai file .gs BARU. Jangan ganti Code.gs / PasienService.gs.
  * Tidak mengubah Spreadsheet atau Properties, tidak memindahkan baris.
  * Hanya membaca workbook aktif yang ditunjuk Script Properties KGK_V2_INSTALLATION.
@@ -11320,7 +11320,7 @@ function kgkMasterSafeRequireColumnsV1_(sh,names,headerRow){
 ;
 //# MasterSafeBridge.js
 /**
- * KGK PRO V2 — MASTER SAFE BRIDGE V1.1 (READ ONLY)
+ * KGK Pro Dental — MASTER SAFE BRIDGE V1.1 (READ ONLY)
  * TAMBAH SEBAGAI FILE BARU. JANGAN mengganti Code.gs.
  * Tidak memindahkan baris/kolom, tidak mengubah sheet, tidak membuat folder.
  * Fungsi publik untuk dijalankan dari editor: kgkV2MasterSafeInspectV11
@@ -11412,7 +11412,7 @@ function kgkV2MasterSafeInspectV11() {
 ;
 //# MasterSafeColumnTestV16.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.6 — COLUMN MOVE TEST (COPY ONLY)
+ * KGK Pro Dental — MASTER SAFE V1.6 — COLUMN MOVE TEST (COPY ONLY)
  *
  * JALANKAN DARI APPS SCRIPT EDITOR SAJA, sebagai pemilik proyek.
  *
@@ -11626,7 +11626,7 @@ function kgkV2MasterSafeColumnMoveTestV16(){
     const snapshot=kgkMs16Snapshot_(v15);
     const folder=DriveApp.getFolderById(st.cfg.folderId);
     const stamp=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd_HHmmss');
-    file=f15.makeCopy('KGK PRO V2 — TEST COLUMN MOVE MASTER SAFE V1.6 — '+stamp,folder);
+    file=f15.makeCopy('KGK Pro Dental — TEST COLUMN MOVE MASTER SAFE V1.6 — '+stamp,folder);
     const test=SpreadsheetApp.openById(file.getId());
     kgkMs16Assert_(test.getId()!==active.getId()&&test.getId()!==v15.getId(),
       'ID salinan uji V1.6 tidak aman.');
@@ -11676,10 +11676,10 @@ function kgkV2MasterSafeColumnMoveRecheckV16(){
 ;
 //# MasterSafeFinalMigrationV19.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.9 — BACKUP + CUTOVER B4/B5
+ * KGK Pro Dental — MASTER SAFE V1.9 — BACKUP + CUTOVER B4/B5
  * FILE BARU (bukan pengganti Code.gs).
  *
- * HANYA jalankan dari Apps Script EDITOR pada proyek KGK PRO V2 utama.
+ * HANYA jalankan dari Apps Script EDITOR pada proyek KGK Pro Dental utama.
  * TUTUP/PAUSE semua penulisan Web App selama proses, termasuk pengguna lain.
  *
  * Arsitektur migrasi:
@@ -11822,10 +11822,10 @@ function kgkMs19ValueConfig_(ss) {
   const sh=ss.getSheetByName('SYS_CONFIG'), m=kgkMs19SheetInfo_(sh,'B1');
   const head=sh.getRange(1,2,1,m.lastCol-1).getDisplayValues()[0].map(kgkMs19Hdr_);
   const ki=head.indexOf('KEY'),vi=head.indexOf('VALUE');
-  if(ki===-1||vi===-1)return 'KGK PRO V2';
+  if(ki===-1||vi===-1)return 'KGK Pro Dental';
   const rows=m.dataRows?sh.getRange(2,2,m.dataRows,m.lastCol-1).getDisplayValues():[];
   const selected=rows.find(row=>String(row[ki]||'').trim()==='CLINIC_NAME');
-  const name=String(selected && selected[vi] || 'KGK PRO V2').trim().slice(0,110);
+  const name=String(selected && selected[vi] || 'KGK Pro Dental').trim().slice(0,110);
   return /^[=+@\-\t\r]/.test(name) ? "'"+name : name;
 }
 function kgkMs19Style_(sheet,clinic) {
@@ -11893,11 +11893,11 @@ function kgkV2MasterSafeMigrateActiveV19() {
     const file=DriveApp.getFileById(cfg.spreadsheetId);
     const stamp=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd_HHmmss');
     // Backup fisik tambahan + database asli tetap utuh dan tersedia untuk rollback.
-    backup=file.makeCopy('KGK PRO V2 — BACKUP SEBELUM MASTER SAFE V1.9 — '+stamp,folder);
+    backup=file.makeCopy('KGK Pro Dental — BACKUP SEBELUM MASTER SAFE V1.9 — '+stamp,folder);
     const bss=SpreadsheetApp.openById(backup.getId());
     kgkMs19Fail_(bss.getId()!==source.getId() && kgkMs19SameSnapshot_(bss,before,'B1'),
       'Backup tidak cocok dengan sumber. Cutover dibatalkan.');
-    migratedFile=file.makeCopy('KGK PRO V2 — DATABASE AKTIF MASTER SAFE B4 B5 — '+stamp,folder);
+    migratedFile=file.makeCopy('KGK Pro Dental — DATABASE AKTIF MASTER SAFE B4 B5 — '+stamp,folder);
     const prod=SpreadsheetApp.openById(migratedFile.getId());
     kgkMs19Fail_(prod.getId()!==source.getId() && prod.getId()!==bss.getId() && kgkMs19SameSnapshot_(prod,before,'B1'),
       'Salinan produksi awal berbeda dari sumber. Cutover dibatalkan.');
@@ -12013,7 +12013,7 @@ function kgkV2MasterSafeRollbackV19() {
 ;
 //# MasterSafeIntegrationV17.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.7 — ISOLATED BACKEND SMOKE TEST
+ * KGK Pro Dental — MASTER SAFE V1.7 — ISOLATED BACKEND SMOKE TEST
  * FILE BARU; TAMBAHKAN KE PROJECT, JANGAN MENGGANTI Code.gs.
  *
  * Membuat COPY KETIGA dari salinan V1.6 (kolom sudah dipindah), lalu menguji
@@ -12233,7 +12233,7 @@ function kgkV2MasterSafeIsolatedBackendTestV17(){
     kgkMs17Assert_(source.getSheets().length===KGK_MS17.SHEETS.length,'Sumber V1.6 bukan 9 sheet.');
     const folder=DriveApp.getFolderById(c.active.folderId);
     const stamp=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss');
-    const file=c.sourceFile.makeCopy('KGK PRO V2 — TEST BACKEND MASTER SAFE V1.7 — '+stamp,folder);
+    const file=c.sourceFile.makeCopy('KGK Pro Dental — TEST BACKEND MASTER SAFE V1.7 — '+stamp,folder);
     const testId=file.getId();
     const steps=[];
     try{
@@ -12293,7 +12293,7 @@ function kgkV2MasterSafeIsolatedBackendRecheckV17(){
 ;
 //# MasterSafeMigrationV15.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.5: TEST COPY ONLY — FULL FILE BARU
+ * KGK Pro Dental — MASTER SAFE V1.5: TEST COPY ONLY — FULL FILE BARU
  *
  * TUJUAN:
  *  1. Baca seluruh sheet di database aktif tanpa mengubahnya.
@@ -12479,7 +12479,7 @@ function kgkV2MasterSafeCreateTestCopyV15(){
     const snapshot=kgkMs15Snapshot_(source); // sebelum membuat copy; fail closed
     const folder=DriveApp.getFolderById(cfg.folderId);
     const tag=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd_HHmmss');
-    const copyName='KGK PRO V2 — TEST COPY MASTER SAFE B4 B5 — '+tag;
+    const copyName='KGK Pro Dental — TEST COPY MASTER SAFE B4 B5 — '+tag;
     copyFile=DriveApp.getFileById(cfg.spreadsheetId).makeCopy(copyName,folder);
     const test=SpreadsheetApp.openById(copyFile.getId());
     kgkMs15Assert_(test.getId()!==source.getId(),'ID database salinan sama dengan database aktif.');
@@ -12538,7 +12538,7 @@ function kgkV2MasterSafeRecheckTestCopyV15(){
 ;
 //# MasterSafePreflight.js
 /**
- * KGK PRO V2 — MASTER SAFE V1.4 / PREFLIGHT READ ONLY
+ * KGK Pro Dental — MASTER SAFE V1.4 / PREFLIGHT READ ONLY
  * Menguji kesiapan database aktif untuk migrasi B4/B5 sebelum backup/migrasi.
  * TIDAK membuat/mengedit/menghapus sheet, sel, folder, ataupun akun.
  * Buka Apps Script editor dan jalankan kgkV2MasterSafePreflightV14.
@@ -12604,7 +12604,7 @@ function kgkMs14AnalyzeSheet_(sh){
 function kgkV2MasterSafePreflightV14(){
   kgkV2EditorOnly_(); // V1.6.711.4: kunci fungsi editor dari Web App
   const raw=PropertiesService.getScriptProperties().getProperty('KGK_V2_INSTALLATION');
-  if(!raw)throw new Error('Instalasi KGK PRO V2 belum ditemukan.');
+  if(!raw)throw new Error('Instalasi KGK Pro Dental belum ditemukan.');
   const cfg=JSON.parse(raw);
   if(cfg.status!=='ACTIVE'||!cfg.spreadsheetId)throw new Error('Klinik belum aktif, audit dibatalkan.');
   const ss=SpreadsheetApp.openById(cfg.spreadsheetId),sheets=ss.getSheets().map(kgkMs14AnalyzeSheet_);
@@ -12623,7 +12623,7 @@ function kgkV2MasterSafePreflightV14(){
 //# MigrasiBahasaIndonesia.js
 
 /**
- * KGK PRO V2 — MIGRASI BAHASA INDONESIA ID1.
+ * KGK Pro Dental — MIGRASI BAHASA INDONESIA ID1.
  * FILE TAMBAHAN. Pasang hanya bersama tujuh file utama paket ID1.
  * 1. kgkV2IndonesiaPeriksa(): baca saja, tanpa perubahan/cadangan.
  * 2. kgkV2IndonesiaTerapkan(): rencana diperiksa ulang, buat cadangan utuh,
@@ -12741,8 +12741,8 @@ function kgkV2IndonesiaPlan_(ss){
       const b1=String(titles[0][0]||'');
       if(!b1.trim()||[key,key.replace(/_/g,' '),target,target.replace(/_/g,' ')].includes(b1))
         change(1,2,titles[0][0],target.replace(/_/g,' '),titleFormulas[0][0]);
-      if(titles[1][0]==='KGK PRO V2 — DATABASE KLINIK')
-        change(2,2,titles[1][0],'KGK PRO V2 — BASIS DATA KLINIK',titleFormulas[1][0]);
+      if(titles[1][0]==='KGK Pro Dental — DATABASE KLINIK')
+        change(2,2,titles[1][0],'KGK Pro Dental — BASIS DATA KLINIK',titleFormulas[1][0]);
       if(['Header baris 4 · Data baris 5 · Kolom A kosong','HEADER: B4  •  DATA: B5+  •  KOLOM A KOSONG'].includes(titles[2][0]))
         change(3,2,titles[2][0],'Nama kolom baris 4 · Data baris 5 · Kolom A kosong',titleFormulas[2][0]);
       plan.sheets.push(item);plan.cells+=item.changes.length;if(name!==target)plan.renames++;
@@ -12773,7 +12773,7 @@ function kgkV2IndonesiaTerapkan(){
     if(!plan.cells&&!plan.renames)return {ok:true,alreadyApplied:true,changed:false,version:KGK_V2_MIG_ID1.VERSION};
     beforeHash=kgkV2IndonesiaFingerprint_(cx.ss);
     const destination=kgkV2StorageFolder_('BACKUP'),stamp=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss');
-    const backup=DriveApp.getFileById(cx.cfg.spreadsheetId).makeCopy('KGK PRO V2 — CADANGAN SEBELUM BAHASA INDONESIA — '+stamp,destination);
+    const backup=DriveApp.getFileById(cx.cfg.spreadsheetId).makeCopy('KGK Pro Dental — CADANGAN SEBELUM BAHASA INDONESIA — '+stamp,destination);
     backupId=backup.getId();if(!backupId)throw new Error('Cadangan belum berhasil dibuat.');
     if(kgkV2IndonesiaFingerprint_(cx.ss)!==beforeHash)throw new Error('Isi basis data berubah saat pencadangan. Migrasi dibatalkan sebelum penulisan.');
     cx.props.setProperty(KGK_V2_MIG_ID1.STATE,JSON.stringify({status:'APPLYING',backupId:backupId,startedAt:new Date().toISOString(),beforeHash:beforeHash}));
@@ -12815,7 +12815,7 @@ function kgkV2IndonesiaTerapkan(){
  * Data gambar JPEG dan ID teknis tetap; tidak ada perubahan format berkas foto.
  */
 /**
- * KGK PRO V2 \u2014 BAHASA INDONESIA V2.1-ID1 \u2014 PASIEN FOTO SERVICE, FULL REPLACE
+ * KGK Pro Dental \u2014 BAHASA INDONESIA V2.1-ID1 \u2014 PASIEN FOTO SERVICE, FULL REPLACE
  * Dasar: V1.2.5 FIX BLOB; kompatibel header B1 atau B4, data B2 atau B5.
  * Kolom boleh digeser selama nama header dan datanya ikut bergerak.
  * Tidak memindahkan/menghapus data maupun foto pada saat pemasangan.
@@ -12864,7 +12864,7 @@ function kgkV2PatientPhotoTable_() {
   if(!sh){
     sh=ss.insertSheet(kgkV2IdSheetLabel_(KGK_PF45_SHEET));
     sh.getRange(1,2).setValue('FOTO PASIEN').setFontSize(15).setFontWeight('bold');
-    sh.getRange(2,2).setValue('KGK PRO V2 \u2014 BASIS DATA KLINIK');
+    sh.getRange(2,2).setValue('KGK Pro Dental \u2014 BASIS DATA KLINIK');
     sh.getRange(3,2).setValue('Nama kolom baris 4 \u00b7 Data baris 5 \u00b7 Kolom A kosong');
     sh.getRange(4,2,1,KGK_PF14_HEADERS.length).setValues([KGK_PF14_HEADERS.map(key=>KGK_PF_ID1_LABELS[key])])
       .setFontWeight('bold').setBackground('#17345c').setFontColor('#ffffff');
@@ -12947,8 +12947,8 @@ function kgkV2GetPatientPhoto(token,patientId) {
 
 ;
 //# PasienService.js
-// KGK PRO V2 V1.6.690 — SIMPAN TURBO CORE: diagnostik tahap simpan dan konfirmasi flush.
-/** KGK PRO V2 V1.6.607 — percepat simpan pasien dan persingkat tunggu kunci. */
+// KGK Pro Dental V1.6.690 — SIMPAN TURBO CORE: diagnostik tahap simpan dan konfirmasi flush.
+/** KGK Pro Dental V1.6.607 — percepat simpan pasien dan persingkat tunggu kunci. */
 /** V1.6.105: pendaftaran booking hari ini dalam kunci yang sama, dengan reservasi ID dan pemulihan tautan. */
 /** V1.6.104: mode uji coba dan penghitung nomor persisten. Membutuhkan TestModeService.gs V1.6.104. */
 /** REGISTRASI PASIEN V1.6.15: bidang pemeriksaan dipindahkan dari master pasien. */
@@ -12960,7 +12960,7 @@ function kgkV2GetPatientPhoto(token,patientId) {
  * Sheet lama B1/B2 tetap dibaca tanpa migrasi otomatis atau pergantian nama.
  * Tidak mengubah ID pasien, isi rekam medis, foto atau akun saat pemasangan.
  */
-/** KGK PRO V2 BAHASA INDONESIA V1.2-ID1 \u2014 PASIEN SERVICE (FULL REPLACE)
+/** KGK Pro Dental BAHASA INDONESIA V1.2-ID1 \u2014 PASIEN SERVICE (FULL REPLACE)
 
  * Fondasi registrasi pasien. Tidak terhubung ke data V1 atau RME.
 
@@ -13388,7 +13388,7 @@ function kgkV2PatientSaveLocked105_(token,data,booking){
 
 /**
 
- * KGK PRO V2.0.8.1 \u2014 PUBLIC SETUP ENTRYPOINT
+ * KGK Pro Dental.0.8.1 \u2014 PUBLIC SETUP ENTRYPOINT
 
  * Dipilih dari daftar Run di Apps Script (tanpa underscore akhir).
 
@@ -13432,7 +13432,7 @@ function kgkV2PatientGenderNormalizeV1614(){
     const correct=rule=>!rule;
     if(!changes.length&&oldRules.every(r=>correct(r[0]))){const result={ok:true,version:'1.6.14',alreadyNormalized:true,convertedCount:0,patientCount,blankCount,note:'Label sudah lengkap dan dropdown tidak terpasang. Tidak membuat cadangan baru.'};console.log(JSON.stringify(result,null,2));return result;}
     const backupFolder=kgkV2StorageFolder_('BACKUP'),databaseFolder=kgkV2StorageFolder_('DATABASE_ACTIVE'),source=DriveApp.getFileById(db.getId()),parents=source.getParents();let parentCount=0,okParent=false;while(parents.hasNext()){parentCount++;if(parents.next().getId()===databaseFolder.getId())okParent=true;}if(parentCount!==1||!okParent)throw new Error('Database bukan pada folder aktif terdaftar.');
-    SpreadsheetApp.flush();const backup=source.makeCopy('KGK PRO V2 - CADANGAN LABEL JENIS KELAMIN - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),backupFolder);backupId=backup.getId();
+    SpreadsheetApp.flush();const backup=source.makeCopy('KGK Pro Dental - CADANGAN LABEL JENIS KELAMIN - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),backupFolder);backupId=backup.getId();
     const copied=SpreadsheetApp.openById(backupId).getSheetByName(sh.getName());if(!copied||kgkPatGenderHash1614_(copied.getRange(1,1,rows,cols).getValues())!==kgkPatGenderHash1614_(matrix)||kgkPatGenderHash1614_(sh.getRange(1,1,rows,cols).getValues())!==kgkPatGenderHash1614_(matrix))throw new Error('Cadangan belum sesuai atau data berubah selama proses. Belum ada label diubah.');
     mutationStarted=true;validationRange.clearDataValidations();for(const change of changes){touched.push(change);change.range.setValue(change.value);}SpreadsheetApp.flush();
     if(kgkPatGenderHash1614_(sh.getRange(1,1,rows,cols).getValues())!==kgkPatGenderHash1614_(expected))throw new Error('Verifikasi label dan data yang dipertahankan gagal.');
@@ -13492,7 +13492,7 @@ function kgkV2PatientSheetDisplayV1615(){
     }
     if(sh.getRange(l.dataRow,2,Math.max(1,sh.getMaxRows()-l.dataRow+1),width-1).getMergedRanges().length)throw new Error('Ada sel data pasien yang digabung. Periksa dahulu.');
     const source=DriveApp.getFileById(db.getId()),folder=kgkV2StorageFolder_('BACKUP'),activeFolder=kgkV2StorageFolder_('DATABASE_ACTIVE'),ps=source.getParents();let count=0,correct=false;while(ps.hasNext()){count++;if(ps.next().getId()===activeFolder.getId())correct=true;}if(count!==1||!correct)throw new Error('Lokasi database aktif tidak sesuai registrasi.');
-    SpreadsheetApp.flush();const copy=source.makeCopy('KGK PRO V2 - CADANGAN TAMPILAN PASIEN - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),folder);backupId=copy.getId();
+    SpreadsheetApp.flush();const copy=source.makeCopy('KGK Pro Dental - CADANGAN TAMPILAN PASIEN - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),folder);backupId=copy.getId();
     const saved=SpreadsheetApp.openById(backupId).getSheetByName(sh.getName());
     if(!saved||kgkPatGenderHash1614_(saved.getRange(1,1,Math.max(4,last),width).getValues())!==kgkPatGenderHash1614_(matrix)||kgkPatGenderHash1614_(sh.getRange(1,1,Math.max(4,last),width).getValues())!==kgkPatGenderHash1614_(matrix))throw new Error('Cadangan belum sesuai atau data berubah. Tidak ada data ditulis.');
     if(!l.map.TAUTAN_FOTO_PASIEN){
@@ -13533,7 +13533,7 @@ function kgkV2KtpOcr803(token,jpegBase64){
   const bytes=Utilities.base64Decode(b64);
   const auth={Authorization:'Bearer '+ScriptApp.getOAuthToken()};
   const batas='kgk803'+Utilities.getUuid().replace(/-/g,'');
-  const meta=JSON.stringify({name:'KGK-SCAN-KTP-SEMENTARA-'+Date.now(),mimeType:'application/vnd.google-apps.document',description:'Berkas sementara Scan KTP KGK PRO V2. Dihapus otomatis setelah dibaca.'});
+  const meta=JSON.stringify({name:'KGK-SCAN-KTP-SEMENTARA-'+Date.now(),mimeType:'application/vnd.google-apps.document',description:'Berkas sementara Scan KTP KGK Pro Dental. Dihapus otomatis setelah dibaca.'});
   const kepala=Utilities.newBlob('--'+batas+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+batas+'\r\nContent-Type: image/jpeg\r\n\r\n').getBytes();
   const ekor=Utilities.newBlob('\r\n--'+batas+'--\r\n').getBytes();
   let id='';
@@ -13577,7 +13577,7 @@ function kgkV2PasienMirip803(token,q){
 
 ;
 //# PatientCardService.js
-/** KGK PRO V2 - KARTU PASIEN DAN TTD PROFIL V1.6.25 - FULL REPLACE.
+/** KGK Pro Dental - KARTU PASIEN DAN TTD PROFIL V1.6.25 - FULL REPLACE.
  * Memerlukan PasienService V1.6.15, DriveMasterService dan PengaturanService.
  * Tidak ada installer/migrasi. Sheet TTD_PROFIL_PASIEN dibuat saat TTD pertama disimpan.
  * TTD profil opsional; bukan bukti persetujuan tindakan atau TTE tersertifikasi.
@@ -13588,7 +13588,7 @@ function kgkPat1620Id_(id){id=String(id||'').trim();if(!/^KGK-\d{5,}$/.test(id))
 function kgkPat1620Patient_(id){if(!kgkV2PasienRead_(kgkV2PasienSheet_()).some(p=>p.id===id))throw new Error('Pasien tidak ditemukan.');}
 function kgkPat1620Table_(create){
   const db=kgkV2PasienDb_();let sh=db.getSheetByName('TTD_PROFIL_PASIEN');
-  if(!sh&&create){sh=db.insertSheet('TTD_PROFIL_PASIEN');sh.getRange(1,2).setValue('TTD PROFIL PASIEN');sh.getRange(2,2).setValue('KGK PRO V2');sh.getRange(3,2).setValue('TTD profil opsional; persetujuan tindakan dicatat terpisah.');sh.getRange(4,2,1,5).setValues([Array.from(KGK_PAT1620_HEADERS)]);sh.getRange('B1:B3').setHorizontalAlignment('left').setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);sh.setFrozenRows(4);sh.setHiddenGridlines(true);}
+  if(!sh&&create){sh=db.insertSheet('TTD_PROFIL_PASIEN');sh.getRange(1,2).setValue('TTD PROFIL PASIEN');sh.getRange(2,2).setValue('KGK Pro Dental');sh.getRange(3,2).setValue('TTD profil opsional; persetujuan tindakan dicatat terpisah.');sh.getRange(4,2,1,5).setValues([Array.from(KGK_PAT1620_HEADERS)]);sh.getRange('B1:B3').setHorizontalAlignment('left').setWrapStrategy(SpreadsheetApp.WrapStrategy.OVERFLOW);sh.setFrozenRows(4);sh.setHiddenGridlines(true);}
   if(!sh)return null;
   const width=Math.max(1,sh.getLastColumn()-1),headers=sh.getRange(4,2,1,width).getDisplayValues()[0],map={};
   headers.forEach((v,i)=>{const h=String(v).trim();if(!h)return;if(map[h])throw new Error('Header TTD profil ganda.');map[h]=i+2;});
@@ -13656,7 +13656,7 @@ function kgkV2PatientRecorderV1637(token){
 
 ;
 //# PatientDashboardService.js
-/** KGK PRO V2 - PATIENT DASHBOARD V1.6.9 - FILE BARU / FULL.
+/** KGK Pro Dental - PATIENT DASHBOARD V1.6.9 - FILE BARU / FULL.
  * Sakelar status pasien; memakai izin pasien.edit dan layout header yang sudah ada.
  * Tidak membuat sheet atau transaksi klinis/pembayaran. Tidak menghapus pasien.
  */
@@ -13686,7 +13686,7 @@ function kgkV2PatientSetStatusV169(token,payload){
 
 ;
 //# PatientRegistrationCleanupService.js
-/** KGK PRO V2 - PASIEN REGISTRASI V1.6.13 - FILE BARU / FULL.
+/** KGK Pro Dental - PASIEN REGISTRASI V1.6.13 - FILE BARU / FULL.
  * Editor pemilik saja. Cadangan seluruh database dibuat sebelum menghapus 8 kolom
  * pemeriksaan dari PASIEN; tidak menghapus baris pasien atau berkas foto.
  */
@@ -13719,7 +13719,7 @@ function kgkV2PatientRegistrationCleanupApplyV1613(){
     if(!p.targets.length){const result={ok:true,version:'1.6.13',alreadyClean:true,removedColumns:0,patientCount:p.patientCount,note:'Kolom pemeriksaan sudah tidak ada. Tidak membuat cadangan baru.'};console.log(JSON.stringify(result,null,2));return result;}
     const backupFolder=kgkV2StorageFolder_('BACKUP'),databaseFolder=kgkV2StorageFolder_('DATABASE_ACTIVE'),source=DriveApp.getFileById(p.db.getId()),parents=source.getParents();let parentCount=0,correct=false;while(parents.hasNext()){parentCount++;if(parents.next().getId()===databaseFolder.getId())correct=true;}if(parentCount!==1||!correct)throw new Error('Database aktif tidak berada pada folder DATABASE_ACTIVE terdaftar.');
     const expected=kgkPatRegHash1613_(p.keep);SpreadsheetApp.flush();
-    const name='KGK PRO V2 - CADANGAN SEBELUM PEMBERSIHAN REGISTRASI - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),backup=source.makeCopy(name,backupFolder);backupId=backup.getId();
+    const name='KGK Pro Dental - CADANGAN SEBELUM PEMBERSIHAN REGISTRASI - '+Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss'),backup=source.makeCopy(name,backupFolder);backupId=backup.getId();
     const copy=SpreadsheetApp.openById(backupId).getSheetByName(p.sh.getName());if(!copy||kgkPatRegHash1613_(copy.getRange(1,1,p.rows,p.cols).getValues())!==kgkPatRegHash1613_(p.sh.getRange(1,1,p.rows,p.cols).getValues()))throw new Error('Verifikasi salinan cadangan gagal. Kolom belum dihapus.');
     const props=PropertiesService.getScriptProperties();props.setProperty(KGK_PAT_REG_CLEAN1613.KEY,JSON.stringify({spreadsheetId:p.db.getId(),backupFileId:backupId,status:'BACKED_UP',at:new Date().toISOString()}));
     const removed=new Set(p.targets.map(t=>t.column-1)),latest=p.sh.getRange(1,1,p.rows,p.cols).getValues().map(r=>r.filter((_,i)=>!removed.has(i)));if(kgkPatRegHash1613_(latest)!==expected)throw new Error('Data berubah selama pembuatan cadangan. Muat ulang sebelum mencoba lagi.');
@@ -14538,7 +14538,7 @@ function kgk706PayrollPeriod_(token,input){
 
 ;
 //# PelaksanaanService.js
-// KGK PRO V2 V1.6.578 | PelaksanaanService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.578 | PelaksanaanService.gs | FULL REPLACE
 // RETRO_VERIFY V1.6.565 tetap dikenali saat membaca jurnal lama.
 
 // Baseline asli V1.6.359 — PelaksanaanService.gs — REPLACE FULL
@@ -14565,7 +14565,7 @@ function kgk359Source_(event,x){return event.data.targetOdontogram||kgk359Target
 
 ;
 //# PelayananService.js
-/** KGK PRO V2 - PELAYANAN & MASTER BIAYA V1.5.38 / FULL REPLACE.
+/** KGK Pro Dental - PELAYANAN & MASTER BIAYA V1.5.38 / FULL REPLACE.
  * Owner-only. Tidak ada installer/migrasi. Jurnal B4/B5 dibuat saat simpan pertama.
  * Append-only revision journal: satu penulisan range per perubahan; retry memakai requestId.
  * Ini master tarif/estimasi biaya, belum terhubung pembayaran, stok atau PDF klinis.
@@ -14940,7 +14940,7 @@ function kgkPelAssetImport1532_(st,codes,update,quoteId){
 
 ;
 //# PelimpahanService.js
-/** KGK PRO V2 V1.6.711.96 — PELIMPAHAN WEWENANG. FILE BARU.
+/** KGK Pro Dental V1.6.711.96 — PELIMPAHAN WEWENANG. FILE BARU.
  * Pemilik menitipkan izin yang sudah ada (Hak Akses) kepada pegawai untuk jangka waktu tertentu.
  * Alur: Pemilik membuat -> pegawai menekan Terima -> izin menyala selama masa berlaku -> mati sendiri saat
  * berakhir, dicabut Pemilik, atau dikembalikan pegawai. Izin bawaan pegawai (yang sudah menyala sebelum
@@ -15247,8 +15247,8 @@ function kgk796Modul_(labels) {
 
 ;
 //# PemakaianBahanService.js
-// KGK PRO V2 V1.6.711.84 | PemakaianBahanService.gs | FULL REPLACE — selisih pemakaian ikut memotong stok Inventori (perlu InventoriService V1.6.711.84)
-// KGK PRO V2 V1.6.421 — PemakaianBahanService.gs — REPLACE FULL
+// KGK Pro Dental V1.6.711.84 | PemakaianBahanService.gs | FULL REPLACE — selisih pemakaian ikut memotong stok Inventori (perlu InventoriService V1.6.711.84)
+// KGK Pro Dental V1.6.421 — PemakaianBahanService.gs — REPLACE FULL
 const KGK418={sheet:'PEMAKAIAN_BAHAN',headers:['ID_REVISI','KUNCI','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256']};
 function kgk418Read_(cx,create){
  const sh=cx.ss.getSheetByName(KGK418.sheet)||(create?cx.ss.insertSheet(KGK418.sheet):null);
@@ -15466,8 +15466,8 @@ function kgkV2BahanTambahanSave421(token,p){
 
 ;
 //# PembelianService.js
-// KGK PRO V2 V1.6.640 | Pembelian, pembayaran pemasok dan integrasi rekening klinik
-/** KGK PRO V2 V1.6.140 — Pembelian, penerimaan sebagian dan retur. Tambahkan sebagai PembelianService.gs.
+// KGK Pro Dental V1.6.640 | Pembelian, pembayaran pemasok dan integrasi rekening klinik
+/** KGK Pro Dental V1.6.140 — Pembelian, penerimaan sebagian dan retur. Tambahkan sebagai PembelianService.gs.
  * Depends on InventoriService.gs V1.6.129 and existing Master Safe.
  * Durable receipt intent + per-line inventory request IDs; retries never duplicate stock.
  */
@@ -15764,7 +15764,7 @@ function kgkBuy791Ttd_(user){
 ;
 //# PengaturanService.js
 /**
- * KGK PRO V2 â€” PENGATURAN IDENTITAS V1.3 â€” CAP DIGITAL / FULL FILE BARU.
+ * KGK Pro Dental â€” PENGATURAN IDENTITAS V1.3 â€” CAP DIGITAL / FULL FILE BARU.
  * Memerlukan Code.gs ID1-P1 dan Index.html P1 dari paket yang sama.
  * Tidak menjalankan installer/migrasi. Membaca dan menambah kunci Indonesia pada
  * PENGATURAN_KLINIK hanya ketika Pemilik menekan Simpan di aplikasi.
@@ -15937,7 +15937,7 @@ function kgkV2SettingsDocumentIdentity_(){
 }
 ;
 //# PenggajianService.js
-// KGK PRO V2 V1.6.694 — Riwayat gaji, pembayaran aktual, dan slip.
+// KGK Pro Dental V1.6.694 — Riwayat gaji, pembayaran aktual, dan slip.
 function kgk694SettingsMeta_(cx) {
   const sheet=kgkV2IdSheet_(cx.ss,'SYS_CONFIG');
   return sheet?kgkV2MsSchema_(sheet,['KEY','VALUE']):null;
@@ -16284,9 +16284,9 @@ function kgkV2SdmPayslip693(token,username,paymentId,size,knownVersion,revision=
 ;
 //# PersetujuanService.js
 // V1.6.578 — gunakan kembali hasil baca versi dokumen dan tanda tangan yang sudah divalidasi.
-// KGK PRO V2 V1.6.568 | PersetujuanService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.568 | PersetujuanService.gs | FULL REPLACE
 
-// KGK PRO V2 V1.6.414 — PersetujuanService.gs — REPLACE FULL
+// KGK Pro Dental V1.6.414 — PersetujuanService.gs — REPLACE FULL
 // Memerlukan KlinisService V338, Master Safe, master pasien/SDM dan Pengaturan yang sudah ada.
 const KGK341={sheet:'PERSETUJUAN_TINDAKAN',headers:['ID_REVISI','ID_DOKUMEN','ID_KUNJUNGAN','ID_PASIEN','REVISI_SEBELUM','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256']};
 function kgk341Meta_(cx,create){let sh=cx.ss.getSheetByName(KGK341.sheet);if(!sh){if(!create)return null;sh=cx.ss.insertSheet(KGK341.sheet);kgkV2MsNewSheet_(sh,KGK341.headers);}const m=kgkV2MsSchema_(sh,KGK341.headers);if(m.headerRow!==4)throw Error('Persetujuan memerlukan header B4 dan data B5.');return m;}
@@ -16652,14 +16652,14 @@ function kgkV2BuatKodeAktivasi(){
   kode='KGK-'+kode.match(/.{1,6}/g).join('-');
   props.setProperty('KGK_V2_ACTIVATION_SECRET',kode);
   CacheService.getScriptCache().remove('kgk-v2-activation-attempts');
-  Logger.log('Kode aktivasi KGK PRO V2 (sekali pakai): '+kode);
+  Logger.log('Kode aktivasi KGK Pro Dental (sekali pakai): '+kode);
   return kode;
 }
 
 ;
 //# PortalBisnisService.js
 /**
- * KGK PRO V2 — SAMBUNGAN PORTAL BISNIS (V1.6.711.146: + Status Infrastruktur & Hubungi Tim KGK)
+ * KGK Pro Dental — SAMBUNGAN PORTAL BISNIS (V1.6.711.145)
  *
  * Menghubungkan aplikasi klinik dengan Portal Bisnis KGK (Supabase).
  *  1. Aktivasi: Pemilik mengetik kode aktivasi. Aplikasi menukarnya dengan ID instalasi + rahasia
@@ -16676,7 +16676,7 @@ function kgkV2BuatKodeAktivasi(){
  * Trigger: kgkPortalLaporHarianOtomatis (dipasang otomatis setelah aktivasi).
  */
 const KGK_PORTAL_V1 = Object.freeze({
-  VERSI_APP:'V1.6.711.147',
+  VERSI_APP:'V1.6.711.145',
   URL:'https://kpduxeprdxwjognwoetm.supabase.co',
   // Kunci publik (publishable). Aman berada di kode; hak akses dibatasi RLS + tanda tangan HMAC.
   KEY:'sb_publishable_tzQvzhoVMP0M0IlsmGdsEg_IRy9MfZB',
@@ -16753,8 +16753,6 @@ function kgkPortalIsiLaporan_(){
     const batas=DriveApp.getStorageLimit();if(batas>0)isi.drive_kuota_mb=Math.round(batas/1048576);
   }catch(_e){}
   try{const n=ScriptApp.getProjectTriggers().length;isi.trigger_total=n;isi.trigger_jalan=n;}catch(_e){}
-  try{const url=ScriptApp.getService().getUrl();if(/^https:\/\/script\.google\.com\//.test(String(url||'')))isi.app_url=String(url).slice(0,220);}catch(_e){}
-  try{const kp=kgkPortalKapasitas_();if(kp){isi.db_sel_terpakai=kp.sel;isi.db_sel_persen=kp.persen;isi.db_sheet=kp.sheet;if(kp.file_mb!=null)isi.db_file_mb=kp.file_mb;isi.props_kb=kp.props_kb;}}catch(_e){}
   try{
     const last=JSON.parse(kgkPortalProps_().getProperty('KGK_V2_BACKUP_LAST')||'null');
     if(last&&last.status){
@@ -16799,17 +16797,7 @@ function kgkPortalStatusPublik_(){
   let jadwal=false;try{jadwal=ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()===KGK_PORTAL_V1.HANDLER;});}catch(_e){}
   return {ok:true,aktif:!!ins,instalasi:ins?ins.id:'',klinik:st.klinik||'',paket:st.paket||'',status_lisensi:st.status_lisensi||'',
     aktif_sampai:st.aktif_sampai||null,lapor_terakhir:st.lapor_terakhir||'',lapor_galat:st.lapor_galat||'',jadwal:jadwal,
-    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP,wa_kgk:kgkPortalWaKgk_()};
-}
-
-/** Nomor WhatsApp Tim KGK dari Portal › Website & Toko (publik). Disimpan 6 jam; gagal = kosong, tidak mengganggu aplikasi. */
-function kgkPortalWaKgk_(){
-  const cache=CacheService.getScriptCache(),kunci='kgkportalwa:v1';
-  try{const lama=cache.get(kunci);if(lama!=null)return lama==='-'?'':lama;}catch(_e){}
-  let wa='';
-  try{const r=kgkPortalRpc_('toko_publik',{})||{};wa=String((r.toko&&r.toko.whatsapp)||'').replace(/[^0-9]/g,'');if(!/^[0-9]{8,15}$/.test(wa))wa='';}catch(_e){wa='';}
-  try{cache.put(kunci,wa||'-',wa?21600:1800);}catch(_e){}
-  return wa;
+    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP};
 }
 
 function kgkV2PortalStatus(token){
@@ -16927,74 +16915,6 @@ function kgkV2PortalMasukBantuan(tokenBantuan){
 function kgkPortalCatatAksiBantuan_(aksi,objek){
   if(!kgkPortalBantuanAktif_())return;
   try{kgkPortalBertanda_('catat_aksi_bantuan',{aksi:String(aksi||'').slice(0,200),objek:String(objek||'').slice(0,120)});}catch(_e){}
-}
-
-/* ===================== V1.6.711.146 · Status Infrastruktur ===================== */
-
-/** Kapasitas database Google Sheets klinik (baca-saja). Batas Google: 10 juta sel per spreadsheet, 500 KB Script Properties. */
-function kgkPortalKapasitas_(){
-  const cfg=kgkPortalKonfigKlinik_();
-  const ss=SpreadsheetApp.openById(cfg.spreadsheetId),sheets=ss.getSheets();
-  let sel=0;sheets.forEach(function(sh){sel+=sh.getMaxRows()*sh.getMaxColumns();});
-  let fileMb=null;try{fileMb=Math.round(DriveApp.getFileById(cfg.spreadsheetId).getSize()/1048576);}catch(_e){}
-  let byteProp=0;try{const semua=kgkPortalProps_().getProperties();Object.keys(semua).forEach(function(k){byteProp+=k.length+String(semua[k]).length;});}catch(_e){}
-  return {sel:sel,persen:Math.round(sel/10000000*1000)/10,sheet:sheets.length,file_mb:fileMb,props_kb:Math.round(byteProp/1024)};
-}
-
-/** Panel Status Infrastruktur untuk Pemilik. Hasil disimpan 10 menit supaya menu tetap cepat. */
-function kgkV2PortalInfra(token,segarkan){
-  kgkV2RequireOwner_(token);
-  const cache=CacheService.getScriptCache(),kunci='kgkportalinfra:v1';
-  if(!segarkan){const lama=cache.get(kunci);if(lama){try{return JSON.parse(lama);}catch(_e){}}}
-  const r={ok:true,diperiksa:new Date().toISOString(),versi:KGK_PORTAL_V1.VERSI_APP};
-  try{r.database=kgkPortalKapasitas_();}catch(err){r.database={galat:String(err&&err.message||err).slice(0,160)};}
-  try{const pakai=DriveApp.getStorageUsed(),batas=DriveApp.getStorageLimit();r.drive={terpakai_mb:Math.round(pakai/1048576),kuota_mb:batas>0?Math.round(batas/1048576):null};}catch(_e){r.drive=null;}
-  try{r.email_sisa=MailApp.getRemainingDailyQuota();}catch(_e){r.email_sisa=null;}
-  try{r.trigger_total=ScriptApp.getProjectTriggers().length;}catch(_e){r.trigger_total=null;}
-  try{const last=JSON.parse(kgkPortalProps_().getProperty('KGK_V2_BACKUP_LAST')||'null');r.cadangan=last&&last.status?{status:String(last.status),pada:String(last.at||'')}:null;}catch(_e){r.cadangan=null;}
-  const st=kgkPortalJson_(KGK_PORTAL_V1.PROP_STATUS)||{};r.lapor_terakhir=st.lapor_terakhir||'';r.portal_aktif=!!kgkPortalInstalasi_();
-  try{cache.put(kunci,JSON.stringify(r),600);}catch(_e){}
-  return r;
-}
-
-/* ===================== V1.6.711.146 · Hubungi Tim KGK (tiket) ===================== */
-
-const KGK_TIKET_KATEGORI=['AKUN','DATA','KASIR','CETAK','CADANGAN','LISENSI','SARAN','LAINNYA'];
-
-function kgkPortalTiketPemilik_(token){
-  const u=kgkV2RequireOwner_(token);
-  if(u.bantuan)throw new Error('Pesan ke Tim KGK dikirim oleh Pemilik klinik, bukan dari sesi Akses Bantuan.');
-  if(!kgkPortalInstalasi_())throw new Error('Aktifkan dulu aplikasi ke Portal Bisnis di kartu Lisensi supaya bisa menghubungi Tim KGK.');
-  return u;
-}
-
-/** Daftar tiket klinik ini. bacaId (opsional) menandai balasan tiket itu sudah dibaca. */
-function kgkV2PortalTiketDaftar(token,bacaId){
-  kgkPortalTiketPemilik_(token);
-  const isi={};if(bacaId&&/^[0-9a-f-]{36}$/i.test(String(bacaId)))isi.baca=String(bacaId);
-  const r=kgkPortalBertanda_('daftar_tiket',isi);
-  return {ok:true,items:Array.isArray(r)?r:[]};
-}
-
-/** Kirim tiket baru (judul, kategori, isi) atau balas tiket (tiket, isi). selesai:true menutup tiket. */
-function kgkV2PortalTiketKirim(token,p){
-  const u=kgkPortalTiketPemilik_(token);
-  p=p||{};
-  const isi=String(p.isi||'').trim().slice(0,2000),tiket=String(p.tiket||'');
-  const kirim={isi:isi,oleh:String(u.name||u.username||'Pemilik klinik').slice(0,120)};
-  if(tiket){
-    if(!/^[0-9a-f-]{36}$/i.test(tiket))return {ok:false,message:'Tiket tidak dikenal.'};
-    kirim.tiket=tiket;if(p.selesai===true)kirim.selesai=true;
-    if(!isi&&!kirim.selesai)return {ok:false,message:'Tulis pesan lebih dulu.'};
-  }else{
-    const judul=String(p.judul||'').trim().slice(0,120),kat=String(p.kategori||'LAINNYA').toUpperCase();
-    if(judul.length<3)return {ok:false,message:'Tulis judul kendala (minimal 3 huruf).'};
-    if(isi.length<5)return {ok:false,message:'Ceritakan kendalanya (minimal 5 huruf).'};
-    kirim.judul=judul;kirim.kategori=KGK_TIKET_KATEGORI.indexOf(kat)>=0?kat:'LAINNYA';
-  }
-  const r=kgkPortalBertanda_('kirim_tiket',kirim)||{};
-  try{kgkV2Audit_(u,tiket?'TIKET_DIBALAS_KLINIK':'TIKET_DIKIRIM',String(r.nomor||''),{});}catch(_a){}
-  return {ok:true,tiket:r,message:tiket?(kirim.selesai?'Tiket ditutup.':'Pesan terkirim ke Tim KGK.'):'Tiket '+(r.nomor||'')+' terkirim. Balasan Tim KGK muncul di sini.'};
 }
 
 ;
@@ -17313,7 +17233,7 @@ function kgkV2UnggahDokumenSaya704(token,input) {
 ;
 //# PraktikService.js
 
-/** KGK PRO V2 V1.6.188 — Jadwal Praktik, penempatan harian ruangan dan tim.
+/** KGK Pro Dental V1.6.188 — Jadwal Praktik, penempatan harian ruangan dan tim.
  * File BARU PraktikService.gs; membutuhkan JadwalService.gs V1.6.188.
  * Jadwal kerja tetap JADWAL_KERJA. Penempatan dicatat append-only B4/B5.
  * Penempatan adalah rencana tim, bukan bukti pelaksanaan klinis.
@@ -17385,7 +17305,7 @@ function kgk736UnitUsed_(v,id){
 
 ;
 //# RekamMedisService.js
-// KGK PRO V2 V1.6.595 | RekamMedisService.gs
+// KGK Pro Dental V1.6.595 | RekamMedisService.gs
 // Tampilan baca saja. Otorisasi klinis mengikuti kgk149User_.
 function kgk585Group_(events) {
   const grouped=new Map();
@@ -18011,11 +17931,11 @@ function kgk707Finance_(token,action,input={}){
 //# ResepKunjunganService.js
 // V1.6.585 — Pencatatan resep per kunjungan memakai pembacaan jurnal bersama.
 // V1.6.582 — Gunakan hasil pembacaan penyerahan yang sama selama penguncian transaksi.
-// KGK PRO V2 V1.6.566 | ResepKunjunganService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.566 | ResepKunjunganService.gs | FULL REPLACE
 // V1.6.481 — Siapkan obat, catat pembayaran, lalu serahkan.
 // V1.6.476 — Hitungan resep menunggu untuk badge Farmasi.
 // V1.6.475 — Harga jual per satuan pada katalog resep.
-// KGK PRO V2 V1.6.473 — ResepKunjunganService.gs
+// KGK Pro Dental V1.6.473 — ResepKunjunganService.gs
 const KGK424 = {
   sheet: 'RESEP_KUNJUNGAN',
   headers: ['ID_REVISI','ID_KUNJUNGAN','DATA_JSON','PETUGAS','WAKTU','ID_PERMINTAAN','HASH_PERMINTAAN','SHA256']
@@ -19068,9 +18988,9 @@ function kgk473CancelHandover_(token,p) {
 
 ;
 //# RetrospektifDokumenService.js
-// KGK PRO V2 V1.6.566 | RetrospektifDokumenService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.566 | RetrospektifDokumenService.gs | FULL REPLACE
 /**
- * KGK PRO V2 V1.6.557 — DOKUMENTASI PENDUKUNG RETROSPEKTIF + KAITAN RENCANA
+ * KGK Pro Dental V1.6.557 — DOKUMENTASI PENDUKUNG RETROSPEKTIF + KAITAN RENCANA
  * BERKAS BARU: RetrospektifDokumenService.gs (tidak menimpa PersetujuanService/Farmasi/FotoService asli).
  * Menyimpan draf catatan bukti persetujuan, foto lama, dan riwayat resep pada ID kunjungan yang sama.
  * BUKAN penerbitan persetujuan, resep, transaksi, penyerahan obat, atau finalisasi klinis.
@@ -19260,8 +19180,8 @@ function kgkV2RetroPhotoGet555(token,p){
 
 ;
 //# RingkasanTagihanService.js
-// KGK PRO V2 V1.6.581 | RingkasanTagihanService.gs | FULL REPLACE
-// KGK PRO V2 V1.6.480 — RingkasanTagihanService.gs
+// KGK Pro Dental V1.6.581 | RingkasanTagihanService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.480 — RingkasanTagihanService.gs
 // Baca sumber biaya per kunjungan untuk pratinjau tagihan.
 function kgkV2RingkasanTagihanGet463(token, p) {
   if (!p || typeof p.visitId !== 'string' || !p.visitId || p.visitId.length > 100) {
@@ -19405,10 +19325,10 @@ function kgk581RingkasanTagihan_(token,x,checkout=null) {
 
 ;
 //# SDMPengelolaanService.js
-// KGK PRO V2 V1.6.692 — SIMPAN GAJI TURBO | OPTIMASI PEMBACAAN REVISI
-// KGK PRO V2 V1.6.689.3 — SDM MANAGEMENT | SIMPAN GAJI & DIAGNOSTIK | FULL REPLACE
-// KGK PRO V2 V1.6.390 — Heartbeat/logout status memakai kunci terpisah. FULL REPLACE.
-/** KGK PRO V2 \u2014 PENGELOLAAN PEGAWAI V1.6 \u2014 FILE BARU / FULL.
+// KGK Pro Dental V1.6.692 — SIMPAN GAJI TURBO | OPTIMASI PEMBACAAN REVISI
+// KGK Pro Dental V1.6.689.3 — SDM MANAGEMENT | SIMPAN GAJI & DIAGNOSTIK | FULL REPLACE
+// KGK Pro Dental V1.6.390 — Heartbeat/logout status memakai kunci terpisah. FULL REPLACE.
+/** KGK Pro Dental \u2014 PENGELOLAAN PEGAWAI V1.6 \u2014 FILE BARU / FULL.
  * Memerlukan Code.gs SDM V1.6, SDMService V1.6, DriveMasterService V2.1.
  * Semua endpoint hanya Pemilik. Data gaji/dokumen disimpan di sheet B4/B5.
  * X mengarsipkan, bukan menghapus identitas atau riwayat. Berkas tetap privat.
@@ -19737,7 +19657,7 @@ function kgkPresenceLockVersion390_(){return 390;}
 ;
 //# SDMService.js
 /**
- * KGK PRO V2 \u2014 SDM SERVICE V1.6.4 \u2014 FILE BARU / FULL.
+ * KGK Pro Dental \u2014 SDM SERVICE V1.6.4 \u2014 FILE BARU / FULL.
  * Memerlukan Code.gs ID1-P1 dan DriveMasterService V2.1 yang sudah terpasang.
  * Peran tugas tidak mengubah role autentikasi atau hak akses akun.
  * Kolom baru ditambahkan di ujung PROFIL_PEGAWAI HANYA ketika Simpan.
@@ -19959,7 +19879,7 @@ function kgkV2SdmGetPhotoV1433(token,username){
 
 ;
 //# SOPService.js
-/** KGK PRO V2 — SOP V1.6.55 — REPLACE FULL: SOPService.gs
+/** KGK Pro Dental — SOP V1.6.55 — REPLACE FULL: SOPService.gs
  * Paket draf pendamping, bukan dokumen pemerintah dan bukan jaminan akreditasi.
  * Baca awal tanpa membuat sheet/folder. Semua endpoint hanya Pemilik.
  * Kop dibaca dari pengaturan tersimpan. Tidak mengubah Code.gs/pasien/ICD.
@@ -20034,7 +19954,7 @@ function kgkSop1646Name_(token,user){if(typeof kgkV2PatientRecorderV1637==='func
  * Tidak menjalankan sinkronisasi, membuat trigger atau cadangan saat pemasangan kode.
  */
 /**
- * KGK PRO V2 — GAYA SHEET V1.1-ID1 — BAHASA INDONESIA — FULL REPLACE
+ * KGK Pro Dental — GAYA SHEET V1.1-ID1 — BAHASA INDONESIA — FULL REPLACE
  * Checkpoint aplikasi: MASTER SAFE V2.3; TIDAK mengganti Code.gs.
  * REPLACE seluruh isi file Apps Script yang sudah ada: SheetStyleMaster.gs
  *
@@ -20134,17 +20054,17 @@ function kgkV2SheetStyleInspectV1_(sh){
 
 function kgkV2SheetStyleClinicNameV1_(ss){
   // Alias nama tab dan header ditangani Code.gs; nilainya tetap nama klinik asli.
-  const sh=kgkV2IdSheet_(ss,'SYS_CONFIG');if(!sh)return 'KGK PRO V2';
+  const sh=kgkV2IdSheet_(ss,'SYS_CONFIG');if(!sh)return 'KGK Pro Dental';
   const info=kgkV2SheetStyleInspectV1_(sh);
-  if(!info.ok||info.isNewBlank)return 'KGK PRO V2';
+  if(!info.ok||info.isNewBlank)return 'KGK Pro Dental';
   const meta=kgkV2MsSchema_(sh,['KEY','VALUE']);
   // Pertahankan batas 1.000 baris pada pembacaan konfigurasi gaya sheet.
   const n=Math.min(Math.max(0,sh.getLastRow()-meta.dataRow+1),1000);
-  if(!n)return 'KGK PRO V2';
+  if(!n)return 'KGK Pro Dental';
   const rows=sh.getRange(meta.dataRow,2,n,meta.lastCol-1).getDisplayValues();
   const keyPos=meta.columns.KEY-2,valuePos=meta.columns.VALUE-2;
   const found=rows.find(row=>String(kgkV2IdEnum_(String(row[keyPos]||'').trim().toUpperCase(),KGK_V2_ID1.KEYS.SYS_CONFIG,false))==='CLINIC_NAME');
-  return String(found&&found[valuePos]||'KGK PRO V2').trim().slice(0,90);
+  return String(found&&found[valuePos]||'KGK Pro Dental').trim().slice(0,90);
 }
 
 function kgkV2SheetStyleAuditV1(){
@@ -20295,7 +20215,7 @@ function kgkV2SheetStyleCreateBackupV1_(cx){
   }
   const folder=kgkV2StorageFolder_('BACKUP');
   const now=Utilities.formatDate(new Date(),'Asia/Jakarta','yyyyMMdd_HHmmss');
-  const name='KGK PRO V2 — CADANGAN SEBELUM GAYA SHEET V1 — '+now;
+  const name='KGK Pro Dental — CADANGAN SEBELUM GAYA SHEET V1 — '+now;
   const file=DriveApp.getFileById(cx.cfg.spreadsheetId).makeCopy(name,folder);
   props.setProperty(key,file.getId());
   return {fileId:file.getId(),reused:false};
@@ -20387,7 +20307,7 @@ function kgkV2SheetStyleApplyNewV1_(sheet){
 
 ;
 //# SkpLogbookService.js
-// KGK PRO V2 V1.6.701 | SkpLogbookService.gs | BERKAS BARU
+// KGK Pro Dental V1.6.701 | SkpLogbookService.gs | BERKAS BARU
 /**
  * Logbook SKP SATUSEHAT · Ranah Pelayanan (Bukti Pelayanan Keprofesian).
  *
@@ -20762,7 +20682,7 @@ function kgk695SlipModel_(entry,size,number,audit,assets,state={}) {
     approval:[district,day].filter(Boolean).join(', '),signer,recipient:p.employee,staffCode,
     receiptPending:!receipt,
     signerJob:signer.trim().toLowerCase()===role.toLowerCase()?'':role,
-    footer:[number,'KGK PRO V2','Format '+KGK695_FORMAT,'Dokumen Rahasia',receipt?'Bukti penerimaan':'Slip gaji'].join('  |  '),
+    footer:[number,'KGK Pro Dental','Format '+KGK695_FORMAT,'Dokumen Rahasia',receipt?'Bukti penerimaan':'Slip gaji'].join('  |  '),
     ...assets};
 }
 
@@ -21182,8 +21102,8 @@ function kgk709DocumentStyle_(){
 
 ;
 //# StatusPelayananService.js
-// KGK PRO V2 V1.6.582 | StatusPelayananService.gs | FULL REPLACE
-// KGK PRO V2 V1.6.480 — StatusPelayananService.gs
+// KGK Pro Dental V1.6.582 | StatusPelayananService.gs | FULL REPLACE
+// KGK Pro Dental V1.6.480 — StatusPelayananService.gs
 // Finalisasi catatan klinis melalui jurnal Kunjungan.
 function kgkV2StatusPelayananGet477(token, p) {
   const x = kgk355Context_(token, p);
@@ -21344,7 +21264,7 @@ function kgkTampilkanAuditSheet() {
 ;
 //# TemaKlinikService.js
 
-/** KGK PRO V2 V1.6.143 — Tema klinik bersama. File baru TemaKlinikService.gs.
+/** KGK Pro Dental V1.6.143 — Tema klinik bersama. File baru TemaKlinikService.gs.
  * Menggunakan sesi dan Master Safe yang sudah ada. Tidak menjalankan installer.
  * Endpoint publik hanya mengembalikan tema dan revisi, tanpa data pasien/akun.
  */
@@ -21357,8 +21277,8 @@ function kgkV2ClinicAppearanceSave143(token,p){const u=kgkV2Session_(token);if(!
 
 ;
 //# TestModeService.js
-// KGK PRO V2 V1.6.690 — SIMPAN TURBO CORE: state mode tanpa pembukaan Spreadsheet berulang.
-/** KGK PRO V2 V1.6.104 — mode uji coba dan pembersihan baris spreadsheet.
+// KGK Pro Dental V1.6.690 — SIMPAN TURBO CORE: state mode tanpa pembukaan Spreadsheet berulang.
+/** KGK Pro Dental V1.6.104 — mode uji coba dan pembersihan baris spreadsheet.
  * File BARU: TestModeService.gs. Tidak menjalankan instalasi, aktivasi mode atau penghapusan saat dipasang.
  * Operasi hanya Pemilik, dengan pratinjau bertiket, konfirmasi ketik, kunci skrip dan salinan cadangan privat.
  * Berkas foto/PDF di Drive tidak dihapus. Akun, konfigurasi, master, SOP dan jadwal dipertahankan.
@@ -21419,7 +21339,7 @@ function kgkV2TestModeExecute104(token,p){kgkV2RequireOwner_(token);const ticket
 ;
 //# WebAppDiagnosticService.js
 /**
- * KGK PRO V2 - PEMERIKSAAN WEB APP CHECK-WEB-1 - FILE BARU / FULL TXT
+ * KGK Pro Dental - PEMERIKSAAN WEB APP CHECK-WEB-1 - FILE BARU / FULL TXT
  *
  * CARA PASANG:
  * 1. Apps Script proyek V2 > tambah file Script: WebAppDiagnosticService.
