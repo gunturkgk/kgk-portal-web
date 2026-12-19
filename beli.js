@@ -127,8 +127,42 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-bayar]'); if (!t) return;
   document.querySelectorAll('[data-bayar]').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
   document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.bayar));
+  if (BAYAR) { BAYAR.metode = { qris: 'QRIS', ew: 'EWALLET', bank: 'TRANSFER' }[t.dataset.bayar]; if (!DEMO) rpc('pilih_metode', { p_nomor: BAYAR.nomor, p_whatsapp: BAYAR.wa, p_metode: BAYAR.metode }).catch(() => {}); }
 });
+// V1.7.12: unggah bukti bayar (dikecilkan di browser, maks ±1600 px JPEG).
+async function kecilkanFoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = gagal; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [0.82, 0.7, 0.55, 0.4]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 1900000) return d; }
+    throw new Error('Foto terlalu besar.');
+  } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener('change', async (e) => {
+  if (!e.target.matches('#bBukti input[type=file]')) return;
+  const f = e.target.files[0], fm = e.target.closest('form'), pv = fm.querySelector('[data-bukti-pratinjau]'), lb = fm.querySelector('[data-bukti-label]');
+  if (!f) return;
+  try { fm._foto = await kecilkanFoto(f); pv.src = fm._foto; pv.hidden = false; lb.textContent = '✓ ' + f.name + ' · ketuk untuk ganti'; fm.querySelector('[data-bukti-info]').textContent = ''; }
+  catch { fm._foto = null; pv.hidden = true; lb.textContent = '📷 Pilih foto bukti bayar'; fm.querySelector('[data-bukti-info]').textContent = 'Foto tidak terbaca. Coba foto lain.'; }
+});
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'bBukti') return;
+  e.preventDefault();
+  const fm = e.target, info = fm.querySelector('[data-bukti-info]'), tb = fm.querySelector('button[type=submit]');
+  if (!fm._foto) { info.textContent = 'Pilih foto bukti bayar dulu.'; return; }
+  tb.disabled = true; info.textContent = 'Mengirim bukti…';
+  try {
+    const r = DEMO ? { ok: true } : await rpc('kirim_bukti', { p_nomor: BAYAR.nomor, p_whatsapp: BAYAR.wa, p_metode: BAYAR.metode, p_gambar: fm._foto });
+    if (!r || !r.ok) throw new Error((r && r.pesan) || 'Bukti belum terkirim.');
+    fm.innerHTML = '<div class="b-bukti-ok">✓ Bukti bayar diterima. Kami cek mutasinya, lalu kode aktivasi dikirim ke email Anda.</div>';
+  } catch (er) { info.textContent = er.message + ' Coba lagi atau kirim lewat WhatsApp.'; tb.disabled = false; }
+});
+let BAYAR = null;
 function gambarSukses(r, f) {
+  BAYAR = { nomor: r.nomor, wa: f.wa, metode: null };
   const p = T.paket.find((x) => x.kode === f.paket) || {};
   const teks = `Halo, saya sudah memesan KGK Pro Dokter Gigi.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\n${r.diskon_rp ? 'Voucher: ' + r.voucher + ' (-' + rp(r.diskon_rp) + ')\n' : ''}Total: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
   const nominal = String(r.harga_rp), salinNom = `<button class="b-salin" type="button" data-salin="${esc(nominal)}">Salin nominal</button>`;
@@ -141,15 +175,19 @@ function gambarSukses(r, f) {
       <div class="b-nominal"><span>Nominal transfer</span><b>${rp(r.harga_rp)}</b>${salinNom}</div></div>`]);
   if (T.bank && T.rekening) metode.push(['bank', 'Bank', `<div class="b-rek"><span>Bank</span><b>${esc(T.bank)}</b><i></i><span>No. rekening</span><b>${esc(T.rekening)}</b><button class="b-salin" type="button" data-salin="${esc(String(T.rekening).replace(/[^0-9]/g, ''))}">Salin</button><span>Atas nama</span><b>${esc(T.atas_nama)}</b><i></i>
       <div class="b-nominal"><span>Nominal transfer</span><b>${rp(r.harga_rp)}</b>${salinNom}</div></div>`]);
+  BAYAR.metode = { qris: 'QRIS', ew: 'EWALLET', bank: 'TRANSFER' }[metode[0] && metode[0][0]] || null;
   const tab = metode.length > 1 ? `<div class="b-tab-bayar" role="tablist">${metode.map(([k, n], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-bayar="${k}">${n}</button>`).join('')}</div>` : '';
   $('#bPesanIsi').innerHTML = `<div class="b-kotak b-bayar"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
     <p class="b-redup">Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}</p>
     <div class="b-total"><div><span>Total bayar</span><b>${rp(r.harga_rp)}</b></div>${salinNom}</div>
     ${metode.length ? `<p class="b-langkah">Pilih cara bayar:</p>${tab}${metode.map(([k, , isi], i) => `<div class="b-panel-bayar" data-panel="${k}"${i ? ' hidden' : ''}>${isi}</div>`).join('')}` : ''}
     <p class="b-redup b-kecil">Bayar tepat ${rp(r.harga_rp)}. Biaya admin dari aplikasi bank/e-wallet pembayar (jika ada) ditanggung pembayar.</p>
+    <form class="b-bukti" id="bBukti"><b>Sudah bayar? Kirim bukti bayar</b><small>Foto atau screenshot bukti transfer. Bukti tersimpan di sistem kami, jadi tidak hilang walau chat WhatsApp terhapus.</small>
+      <label class="b-bukti-zona"><input type="file" name="foto" accept="image/*" required><span data-bukti-label>📷 Pilih foto bukti bayar</span><img data-bukti-pratinjau alt="" hidden></label>
+      <button class="b-btn b-btn-utama" type="submit">Kirim bukti bayar</button><p class="b-bukti-info" data-bukti-info aria-live="polite"></p></form>
     ${T.catatan ? `<p class="b-redup">${esc(T.catatan)}</p>` : ''}
-    <p class="b-redup">Setelah membayar, kirim bukti lewat WhatsApp. Kode aktivasi dikirim setelah pembayaran dicek.</p>
-    <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Kirim bukti lewat WhatsApp</a></div></div>`;
+    <p class="b-redup">Kode aktivasi dikirim ke email <b>${esc(f.email)}</b> setelah pembayaran dicek. Bisa juga konfirmasi lewat WhatsApp.</p>
+    <div class="b-aksi"><a class="b-btn b-btn-hijau" href="${esc(waLink(T.whatsapp, teks))}" target="_blank" rel="noopener">Konfirmasi lewat WhatsApp</a></div></div>`;
   if (T.qris) siapkanQrisNominal(r);
   $('#pesan').scrollIntoView({ block: 'start' });
 }

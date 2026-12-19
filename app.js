@@ -225,7 +225,8 @@ async function muat() {
   if (pemilik()) { const t = await sb.rpc('admin_daftar_tim'); if (t.error) throw t.error; tim = t.data || []; }
   const tk = await sb.rpc('admin_toko');
   const tt = await sb.rpc('admin_tiket');
-  S = { toko: tk.error ? null : tk.data, klinik: k.data, pesanan: p.data, kode: c.data, bantuan: b.data, audit: [], infra: infra.data, latensi, tim, tiket: tt.error ? [] : tt.data || [], tiketSiap: !tt.error };
+  const bk = await sb.rpc('admin_bukti_ringkas');
+  S = { toko: tk.error ? null : tk.data, klinik: k.data, pesanan: p.data, kode: c.data, bantuan: b.data, audit: [], infra: infra.data, latensi, tim, tiket: tt.error ? [] : tt.data || [], tiketSiap: !tt.error, bukti: bk.error ? {} : bk.data || {} };
 }
 
 // ---------------------------------------------------------------- turunan
@@ -346,6 +347,27 @@ async function halDetail(id) {
     `<div class="grid-2"><div style="display:flex;flex-direction:column;gap:14px">${kartu('pin', 'Lokasi', lokasi)}${kartu('server', 'Data instalasi & kuota', data)}</div>${kartu('jam', 'Riwayat', riwayat)}</div>`;
 }
 
+// V1.7.12: tampilkan bukti bayar dari website pada Cek Pembayaran.
+async function muatBukti() {
+  const el = document.querySelector('[data-bukti-pesanan]'); if (!el || el.dataset.dimuat) return;
+  el.dataset.dimuat = '1';
+  if (!(S.bukti || {})[el.dataset.buktiPesanan]) return;
+  let d = [];
+  if (DEMO) d = [];
+  else { const r = await sb.rpc('admin_bukti', { p_pesanan: el.dataset.buktiPesanan }); if (r.error) { el.innerHTML = '<small class="redup">Bukti bayar belum bisa dimuat.</small>'; return; } d = r.data || []; }
+  const nm = { QRIS: 'QRIS', EWALLET: 'E-wallet', TRANSFER: 'Transfer bank' };
+  el.innerHTML = d.length ? `<b class="bukti-judul">${ik('gambar')}Bukti bayar dari pembeli (${d.length})</b><div class="bukti-daftar">${d.map((b) => `<a href="${esc(b.gambar)}" target="_blank" rel="noopener" data-bukti-buka><img src="${esc(b.gambar)}" alt="Bukti bayar"><small>${tglJam(b.dibuat_pada)}${b.metode ? ' · ' + nm[b.metode] : ''}</small></a>`).join('')}</div>` : '<small class="redup">Belum ada bukti bayar.</small>';
+}
+new MutationObserver(() => muatBukti()).observe(document.getElementById('isi'), { childList: true, subtree: true });
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-bukti-buka]'); if (!a) return;
+  e.preventDefault();
+  const d = document.createElement('dialog'); d.className = 'tanya bukti-dialog';
+  d.innerHTML = `<div class="tanya-kepala">${ik('gambar')}<h2>Bukti bayar</h2><button type="button" class="tutup-x" data-tutup-dialog aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="bukti-besar"><img src="${esc(a.getAttribute('href'))}" alt="Bukti bayar"></div>`;
+  document.body.appendChild(d); d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-tutup-dialog]')) d.close(); });
+  d.showModal();
+});
 // V1.7.8: halaman Pesanan memakai tab.
 let PESAN_TAB = null;
 function tabPesanan(daftar, aktif) {
@@ -425,11 +447,11 @@ document.addEventListener('click', async (e) => {
 function halPesanan() {
   const baru = S.pesanan.filter((p) => p.status === 'BARU');
   const p = baru[0];
-  const formLunas = p ? `<div class="isi-kartu cek-kepala"><small class="cek-nomor">${esc(p.nomor)} · masuk ${relatif(p.dibuat_pada)}</small><div class="cek-nama">${esc(p.nama_klinik)}</div><div class="cek-kontak"><span>${esc(p.nama_pemilik)}</span>${p.kota ? `<span>${esc(p.kota)}</span>` : ''}<span>${esc(p.whatsapp)}</span><span>${esc(p.email)}</span></div><div class="cek-harga"><b>${rp(p.harga_rp)}</b><span class="cek-paket">${esc(namaProduk(p.produk))}<small>${esc(jenisLisensi(p.paket, p.periode))}</small></span>${p.voucher ? `<span class="chip hijau">Voucher ${esc(p.voucher)} · −${rp(p.diskon_rp)}</span>` : ''}</div></div>
-    <form class="isi-kartu" id="formLunas" data-id="${esc(p.id)}" data-klinik="${esc(p.klinik_id || '')}"><div class="form"><label class="isian">Jumlah diterima<input name="jumlah" inputmode="numeric" required value="${p.harga_rp}"></label><label class="isian">Metode<select name="metode"><option value="TRANSFER">Transfer bank</option><option value="QRIS">QRIS</option><option value="TUNAI">Tunai</option></select></label><label class="isian">Ref. mutasi<input name="ref" maxlength="120" placeholder="mis. BCA 1712 0931"></label></div>
+  const formLunas = p ? `<div class="isi-kartu cek-kepala"><small class="cek-nomor">${esc(p.nomor)} · masuk ${relatif(p.dibuat_pada)}</small><div class="cek-nama">${esc(p.nama_klinik)}</div><div class="cek-kontak"><span>${esc(p.nama_pemilik)}</span>${p.kota ? `<span>${esc(p.kota)}</span>` : ''}<span>${esc(p.whatsapp)}</span><span>${esc(p.email)}</span></div><div class="cek-harga"><b>${rp(p.harga_rp)}</b><span class="cek-paket">${esc(namaProduk(p.produk))}<small>${esc(jenisLisensi(p.paket, p.periode))}</small></span>${p.voucher ? `<span class="chip hijau">Voucher ${esc(p.voucher)} · −${rp(p.diskon_rp)}</span>` : ''}</div><div class="bukti-area" data-bukti-pesanan="${esc(p.id)}">${(S.bukti || {})[p.id] ? '<small class="redup">Memuat bukti bayar…</small>' : '<small class="redup">Belum ada bukti bayar dari website. Cek WhatsApp bila pembeli mengirim lewat sana.</small>'}</div></div>
+    <form class="isi-kartu" id="formLunas" data-id="${esc(p.id)}" data-klinik="${esc(p.klinik_id || '')}"><div class="form"><label class="isian">Jumlah diterima<input name="jumlah" inputmode="numeric" required value="${p.harga_rp}"></label><label class="isian">Metode${p.metode_dipilih ? ' <small class="redup">(pilihan pembeli)</small>' : ''}<select name="metode">${[['TRANSFER', 'Transfer bank'], ['QRIS', 'QRIS'], ['EWALLET', 'E-wallet (DANA, GoPay, dll.)'], ['TUNAI', 'Tunai']].map(([v, l]) => `<option value="${v}"${p.metode_dipilih === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label class="isian">Ref. mutasi<input name="ref" maxlength="120" placeholder="mis. BCA 1712 0931"></label></div>
     <div class="baris-tombol"><button class="btn btn-utama" type="submit" style="flex:1">${ik('centang')}Tandai lunas dan buat kode</button></div></form>` : '<div class="kosong">Tidak ada pesanan yang menunggu dicek.</div>';
   const stPesan = (x) => x.status === 'LUNAS' ? ['hijau', 'Lunas'] : x.status === 'BATAL' ? ['merah', 'Batal'] : ['kuning', 'Menunggu cek'];
-  const kartuPesan = S.pesanan.length ? `<div class="pesan-kartu">${S.pesanan.map((x) => `<div><div class="pk-atas"><b>${esc(x.nama_klinik)}</b><span class="chip ${stPesan(x)[0]}">${stPesan(x)[1]}</span></div><small>${esc(x.nomor)} · ${relatif(x.dibuat_pada)}</small><div class="pk-bawah"><span>${esc(namaProduk(x.produk))} · ${esc(jenisLisensi(x.paket, x.periode))}</span><b>${rp(x.harga_rp)}</b></div></div>`).join('')}</div>` : '';
+  const kartuPesan = S.pesanan.length ? `<div class="pesan-kartu">${S.pesanan.map((x) => `<div><div class="pk-atas"><b>${esc(x.nama_klinik)}</b><span class="chip ${stPesan(x)[0]}">${stPesan(x)[1]}</span></div>${(S.bukti || {})[x.id] && x.status === 'BARU' ? '<span class="chip biru kecil-chip">Bukti bayar masuk</span>' : ''}<small>${esc(x.nomor)} · ${relatif(x.dibuat_pada)}</small><div class="pk-bawah"><span>${esc(namaProduk(x.produk))} · ${esc(jenisLisensi(x.paket, x.periode))}</span><b>${rp(x.harga_rp)}</b></div></div>`).join('')}</div>` : '';
   const daftar = S.pesanan.length ? `<div class="gulir tabel-pesanan"><table><thead><tr><th class="kiri">Pesanan</th><th>Masuk</th><th>Paket</th><th class="kanan">Harga</th><th>Status</th></tr></thead><tbody>${S.pesanan.map((x) => `<tr><td class="kiri"><b>${esc(x.nama_klinik)}</b><small>${esc(x.nomor)}</small></td><td>${relatif(x.dibuat_pada)}</td><td>${esc(namaProduk(x.produk))}<small>${esc(jenisLisensi(x.paket, x.periode))}</small></td><td class="kanan">${rp(x.harga_rp)}</td><td><span class="chip ${x.status === 'LUNAS' ? 'hijau' : x.status === 'BATAL' ? 'merah' : 'kuning'}">${x.status === 'LUNAS' ? 'Lunas' : x.status === 'BATAL' ? 'Batal' : 'Menunggu cek'}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada pesanan dari website.</div>';
   const kode = S.kode.length ? `<div class="isi-kartu daftar">${S.kode.map((c) => {
     const st = c.dicabut_pada ? ['abu', 'Dicabut'] : c.dipakai_pada ? ['hijau', 'Dipakai'] : new Date(c.berlaku_sampai) < Date.now() ? ['abu', 'Kedaluwarsa'] : ['biru', 'Belum dipakai'];

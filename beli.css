@@ -214,3 +214,14 @@ a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-we
 .b-total .b-salin,.b-nominal .b-salin{white-space:nowrap;flex:none}
 .b-chip-ok{border-radius:10px}
 .b-tab-bayar button{white-space:nowrap}
+
+/* V1.7.12 · bukti bayar */
+.b-bukti{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--garis);border-radius:14px;background:#f8fbff}
+.b-bukti small{color:var(--redup);font-size:12.5px}
+.b-bukti-zona{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border:2px dashed #b8c5d6;border-radius:12px;background:#fff;cursor:pointer;font-weight:700;color:var(--brand);text-align:center}
+.b-bukti-zona input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.b-bukti-zona img{max-width:100%;max-height:260px;border-radius:8px}
+.b-bukti .b-btn{align-self:stretch;justify-content:center}
+.b-bukti-info{margin:0;font-size:13px;color:var(--merah)}
+.b-bukti-info:empty{display:none}
+.b-bukti-ok{padding:12px;border-radius:10px;background:#e0f7ea;color:var(--hijau);font-weight:700}
