@@ -57,7 +57,7 @@ code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
   <ul>
     <li><code>script.projects</code> dan <code>script.deployments</code>: membuat proyek aplikasi KGK Pro di akun pembeli, mengisi kode aplikasi, membuat versi dan alamat aplikasi, serta memperbaruinya ke versi terbaru saat pembeli menekan Perbarui.</li>
     <li><code>script.external_request</code>: mengambil paket kode aplikasi dan memeriksa kode aktivasi di Portal KGK.</li>
-    <li><code>userinfo.email</code>: menampilkan Gmail yang sedang dipakai, supaya pembeli tahu aplikasi dipasang di akun yang benar.</li>
+    <li><code>userinfo.email</code>: menampilkan Gmail yang sedang dipakai, supaya pembeli tahu aplikasi dipasang di akun yang benar, dan untuk menghitung berapa akun yang sudah memakai Halaman Pemasangan. Untuk hitungan ini Portal KGK hanya menyimpan sidik acak satu arah (SHA-256) dari alamat Gmail, bukan alamat Gmail-nya.</li>
   </ul>
   <p>Halaman Pemasangan tidak membaca isi Google Drive, Gmail, kontak atau file lain milik pembeli, dan tidak mengirim data akun Google ke pihak lain. Daftar aplikasi yang pernah dipasang disimpan di pengaturan pengguna Apps Script milik akun pembeli sendiri.</p>
 
