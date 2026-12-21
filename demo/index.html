@@ -26706,6 +26706,89 @@ body[data-mode=dark] #kgk711Root .btn.kgk711-danger:not([data-711=discard]) {col
   new MutationObserver(pasang).observe(document.documentElement,{childList:true,subtree:true});pasang();
 })();
 </script>
+<!-- Gerbang pengunjung demo: nama & WhatsApp dicatat ke Portal Bisnis (tabel pengunjung_demo) sebelum demo dibuka. -->
+<style>
+#kgkDemoDaftar{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:linear-gradient(160deg,#eef4fb,#f6f8fb 55%,#eaf6f4);font:500 14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#1e293b;padding:24px 16px}
+#kgkDemoDaftar[hidden]{display:none}
+#kgkDemoDaftar .kartu{max-width:440px;margin:4vh auto;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(23,52,92,.12);padding:28px 26px 22px}
+#kgkDemoDaftar .logo{width:60px;height:60px;margin:0 auto 12px;border-radius:16px;background:#17345c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px}
+#kgkDemoDaftar .kecil{text-align:center;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#3284e8;text-transform:uppercase}
+#kgkDemoDaftar h1{margin:4px 0 4px;text-align:center;font-size:22px;line-height:1.25;color:#17345c}
+#kgkDemoDaftar .sub{margin:0 0 18px;text-align:center;color:#64748b;font-size:13px}
+#kgkDemoDaftar label{display:block;margin:0 0 12px;font-size:13px;font-weight:700;color:#334155}
+#kgkDemoDaftar label small{font-weight:500;color:#94a3b8}
+#kgkDemoDaftar input{box-sizing:border-box;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #dbe4f0;border-radius:12px;background:#f4f7fb;font:inherit;color:#0f172a}
+#kgkDemoDaftar input:focus{outline:2px solid #3284e8;outline-offset:0;background:#fff}
+#kgkDemoDaftar .pil{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#kgkDemoDaftar .pil button{padding:8px 12px;border:1px solid #dbe4f0;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#334155;cursor:pointer}
+#kgkDemoDaftar .pil button[aria-pressed=true]{background:#0d9488;border-color:#0d9488;color:#fff}
+#kgkDemoDaftar .setuju{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:12.5px;color:#475569}
+#kgkDemoDaftar .setuju input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#0d9488}
+#kgkDemoDaftar .kirim{width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;background:#2a6fc4;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(42,111,196,.25)}
+#kgkDemoDaftar .kirim[disabled]{opacity:.6;cursor:wait}
+#kgkDemoDaftar .galat{margin:10px 0 0;color:#b91c1c;font-size:13px;text-align:center}
+#kgkDemoDaftar .catatan{margin:14px 0 0;text-align:center;font-size:12px;color:#94a3b8}
+#kgkDemoDaftar .catatan a{color:#64748b}
+</style>
+<div id="kgkDemoDaftar" hidden role="dialog" aria-modal="true" aria-labelledby="kgkDemoDaftarJudul">
+  <form class="kartu" novalidate>
+    <div class="logo">KGK</div>
+    <div class="kecil">Coba gratis</div>
+    <h1 id="kgkDemoDaftarJudul">Demo KGK Pro Dental</h1>
+    <p class="sub">Isi sebentar sebelum masuk. Demo langsung terbuka, dan tim kami bisa membantu kalau ada pertanyaan.</p>
+    <label>Nama lengkap<input name="nama" autocomplete="name" maxlength="120" required placeholder="drg. Nama Anda"></label>
+    <label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="08xxxxxxxxxx"></label>
+    <label>Profesi
+      <div class="pil" data-pil>
+        <button type="button" aria-pressed="false">Dokter gigi</button><button type="button" aria-pressed="false">Terapis gigi</button><button type="button" aria-pressed="false">Pemilik klinik</button><button type="button" aria-pressed="false">Staf klinik</button><button type="button" aria-pressed="false">Lainnya</button>
+      </div>
+    </label>
+    <label>Kota <small>(boleh dikosongkan)</small><input name="kota" list="kgkDemoKota" maxlength="80" autocomplete="address-level2" placeholder="Kota praktik"></label>
+    <label>Nama klinik / praktik <small>(boleh dikosongkan)</small><input name="klinik" maxlength="120" placeholder="Klinik Gigi …"></label>
+    <label class="setuju"><input type="checkbox" name="setuju" checked> Saya bersedia dihubungi tim KGK Production lewat WhatsApp tentang aplikasi ini.</label>
+    <button type="submit" class="kirim">Masuk ke demo</button>
+    <p class="galat" hidden></p>
+    <p class="catatan">Data Anda hanya dipakai tim KGK Production dan tidak dibagikan. Data di dalam demo tetap fiktif. <a href="../">Kembali ke website</a></p>
+  </form>
+  <datalist id="kgkDemoKota"></datalist>
+</div>
+<script>
+(function(){
+  'use strict';
+  var URL_SB='https://kpduxeprdxwjognwoetm.supabase.co', KUNCI='sb_publishable_tzQvzhoVMP0M0IlsmGdsEg_IRy9MfZB', SIMPAN='kgk-demo-pengunjung';
+  var el=document.getElementById('kgkDemoDaftar'), f=el.querySelector('form'), galat=el.querySelector('.galat'), tombol=el.querySelector('.kirim');
+  var q=new URLSearchParams(location.search), sumber=q.get('utm_source')||q.get('ref')||q.get('sumber')||'';
+  if(!sumber&&document.referrer){try{var h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)sumber=h;}catch(e){}}
+  function kirim(d){
+    return fetch(URL_SB+'/rest/v1/rpc/daftar_demo',{method:'POST',headers:{apikey:KUNCI,'Content-Type':'application/json'},body:JSON.stringify({p_nama:d.nama,p_whatsapp:d.wa,p_kota:d.kota||null,p_profesi:d.profesi||null,p_klinik:d.klinik||null,p_sumber:d.sumber||null})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.message)||'Gagal menyimpan.');return j;});});
+  }
+  var lama=null;try{lama=JSON.parse(localStorage.getItem(SIMPAN)||'null');}catch(e){}
+  if(lama&&lama.nama&&lama.wa){kirim(lama).catch(function(){});return;} // kunjungan ulang: catat diam-diam
+  el.hidden=false;
+  setTimeout(function(){var n=f.elements.nama;if(n)n.focus();},50);
+  import('../kota-id.js').then(function(m){var dl=document.getElementById('kgkDemoKota');dl.innerHTML=m.KOTA.map(function(k){return '<option value="'+String(k).split('|')[0].replace(/"/g,'&quot;')+'">';}).join('');}).catch(function(){});
+  var pil=el.querySelector('[data-pil]'), profesi='';
+  pil.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;profesi=b.getAttribute('aria-pressed')==='true'?'':b.textContent;pil.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b&&profesi?'true':'false');});});
+  function salah(t,isian){galat.textContent=t;galat.hidden=false;if(isian)isian.focus();}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();galat.hidden=true;
+    var d={nama:f.elements.nama.value.trim(),wa:f.elements.wa.value.trim(),kota:f.elements.kota.value.trim(),klinik:f.elements.klinik.value.trim(),profesi:profesi,sumber:sumber};
+    var angka=d.wa.replace(/[^0-9]/g,'');
+    if(d.nama.length<2)return salah('Isi nama Anda dulu.',f.elements.nama);
+    if(!/^(0|62|8)[0-9]{8,14}$/.test(angka))return salah('Nomor WhatsApp belum benar. Contoh: 081234567890',f.elements.wa);
+    if(!f.elements.setuju.checked)return salah('Centang persetujuan dulu supaya bisa lanjut.');
+    tombol.disabled=true;tombol.textContent='Menyimpan…';
+    kirim(d).then(function(){
+      try{localStorage.setItem(SIMPAN,JSON.stringify(d));}catch(e){}
+      el.hidden=true;
+    }).catch(function(er){
+      tombol.disabled=false;tombol.textContent='Masuk ke demo';
+      salah(/WhatsApp/.test(er.message)?'Nomor WhatsApp belum benar.':/Terlalu banyak/.test(er.message)?er.message:'Koneksi bermasalah. Coba sekali lagi.');
+    });
+  });
+})();
+</script>
 </body>
 </html>
 
