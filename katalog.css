@@ -92,3 +92,4 @@
 @media(max-width:560px){.k-profil-sm{justify-content:center}}
 .k-kaki a.k-sm{display:inline-grid;padding:0;color:#fff}
 .b-bagian[id]{scroll-margin-top:72px}
+.k-hak a{color:inherit;text-decoration:underline}

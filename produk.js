@@ -120,7 +120,7 @@ function pasangNavKaki() {
   const p = T.profil || {};
   $('.b-kaki').innerHTML = `<div class="k-kaki"><div class="k-kaki-merek"><b>${esc(namaWeb())}</b><p>${esc(T.slogan_website || 'Aplikasi untuk praktik dan klinik kesehatan.')}</p>${sosmed().length ? `<div class="k-kaki-sm">${ikonSosmed()}</div>` : ''}</div>
     <div><b>Jelajahi</b>${a}</div><div><b>Kontak</b>${T.whatsapp ? `<a href="${esc(waLink(T.whatsapp, 'Halo ' + namaWeb() + '.'))}" target="_blank" rel="noopener">WhatsApp +${esc(T.whatsapp)}</a>` : ''}${p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ''}${p.kota ? `<span>${esc(p.kota)}</span>` : ''}</div></div>
-    <div class="k-hak">© ${new Date().getFullYear()} ${esc(namaWeb())}</div>`;
+    <div class="k-hak">© ${new Date().getFullYear()} ${esc(namaWeb())} · <a href="privasi.html">Kebijakan Privasi &amp; Ketentuan</a></div>`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#kBurger'), m = $('#kMenu');
