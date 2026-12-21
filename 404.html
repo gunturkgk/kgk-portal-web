@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17345c">
+<meta name="robots" content="noindex">
+<title>Membuka aplikasi klinik · KGK Production</title>
+<!-- GitHub Pages menyajikan halaman ini untuk setiap alamat yang tidak ada.
+     kgkproduction.my.id/<nama> (atau /k/<nama>) dicari di Portal (RPC buka_alamat_pendek) lalu dialihkan ke aplikasi klinik. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:400 15.5px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;color:#1f2937;background:#f3f6fa;padding:20px}
+.kartu{max-width:440px;width:100%;background:#fff;border:1px solid #dbe3ee;border-radius:18px;padding:30px 26px;text-align:center;box-shadow:0 6px 24px #0f223a14}
+h1{font-size:20px;margin:14px 0 6px;color:#17345c}
+p{margin:6px 0;color:#4b5b6e}
+.putar{width:42px;height:42px;margin:0 auto;border-radius:50%;border:4px solid #dbe3ee;border-top-color:#1d4ed8;animation:p .8s linear infinite}
+@keyframes p{to{transform:rotate(360deg)}}
+.ikon{width:48px;height:48px;margin:0 auto;border-radius:14px;display:grid;place-items:center;background:#eef4fb;color:#17345c;font-size:24px;font-weight:800}
+.tombol{display:inline-flex;margin-top:16px;padding:11px 18px;border-radius:12px;background:#17345c;color:#fff;text-decoration:none;font-weight:700}
+.redup{font-size:13px;color:#6b7b8e}
+code{background:#eef2f7;border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<main class="kartu" id="isi">
+  <div class="putar" aria-hidden="true"></div>
+  <h1>Membuka aplikasi klinik…</h1>
+  <p class="redup">Sebentar, sedang mencari alamat aplikasinya.</p>
+</main>
+<script>
+(function () {
+  var URL_PORTAL = 'https://kpduxeprdxwjognwoetm.supabase.co', KUNCI = 'sb_publishable_tzQvzhoVMP0M0IlsmGdsEg_IRy9MfZB';
+  var isi = document.getElementById('isi');
+  var bagian = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  if (bagian[0] && bagian[0].toLowerCase() === 'k') bagian.shift();
+  var nama = bagian.length === 1 ? decodeURIComponent(bagian[0]).toLowerCase() : '';
+  function tampil(judul, teks) {
+    document.title = judul + ' · KGK Production';
+    isi.innerHTML = '<div class="ikon">?</div><h1></h1><p></p><a class="tombol" href="/">Ke beranda KGK Production</a>';
+    isi.querySelector('h1').textContent = judul;
+    isi.querySelector('p').textContent = teks;
+  }
+  if (!/^[a-z0-9-]{3,40}$/.test(nama)) return tampil('Halaman tidak ditemukan', 'Alamat yang dibuka tidak ada di website ini.');
+  fetch(URL_PORTAL + '/rest/v1/rpc/buka_alamat_pendek', {
+    method: 'POST',
+    headers: { apikey: KUNCI, Authorization: 'Bearer ' + KUNCI, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_slug: nama })
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
+    if (r && r.ok && /^https:\/\/script\.google\.com\/[A-Za-z0-9\/_.-]{10,220}$/.test(r.url || '')) return location.replace(r.url + location.search);
+    tampil('Alamat klinik belum terdaftar', 'Alamat "' + nama + '" belum dipakai klinik mana pun. Periksa ejaannya, atau tanyakan alamat yang benar ke klinik Anda.');
+  }).catch(function () {
+    tampil('Belum bisa membuka aplikasi', 'Periksa koneksi internet lalu muat ulang halaman ini.');
+  });
+})();
+</script>
+</body>
+</html>

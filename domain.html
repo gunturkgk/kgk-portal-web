@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17345c">
+<meta name="description" content="Panduan memakai alamat pendek KGK atau domain milik klinik sendiri untuk membuka aplikasi KGK Pro.">
+<title>Alamat aplikasi & domain sendiri · KGK Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:400 15.5px/1.7 'Plus Jakarta Sans',system-ui,sans-serif;color:#1f2937;background:#f3f6fa}
+a{color:#1d4ed8}
+.atas{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#17345c;color:#fff}
+.atas a{color:#fff;text-decoration:none;font-weight:700}
+.atas small{display:block;font-weight:500;opacity:.8;font-size:12px}
+.atas .spasi{flex:1}
+.atas .tab{font-size:13.5px;padding:6px 12px;border:1px solid #ffffff55;border-radius:9px}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+.kartu{scroll-margin-top:80px;background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:26px 28px;margin-bottom:20px;box-shadow:0 2px 10px #0f223a0d}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;color:#17345c}
+h2{font-size:19px;margin:26px 0 8px;color:#17345c}
+h2:first-of-type{margin-top:6px}
+.tgl{color:#5b6b7c;font-size:13.5px;margin:0 0 18px}
+.ringkas{background:#eef4fb;border:1px solid #c7d7ec;border-radius:12px;padding:12px 16px;margin:0 0 6px}
+ul{padding-left:20px}li{margin:4px 0}
+code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
+.kaki{text-align:center;color:#5b6b7c;font-size:13px}
+@media(max-width:560px){.kartu{padding:20px 18px}h1{font-size:22px}.atas .tab{display:none}}
+
+.langkah{counter-reset:l;list-style:none;padding:0;margin:14px 0}
+.langkah>li{counter-increment:l;position:relative;padding:0 0 18px 46px;margin:0}
+.langkah>li::before{content:counter(l);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#17345c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.langkah>li b.j{display:block;color:#17345c;font-size:16px}
+.ilustrasi{margin:12px 0 4px;border:1px solid #c7d7ec;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 16px #0f223a12;max-width:560px}
+.ilustrasi .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#eef2f7;border-bottom:1px solid #dbe3ee;font-size:12.5px;color:#5b6b7c}
+.ilustrasi .bar i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:inline-block}
+.ilustrasi .isi{padding:16px}
+.ilustrasi label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin:10px 0 4px}
+.ilustrasi .kolom{border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:14px;background:#fff;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.ilustrasi .kolom.sorot{border-color:#1d4ed8;background:#eff6ff}
+.ilustrasi .pilih{display:flex;gap:8px;flex-wrap:wrap}
+.ilustrasi .pilih span{border:1.5px solid #cbd5e1;border-radius:9px;padding:6px 10px;font-size:13px}
+.ilustrasi .pilih span.ya{border-color:#15803d;background:#f0fdf4;color:#15803d;font-weight:700}
+.ilustrasi .pilih span.tidak{color:#94a3b8;text-decoration:line-through}
+.ilustrasi .simpan{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13.5px}
+.catatan{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 16px;margin:12px 0}
+.ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;margin:12px 0}
+details{border:1px solid #dbe3ee;border-radius:12px;padding:10px 14px;margin:8px 0;background:#fbfcfe}
+summary{cursor:pointer;font-weight:700;color:#17345c}
+.alur{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:13.5px}
+.alur span{background:#eef4fb;border:1px solid #c7d7ec;border-radius:10px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace}
+.alur em{font-style:normal;color:#5b6b7c}
+</style>
+</head>
+<body>
+<header class="atas">
+  <a href="./">KGK Production<small>Alamat aplikasi & domain sendiri</small></a>
+  <span class="spasi"></span>
+  <a class="tab" href="#pendek">Alamat pendek</a><a class="tab" href="#domain">Domain sendiri</a>
+</header>
+<main>
+<section class="kartu" id="pendek">
+  <h1>Alamat pendek untuk aplikasi klinik</h1>
+  <p class="tgl">Untuk Pemilik klinik pengguna KGK Pro</p>
+  <p class="ringkas"><b>Ringkasnya:</b> alamat asli aplikasi Anda panjang (script.google.com/macros/s/…/exec). Supaya mudah diketik staf dan pasien, setiap klinik bisa memakai alamat pendek gratis dari KGK, misalnya <b>kgkproduction.my.id/klinik-sehat</b>.</p>
+  <h2>Cara membuat alamat pendek</h2>
+  <ol class="langkah">
+    <li><b class="j">Buka aplikasi sebagai Pemilik</b>Masuk ke aplikasi KGK Pro dengan akun Pemilik klinik.</li>
+    <li><b class="j">Buka Pengaturan › Lisensi & Bantuan KGK</b>Aplikasi harus sudah diaktivasi dengan kode aktivasi dari KGK.</li>
+    <li><b class="j">Isi kolom Alamat pendek, lalu tekan Simpan</b>Gunakan huruf kecil, angka dan tanda minus, 3–40 huruf. Contoh: <code>klinik-sehat</code>, <code>drg-ani-ketapang</code>.
+      <div class="ilustrasi" aria-hidden="true"><div class="bar"><i></i><i></i><i></i>&nbsp;Lisensi & Bantuan KGK</div><div class="isi">
+        <label>Alamat aplikasi (asli)</label><div class="kolom">https://script.google.com/macros/s/AKfy…/exec</div>
+        <label>Alamat pendek</label><div class="kolom sorot">kgkproduction.my.id/ <b>klinik-sehat</b></div>
+        <span class="simpan">Simpan</span></div></div></li>
+    <li><b class="j">Bagikan alamatnya</b>Tekan <b>Salin</b> lalu kirim ke staf. Alamat ini tetap sama walau aplikasi diperbarui.</li>
+  </ol>
+  <p class="catatan">Setelah alamat pendek dibuka, alamat di browser akan berubah menjadi <b>script.google.com/…</b>. Ini aturan Google dan normal: aplikasi tetap aplikasi Anda, dan login tetap aman.</p>
+  <p>Tidak bisa mengisi sendiri? Hubungi Tim KGK lewat WhatsApp; kami bisa membuatkannya dari Portal.</p>
+</section>
+
+<section class="kartu" id="domain">
+  <h1>Memakai domain milik klinik sendiri</h1>
+  <p class="tgl">Misalnya <b>rme.kliniksehat.com</b> atau <b>kliniksehat.id</b></p>
+  <p>Google tidak mengizinkan aplikasi Apps Script dipasang langsung di domain lain. Caranya adalah <b>mengalihkan (redirect)</b> domain Anda ke alamat pendek KGK. Alurnya seperti ini:</p>
+  <div class="alur"><span>rme.kliniksehat.com</span><em>→ dialihkan ke →</em><span>kgkproduction.my.id/klinik-sehat</span><em>→</em><span>aplikasi Anda</span></div>
+  <p class="ok"><b>Kenapa diarahkan ke alamat pendek, bukan ke alamat asli?</b> Kalau suatu saat aplikasi dipasang ulang dan alamat aslinya berubah, cukup alamat pendek yang diperbarui. Pengaturan domain Anda tidak perlu diubah lagi.</p>
+
+  <h2>Langkah umum (semua penyedia domain)</h2>
+  <ol class="langkah">
+    <li><b class="j">Buat alamat pendek dulu</b>Ikuti bagian <a href="#pendek">Alamat pendek</a> di atas, misalnya <code>kgkproduction.my.id/klinik-sehat</code>.</li>
+    <li><b class="j">Masuk ke panel tempat Anda membeli domain</b>Biasanya disebut Client Area, Member Area, atau hPanel.</li>
+    <li><b class="j">Cari menu pengalihan domain</b>Namanya berbeda-beda: <b>URL Forwarding</b>, <b>Domain Forwarding</b>, <b>Redirect</b>, atau <b>Pengalihan</b>.</li>
+    <li><b class="j">Isi tujuan pengalihan</b>
+      <div class="ilustrasi" aria-hidden="true"><div class="bar"><i></i><i></i><i></i>&nbsp;URL Forwarding · kliniksehat.com</div><div class="isi">
+        <label>Domain / subdomain</label><div class="kolom">rme.kliniksehat.com</div>
+        <label>Alihkan ke (URL tujuan)</label><div class="kolom sorot">https://kgkproduction.my.id/klinik-sehat</div>
+        <label>Jenis pengalihan</label><div class="pilih"><span class="ya">✓ Redirect 301 / 302</span><span class="tidak">Frame / Masking / Cloaking</span></div>
+        <span class="simpan">Simpan</span></div></div>
+      Pilih jenis <b>Redirect (301 atau 302)</b>. Jangan pilih <b>Frame, Masking, Stealth, atau Cloaking</b>: Google menolak aplikasi dibuka di dalam bingkai, sehingga halaman akan kosong.</li>
+    <li><b class="j">Tunggu, lalu coba</b>Perubahan biasanya aktif dalam 5–60 menit, paling lama 24 jam. Buka domain Anda di browser; aplikasi harus terbuka.</li>
+  </ol>
+
+  <h2>Petunjuk per penyedia</h2>
+  <p class="tgl">Nama menu bisa sedikit berbeda karena tampilan penyedia sering diperbarui.</p>
+  <details><summary>IDwebhost</summary><p>Masuk Member Area › <b>Domains</b> › pilih domain › <b>Manage</b>. Cari <b>URL Forwarding</b> / <b>Domain Forwarding</b> (kadang di dalam DNS Management). Isi URL tujuan dan pilih Redirect. Kalau domain Anda memakai hosting cPanel di IDwebhost, Anda juga bisa memakai cara cPanel di bawah.</p></details>
+  <details><summary>Niagahoster / Hostinger (hPanel)</summary><p>Masuk hPanel › <b>Domain</b> › pilih domain › <b>Redirect</b> (atau <b>Pengalihan</b>). Isi URL tujuan, pilih 301 atau 302, lalu simpan. Hostinger juga punya panduan resmi "Cara Mengalihkan/Redirect Domain Tanpa Paket Hosting".</p></details>
+  <details><summary>Rumahweb</summary><p>Masuk Clientzone › <b>Domain</b> › pilih domain › <b>Kelola</b>. Cari menu <b>URL Forwarding</b> / <b>Domain Forwarding</b>, isi URL tujuan, dan pilih jenis Redirect (bukan Frame). Kalau menu itu tidak ada, minta bantuan CS Rumahweb untuk "redirect domain ke URL", atau pakai cara cPanel.</p></details>
+  <details><summary>Cloudflare (bila DNS domain Anda di Cloudflare)</summary><p>Tambahkan record DNS untuk subdomain (misalnya <code>rme</code>, tipe A ke <code>192.0.2.1</code>, Proxy <b>menyala/oranye</b>). Lalu buka <b>Rules › Redirect Rules › Create rule</b>: jika Hostname sama dengan <code>rme.kliniksehat.com</code>, alihkan (Static) ke <code>https://kgkproduction.my.id/klinik-sehat</code> dengan kode 302.</p></details>
+  <details><summary>Hosting dengan cPanel (penyedia mana pun)</summary><p>Masuk cPanel › <b>Domains › Redirects</b>. Type: <b>Temporary (302)</b>, pilih domain, isi "redirects to" dengan alamat pendek Anda, pilih <b>Redirect with or without www</b>, lalu <b>Add</b>.</p></details>
+  <p>Butuh bantuan? Kirim nama domain dan nama penyedianya ke Tim KGK lewat WhatsApp. Kami pandu langkah demi langkah. Jangan kirim kata sandi akun domain Anda.</p>
+</section>
+<p class="kaki">© KGK Production · <a href="privasi.html">Kebijakan Privasi & Ketentuan</a></p>
+</main>
+</body>
+</html>
