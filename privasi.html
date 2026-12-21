@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17345c">
+<meta name="description" content="Kebijakan Privasi dan Ketentuan Layanan KGK Production untuk aplikasi KGK Pro dan Halaman Pemasangan KGK.">
+<title>Kebijakan Privasi & Ketentuan · KGK Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:400 15.5px/1.7 'Plus Jakarta Sans',system-ui,sans-serif;color:#1f2937;background:#f3f6fa}
+a{color:#1d4ed8}
+.atas{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#17345c;color:#fff}
+.atas a{color:#fff;text-decoration:none;font-weight:700}
+.atas small{display:block;font-weight:500;opacity:.8;font-size:12px}
+.atas .spasi{flex:1}
+.atas .tab{font-size:13.5px;padding:6px 12px;border:1px solid #ffffff55;border-radius:9px}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+.kartu{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:26px 28px;margin-bottom:20px;box-shadow:0 2px 10px #0f223a0d}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;color:#17345c}
+h2{font-size:19px;margin:26px 0 8px;color:#17345c}
+h2:first-of-type{margin-top:6px}
+.tgl{color:#5b6b7c;font-size:13.5px;margin:0 0 18px}
+.ringkas{background:#eef4fb;border:1px solid #c7d7ec;border-radius:12px;padding:12px 16px;margin:0 0 6px}
+ul{padding-left:20px}li{margin:4px 0}
+code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
+.kaki{text-align:center;color:#5b6b7c;font-size:13px}
+@media(max-width:560px){.kartu{padding:20px 18px}h1{font-size:22px}.atas .tab{display:none}}
+</style>
+</head>
+<body>
+<header class="atas">
+  <a href="./">KGK Production<small>Kebijakan Privasi & Ketentuan</small></a>
+  <span class="spasi"></span>
+  <a class="tab" href="#privasi">Privasi</a><a class="tab" href="#ketentuan">Ketentuan</a>
+</header>
+<main>
+<section class="kartu" id="privasi">
+  <h1>Kebijakan Privasi</h1>
+  <p class="tgl">Berlaku sejak 21 Desember 2026</p>
+  <p class="ringkas"><b>Ringkasnya:</b> data pasien klinik tersimpan di Google Drive dan Google Sheets milik klinik sendiri. KGK Production tidak menyimpan dan tidak menerima data pasien, kecuali Pemilik klinik sendiri menyalakan Akses Bantuan.</p>
+
+  <h2>1. Siapa kami</h2>
+  <p>KGK Production membuat dan menjual aplikasi rekam medis elektronik KGK Pro (termasuk KGK Pro Dental), website <a href="https://kgkproduction.my.id">kgkproduction.my.id</a>, dan Halaman Pemasangan KGK yang memasang aplikasi ke akun Google pembeli.</p>
+
+  <h2>2. Data pasien dan data klinik</h2>
+  <ul>
+    <li>Aplikasi KGK Pro berjalan sebagai Google Apps Script di akun Google klinik. Data pasien, rekam medis, kasir, stok dan dokumen disimpan di Google Sheets dan Google Drive milik klinik.</li>
+    <li>KGK Production tidak punya salinan data tersebut dan tidak bisa membukanya.</li>
+    <li>Pengecualian: bila Pemilik klinik menyalakan <b>Akses Bantuan</b> di aplikasi, Tim KGK bisa masuk ke aplikasi klinik selama waktu yang dipilih Pemilik (1–72 jam). Akses ini bisa dicabut kapan saja dan setiap tindakan tercatat.</li>
+  </ul>
+
+  <h2>3. Halaman Pemasangan KGK dan akses akun Google</h2>
+  <p>Saat pembeli memakai Halaman Pemasangan KGK, Google meminta izin atas nama akun pembeli. Izin ini dipakai hanya untuk:</p>
+  <ul>
+    <li><code>script.projects</code> dan <code>script.deployments</code>: membuat proyek aplikasi KGK Pro di akun pembeli, mengisi kode aplikasi, membuat versi dan alamat aplikasi, serta memperbaruinya ke versi terbaru saat pembeli menekan Perbarui.</li>
+    <li><code>script.external_request</code>: mengambil paket kode aplikasi dan memeriksa kode aktivasi di Portal KGK.</li>
+    <li><code>userinfo.email</code>: menampilkan Gmail yang sedang dipakai, supaya pembeli tahu aplikasi dipasang di akun yang benar.</li>
+  </ul>
+  <p>Halaman Pemasangan tidak membaca isi Google Drive, Gmail, kontak atau file lain milik pembeli, dan tidak mengirim data akun Google ke pihak lain. Daftar aplikasi yang pernah dipasang disimpan di pengaturan pengguna Apps Script milik akun pembeli sendiri.</p>
+
+  <h2>4. Data yang kami simpan di Portal KGK</h2>
+  <ul>
+    <li><b>Pesanan:</b> nama, nama klinik, kota, email, nomor WhatsApp, paket yang dipilih dan bukti pembayaran.</li>
+    <li><b>Lisensi:</b> kode aktivasi, ID proyek aplikasi, versi aplikasi, dan riwayat pemasangan atau pembaruan.</li>
+    <li><b>Laporan harian otomatis:</b> versi aplikasi, kuota dan kapasitas penyimpanan, status cadangan, dan jadwal. Laporan ini tidak berisi data pasien.</li>
+    <li><b>Pengunjung demo:</b> nama, nomor WhatsApp, profesi, kota dan nama klinik yang diisi sebelum membuka demo.</li>
+  </ul>
+  <p>Data ini dipakai untuk memproses pesanan, mengirim kode aktivasi, memberi bantuan teknis, dan menghubungi calon pembeli yang meminta informasi. Kami tidak menjual data ini. Portal KGK memakai layanan basis data Supabase.</p>
+
+  <h2>5. Demo</h2>
+  <p>Demo di <a href="demo/">kgkproduction.my.id/demo</a> memakai data klinik fiktif yang dibuat dan disimpan di browser pengunjung. Isian di demo tidak dikirim ke server kami.</p>
+
+  <h2>6. Hak Anda</h2>
+  <p>Anda bisa meminta salinan, perbaikan, atau penghapusan data Anda di Portal KGK. Anda juga bisa mencabut izin Halaman Pemasangan kapan saja di <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. Aplikasi yang sudah terpasang tetap milik dan tetap berada di akun Anda.</p>
+
+  <h2>7. Hubungi kami</h2>
+  <p>Untuk pertanyaan soal privasi, hubungi Tim KGK lewat tombol WhatsApp di <a href="https://kgkproduction.my.id">kgkproduction.my.id</a>.</p>
+</section>
+
+<section class="kartu" id="ketentuan">
+  <h1>Ketentuan Layanan</h1>
+  <p class="tgl">Berlaku sejak 21 Desember 2026</p>
+  <ul>
+    <li>Lisensi KGK Pro berlaku untuk satu klinik sesuai paket yang dibeli dan masa aktif yang tertera di aplikasi.</li>
+    <li>Aplikasi dipasang dan berjalan di akun Google milik klinik. Klinik bertanggung jawab menjaga keamanan akun Google-nya, termasuk kata sandi dan verifikasi dua langkah.</li>
+    <li>Klinik bertanggung jawab atas kebenaran isi rekam medis dan atas izin praktik tenaga kesehatannya. KGK Pro adalah alat bantu pencatatan.</li>
+    <li>Kami berusaha menjaga aplikasi tetap berjalan baik, tetapi layanan bergantung pada Google (Apps Script, Sheets, Drive). Gangguan dari pihak Google di luar kendali kami.</li>
+    <li>Masalah lisensi atau jaringan ke Portal KGK tidak menghapus data dan tidak memutus akses ke rekam medis yang sudah ada.</li>
+    <li>Kode aplikasi tidak boleh dijual ulang atau dibagikan ke klinik lain tanpa izin tertulis dari KGK Production.</li>
+    <li>Ketentuan ini bisa diperbarui. Versi terbaru selalu ada di halaman ini.</li>
+  </ul>
+</section>
+<p class="kaki">© KGK Production · <a href="./">kgkproduction.my.id</a></p>
+</main>
+</body>
+</html>
