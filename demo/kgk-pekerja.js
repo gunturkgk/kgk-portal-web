@@ -1,4 +1,4 @@
-/* KGK demo browser demo-mxsv6eyj — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
+/* KGK demo browser demo-mxxaj3wp — dibangun otomatis oleh demo-browser/bangun-demo.cjs. Jangan diubah manual. */
 ;
 /* fflate 0.8.2 — MIT License (c) 2023 Arjun Barrett — lihat vendor/fflate-LICENSE */
 ;
@@ -3048,6 +3048,54 @@ function kgkV2InstallerPrepare(){
   }finally{lock.releaseLock();}
 }
 
+/**
+ * V1.6.711.148 · Persiapan pertama untuk aplikasi yang dipasang lewat Halaman Pemasangan KGK.
+ * Dipanggil dari layar awal aplikasi baru (belum ada database & Pemilik). Penjaga: Gmail pemilik aplikasi yang membuka,
+ * atau kode lisensi yang sama dengan yang dipakai saat pemasangan (berkas Pemasangan.gs).
+ * Membuat database baru, lalu memakai kode lisensi itu juga sebagai kode aktivasi akun Pemilik.
+ */
+function kgkV2PasangPertama(kode){
+  let pemilik=false;
+  try{const a=String(Session.getActiveUser().getEmail()||'').toLowerCase(),e=String(Session.getEffectiveUser().getEmail()||'').toLowerCase();pemilik=!!a&&a===e;}catch(_e){}
+  const pasang=typeof KGK_PEMASANGAN==='object'&&KGK_PEMASANGAN?KGK_PEMASANGAN:null;
+  const norm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const k=String(kode||'').trim().toUpperCase();
+  if(!pasang||!pasang.kode)throw new Error('Aplikasi ini tidak dipasang lewat Halaman Pemasangan KGK. Hubungi Tim KGK.');
+  if(norm(k)!==norm(pasang.kode)){
+    const cache=CacheService.getScriptCache(),n=Number(cache.get('kgk-pasang-pertama')||'0');
+    if(n>=5)throw new Error('Terlalu banyak percobaan. Coba lagi 30 menit lagi.');
+    cache.put('kgk-pasang-pertama',String(n+1),1800);
+    throw new Error('Kode tidak cocok. Pakai kode aktivasi yang sama dengan saat pemasangan.');
+  }
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{
+    const props=PropertiesService.getScriptProperties();
+    if(Object.values(kgkV2Accounts_()).some(u=>u.role==='PEMILIK'))throw new Error('Klinik sudah memiliki Pemilik. Silakan masuk.');
+    let cfg=null;try{cfg=JSON.parse(props.getProperty('KGK_V2_INSTALLATION')||'null');}catch(_e){cfg=null;}
+    if(!cfg){
+      const folder=DriveApp.createFolder(KGK_V2_STORAGE_V20.ROOT_NAME);
+      const storage=kgkV2StorageEnsureTree_(folder.getId());
+      const spreadsheet=SpreadsheetApp.create('KGK Pro Dental - DATABASE UTAMA (B4-B5)');
+      DriveApp.getFileById(spreadsheet.getId()).moveTo(DriveApp.getFolderById(storage.folders.DATABASE_ACTIVE));
+      [['SYS_SETUP',['KEY','VALUE','UPDATED_AT']],['SYS_CONFIG',['KEY','VALUE','TYPE','UPDATED_AT']],
+       ['SYS_USERS',['USER_ID','USERNAME','DISPLAY_NAME','ROLE','ACTIVE','CREATED_AT']],['SYS_PERMISSIONS',['USER_ID','PERMISSION_KEY','ALLOW','UPDATED_AT']],
+       ['SYS_AUDIT',['AUDIT_ID','AT','ACTOR_ID','ACTION','ENTITY','DETAIL']]].forEach((def,i)=>{
+        const sh=i===0?spreadsheet.getSheets()[0]:spreadsheet.insertSheet();sh.setName(kgkV2IdSheetLabel_(def[0]));kgkV2MsNewSheet_(sh,def[1]);
+      });
+      const setup=kgkV2MsSchema_(kgkV2IdSheet_(spreadsheet,'SYS_SETUP'),['KEY','VALUE','UPDATED_AT']),at=new Date();
+      kgkV2MsAddRow_(setup,{KEY:'SCHEMA_VERSION',VALUE:'2.0.7C.11-MS1.3',UPDATED_AT:at});
+      kgkV2MsAddRow_(setup,{KEY:'STATE',VALUE:'PENDING_OWNER_ACTIVATION',UPDATED_AT:at});
+      kgkV2MsAddRow_(setup,{KEY:'CREATED_AT',VALUE:at.toISOString(),UPDATED_AT:at});
+      SpreadsheetApp.flush();
+      cfg={version:KGK_V2.version,status:'READY_FOR_WIZARD',spreadsheetId:spreadsheet.getId(),folderId:folder.getId(),createdAt:at.toISOString(),dipasang:'PEMASANG_KGK',pemilikGoogle:pemilik};
+      props.setProperty('KGK_V2_INSTALLATION',JSON.stringify(cfg));
+    }
+    props.setProperty('KGK_V2_ACTIVATION_SECRET',k);
+    CacheService.getScriptCache().remove('kgk-v2-activation-attempts');
+    return {ok:true,message:'Database klinik sudah disiapkan di Google Drive Anda. Lanjutkan membuat akun Pemilik.'};
+  }finally{lock.releaseLock();}
+}
+
 /** Publik hanya status nonsensitif, tidak mengekspos Drive ID atau kunci rahasia. */
 
 function kgkV2InstallationStatus(){
@@ -3056,7 +3104,8 @@ function kgkV2InstallationStatus(){
 
   const accounts=kgkV2Accounts_();
 
-  if(!raw)return {ok:true,version:KGK_V2.version,status:'NOT_PREPARED',ready:false,ownerCreated:Object.keys(accounts).length>0};
+  const viaPemasang=typeof KGK_PEMASANGAN==='object'&&!!KGK_PEMASANGAN;
+  if(!raw)return {ok:true,version:KGK_V2.version,status:'NOT_PREPARED',ready:false,ownerCreated:Object.keys(accounts).length>0,pemasang:viaPemasang};
 
   let cfg;try{cfg=JSON.parse(raw);}catch(e){return {ok:false,status:'INVALID_CONFIG',ready:false};}
 
@@ -16659,7 +16708,7 @@ function kgkV2BuatKodeAktivasi(){
 ;
 //# PortalBisnisService.js
 /**
- * KGK Pro Dental — SAMBUNGAN PORTAL BISNIS (V1.6.711.145)
+ * KGK Pro Dental — SAMBUNGAN PORTAL BISNIS (V1.6.711.146: + Status Infrastruktur & Hubungi Tim KGK)
  *
  * Menghubungkan aplikasi klinik dengan Portal Bisnis KGK (Supabase).
  *  1. Aktivasi: Pemilik mengetik kode aktivasi. Aplikasi menukarnya dengan ID instalasi + rahasia
@@ -16676,7 +16725,7 @@ function kgkV2BuatKodeAktivasi(){
  * Trigger: kgkPortalLaporHarianOtomatis (dipasang otomatis setelah aktivasi).
  */
 const KGK_PORTAL_V1 = Object.freeze({
-  VERSI_APP:'V1.6.711.145',
+  VERSI_APP:'V1.6.711.149',
   URL:'https://kpduxeprdxwjognwoetm.supabase.co',
   // Kunci publik (publishable). Aman berada di kode; hak akses dibatasi RLS + tanda tangan HMAC.
   KEY:'sb_publishable_tzQvzhoVMP0M0IlsmGdsEg_IRy9MfZB',
@@ -16753,6 +16802,8 @@ function kgkPortalIsiLaporan_(){
     const batas=DriveApp.getStorageLimit();if(batas>0)isi.drive_kuota_mb=Math.round(batas/1048576);
   }catch(_e){}
   try{const n=ScriptApp.getProjectTriggers().length;isi.trigger_total=n;isi.trigger_jalan=n;}catch(_e){}
+  try{const url=ScriptApp.getService().getUrl();if(/^https:\/\/script\.google\.com\//.test(String(url||'')))isi.app_url=String(url).slice(0,220);}catch(_e){}
+  try{const kp=kgkPortalKapasitas_();if(kp){isi.db_sel_terpakai=kp.sel;isi.db_sel_persen=kp.persen;isi.db_sheet=kp.sheet;if(kp.file_mb!=null)isi.db_file_mb=kp.file_mb;isi.props_kb=kp.props_kb;}}catch(_e){}
   try{
     const last=JSON.parse(kgkPortalProps_().getProperty('KGK_V2_BACKUP_LAST')||'null');
     if(last&&last.status){
@@ -16797,7 +16848,29 @@ function kgkPortalStatusPublik_(){
   let jadwal=false;try{jadwal=ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()===KGK_PORTAL_V1.HANDLER;});}catch(_e){}
   return {ok:true,aktif:!!ins,instalasi:ins?ins.id:'',klinik:st.klinik||'',paket:st.paket||'',status_lisensi:st.status_lisensi||'',
     aktif_sampai:st.aktif_sampai||null,lapor_terakhir:st.lapor_terakhir||'',lapor_galat:st.lapor_galat||'',jadwal:jadwal,
-    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP};
+    bantuan:b?{aktif:true,sampai:b.sampai,alasan:b.alasan,oleh:b.oleh}:{aktif:false},versi:KGK_PORTAL_V1.VERSI_APP,wa_kgk:kgkPortalWaKgk_(),rilis:kgkPortalRilis_(),script_id:ScriptApp.getScriptId(),
+    kode_pasang:!ins&&typeof KGK_PEMASANGAN==='object'&&KGK_PEMASANGAN&&KGK_PEMASANGAN.kode?String(KGK_PEMASANGAN.kode):''};
+}
+
+/** Versi terbaru & alamat Halaman Pemasangan (untuk tombol Perbarui). Disimpan 3 jam; gagal = kosong. */
+function kgkPortalRilis_(){
+  const cache=CacheService.getScriptCache(),kunci='kgkportalrilis:v1';
+  try{const lama=cache.get(kunci);if(lama)return JSON.parse(lama);}catch(_e){}
+  let r={versi:'',url:''};
+  try{const x=kgkPortalRpc_('rilis_info',{p_produk:'kgk-basic'})||{};
+    r={versi:/^V[0-9.]{3,30}$/.test(String(x.versi||''))?String(x.versi):'',url:/^https:\/\/script\.google\.com\/[A-Za-z0-9\/_.-]{10,200}$/.test(String(x.pemasang_url||''))?String(x.pemasang_url):''};}catch(_e){}
+  try{cache.put(kunci,JSON.stringify(r),r.versi?10800:1800);}catch(_e){}
+  return r;
+}
+
+/** Nomor WhatsApp Tim KGK dari Portal › Website & Toko (publik). Disimpan 6 jam; gagal = kosong, tidak mengganggu aplikasi. */
+function kgkPortalWaKgk_(){
+  const cache=CacheService.getScriptCache(),kunci='kgkportalwa:v1';
+  try{const lama=cache.get(kunci);if(lama!=null)return lama==='-'?'':lama;}catch(_e){}
+  let wa='';
+  try{const r=kgkPortalRpc_('toko_publik',{})||{};wa=String((r.toko&&r.toko.whatsapp)||'').replace(/[^0-9]/g,'');if(!/^[0-9]{8,15}$/.test(wa))wa='';}catch(_e){wa='';}
+  try{cache.put(kunci,wa||'-',wa?21600:1800);}catch(_e){}
+  return wa;
 }
 
 function kgkV2PortalStatus(token){
@@ -16915,6 +16988,74 @@ function kgkV2PortalMasukBantuan(tokenBantuan){
 function kgkPortalCatatAksiBantuan_(aksi,objek){
   if(!kgkPortalBantuanAktif_())return;
   try{kgkPortalBertanda_('catat_aksi_bantuan',{aksi:String(aksi||'').slice(0,200),objek:String(objek||'').slice(0,120)});}catch(_e){}
+}
+
+/* ===================== V1.6.711.146 · Status Infrastruktur ===================== */
+
+/** Kapasitas database Google Sheets klinik (baca-saja). Batas Google: 10 juta sel per spreadsheet, 500 KB Script Properties. */
+function kgkPortalKapasitas_(){
+  const cfg=kgkPortalKonfigKlinik_();
+  const ss=SpreadsheetApp.openById(cfg.spreadsheetId),sheets=ss.getSheets();
+  let sel=0;sheets.forEach(function(sh){sel+=sh.getMaxRows()*sh.getMaxColumns();});
+  let fileMb=null;try{fileMb=Math.round(DriveApp.getFileById(cfg.spreadsheetId).getSize()/1048576);}catch(_e){}
+  let byteProp=0;try{const semua=kgkPortalProps_().getProperties();Object.keys(semua).forEach(function(k){byteProp+=k.length+String(semua[k]).length;});}catch(_e){}
+  return {sel:sel,persen:Math.round(sel/10000000*1000)/10,sheet:sheets.length,file_mb:fileMb,props_kb:Math.round(byteProp/1024)};
+}
+
+/** Panel Status Infrastruktur untuk Pemilik. Hasil disimpan 10 menit supaya menu tetap cepat. */
+function kgkV2PortalInfra(token,segarkan){
+  kgkV2RequireOwner_(token);
+  const cache=CacheService.getScriptCache(),kunci='kgkportalinfra:v1';
+  if(!segarkan){const lama=cache.get(kunci);if(lama){try{return JSON.parse(lama);}catch(_e){}}}
+  const r={ok:true,diperiksa:new Date().toISOString(),versi:KGK_PORTAL_V1.VERSI_APP};
+  try{r.database=kgkPortalKapasitas_();}catch(err){r.database={galat:String(err&&err.message||err).slice(0,160)};}
+  try{const pakai=DriveApp.getStorageUsed(),batas=DriveApp.getStorageLimit();r.drive={terpakai_mb:Math.round(pakai/1048576),kuota_mb:batas>0?Math.round(batas/1048576):null};}catch(_e){r.drive=null;}
+  try{r.email_sisa=MailApp.getRemainingDailyQuota();}catch(_e){r.email_sisa=null;}
+  try{r.trigger_total=ScriptApp.getProjectTriggers().length;}catch(_e){r.trigger_total=null;}
+  try{const last=JSON.parse(kgkPortalProps_().getProperty('KGK_V2_BACKUP_LAST')||'null');r.cadangan=last&&last.status?{status:String(last.status),pada:String(last.at||'')}:null;}catch(_e){r.cadangan=null;}
+  const st=kgkPortalJson_(KGK_PORTAL_V1.PROP_STATUS)||{};r.lapor_terakhir=st.lapor_terakhir||'';r.portal_aktif=!!kgkPortalInstalasi_();
+  try{cache.put(kunci,JSON.stringify(r),600);}catch(_e){}
+  return r;
+}
+
+/* ===================== V1.6.711.146 · Hubungi Tim KGK (tiket) ===================== */
+
+const KGK_TIKET_KATEGORI=['AKUN','DATA','KASIR','CETAK','CADANGAN','LISENSI','SARAN','LAINNYA'];
+
+function kgkPortalTiketPemilik_(token){
+  const u=kgkV2RequireOwner_(token);
+  if(u.bantuan)throw new Error('Pesan ke Tim KGK dikirim oleh Pemilik klinik, bukan dari sesi Akses Bantuan.');
+  if(!kgkPortalInstalasi_())throw new Error('Aktifkan dulu aplikasi ke Portal Bisnis di kartu Lisensi supaya bisa menghubungi Tim KGK.');
+  return u;
+}
+
+/** Daftar tiket klinik ini. bacaId (opsional) menandai balasan tiket itu sudah dibaca. */
+function kgkV2PortalTiketDaftar(token,bacaId){
+  kgkPortalTiketPemilik_(token);
+  const isi={};if(bacaId&&/^[0-9a-f-]{36}$/i.test(String(bacaId)))isi.baca=String(bacaId);
+  const r=kgkPortalBertanda_('daftar_tiket',isi);
+  return {ok:true,items:Array.isArray(r)?r:[]};
+}
+
+/** Kirim tiket baru (judul, kategori, isi) atau balas tiket (tiket, isi). selesai:true menutup tiket. */
+function kgkV2PortalTiketKirim(token,p){
+  const u=kgkPortalTiketPemilik_(token);
+  p=p||{};
+  const isi=String(p.isi||'').trim().slice(0,2000),tiket=String(p.tiket||'');
+  const kirim={isi:isi,oleh:String(u.name||u.username||'Pemilik klinik').slice(0,120)};
+  if(tiket){
+    if(!/^[0-9a-f-]{36}$/i.test(tiket))return {ok:false,message:'Tiket tidak dikenal.'};
+    kirim.tiket=tiket;if(p.selesai===true)kirim.selesai=true;
+    if(!isi&&!kirim.selesai)return {ok:false,message:'Tulis pesan lebih dulu.'};
+  }else{
+    const judul=String(p.judul||'').trim().slice(0,120),kat=String(p.kategori||'LAINNYA').toUpperCase();
+    if(judul.length<3)return {ok:false,message:'Tulis judul kendala (minimal 3 huruf).'};
+    if(isi.length<5)return {ok:false,message:'Ceritakan kendalanya (minimal 5 huruf).'};
+    kirim.judul=judul;kirim.kategori=KGK_TIKET_KATEGORI.indexOf(kat)>=0?kat:'LAINNYA';
+  }
+  const r=kgkPortalBertanda_('kirim_tiket',kirim)||{};
+  try{kgkV2Audit_(u,tiket?'TIKET_DIBALAS_KLINIK':'TIKET_DIKIRIM',String(r.nomor||''),{});}catch(_a){}
+  return {ok:true,tiket:r,message:tiket?(kirim.selesai?'Tiket ditutup.':'Pesan terkirim ke Tim KGK.'):'Tiket '+(r.nomor||'')+' terkirim. Balasan Tim KGK muncul di sini.'};
 }
 
 ;
