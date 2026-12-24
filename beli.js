@@ -207,6 +207,43 @@ function sesuaikanProduk(p) {
   const og = $('meta[property="og:title"]'); if (og) og.setAttribute('content', NAMA);
   document.querySelectorAll('a[href="demo/"]').forEach((a) => { if (p.demo) a.href = p.demo; else a.remove(); });
 }
+// V1.7.45: buka tagihan; kalau sudah lunas (mis. baru kembali dari Midtrans) tampilkan hasilnya.
+async function bukaTagihanAtauLunas(nomor, wa, dariMidtrans) {
+  if (DEMO) { if (dariMidtrans) return tampilLunas({ status: 'LUNAS', jenis: 'PERPANJANG', aktif_sampai: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), paket: 'PREMIUM' }); return bukaTagihan(nomor, wa); }
+  let st = null;
+  for (let i = 0; i < (dariMidtrans ? 8 : 1); i++) {
+    try { st = await rpc('status_bayar', { p_nomor: nomor, p_whatsapp: wa }); } catch { st = null; }
+    if (!st || !st.ada || st.status !== 'BARU' || !dariMidtrans || /deny|cancel|expire|failure/.test(dariMidtrans)) break;
+    if (i === 0) $('#bPesanIsi').innerHTML = '<div class="b-kotak b-oto-tunggu"><span class="b-putar"></span><b>Menunggu konfirmasi pembayaran…</b><small>Biasanya beberapa detik. Jangan tutup halaman ini.</small></div>', $('#pesan').scrollIntoView({ block: 'start' });
+    await new Promise((ok) => setTimeout(ok, 3000));
+  }
+  if (st && st.ada && st.status === 'LUNAS') return tampilLunas(st);
+  await bukaTagihan(nomor, wa);
+  if (dariMidtrans && st && st.status === 'BARU') {
+    const info = $('[data-oto-info]');
+    if (info) info.textContent = /deny|cancel|expire|failure/.test(dariMidtrans) ? 'Pembayaran tadi tidak berhasil atau kedaluwarsa. Silakan coba lagi.' : 'Pembayaran belum terkonfirmasi. Kalau Anda sudah bayar, tunggu sebentar lalu muat ulang halaman ini.';
+  }
+}
+function tampilLunas(st) {
+  const tglId = (d) => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const masa = st.paket === 'LITE' ? 'Lisensi Lite Anda aktif permanen.' : st.aktif_sampai ? `Masa aktif klinik sekarang sampai <b>${esc(tglId(st.aktif_sampai))}</b>.` : '';
+  const isi = st.jenis === 'BELI' ? `Kode aktivasi dikirim ke email <b>${esc(st.email || '')}</b>. Cek juga folder Spam/Promosi.` : `${masa} Aplikasi membaca masa aktif baru saat tersambung ke internet.`;
+  $('#bPesanIsi').innerHTML = `<div class="b-kotak b-lunas"><div class="b-lunas-ik">✓</div><div class="b-sukses-kepala">Pembayaran diterima</div><p>${isi}</p>
+    ${T.whatsapp ? `<a class="b-btn b-btn-biasa" href="${esc(waLink(T.whatsapp, 'Halo, saya sudah membayar lewat Bayar otomatis. Ada yang ingin saya tanyakan.'))}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ''}</div>`;
+  $('#pesan').scrollIntoView({ block: 'start' });
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-bayar-otomatis]'); if (!b || !BAYAR) return;
+  const info = $('[data-oto-info]');
+  if (DEMO) { info.textContent = 'Mode demo: di website asli tombol ini membuka halaman bayar Midtrans.'; return; }
+  b.disabled = true; b.textContent = 'Menyiapkan pembayaran…'; info.textContent = '';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/midtrans`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'buat', nomor: BAYAR.nomor, wa: BAYAR.wa }) });
+    const d = await r.json().catch(() => ({}));
+    if (!d.ok || !d.redirect_url) throw new Error(d.pesan || 'Bayar otomatis belum bisa dipakai. Silakan bayar manual.');
+    location.href = d.redirect_url;
+  } catch (er) { info.textContent = er.message; b.disabled = false; b.textContent = 'Bayar otomatis sekarang'; }
+});
 // V1.7.38: tagihan dari Portal (upgrade, perpanjangan) dibuka dari link WA: beli.html?bayar=<nomor>&wa=<nomor WA>.
 async function bukaTagihan(nomor, wa) {
   try {
@@ -240,6 +277,8 @@ function gambarSukses(r, f, lanjutan = false) {
   $('#bPesanIsi').innerHTML = `<div class="b-kotak b-bayar"><div class="b-sukses-kepala">✓ Pesanan diterima</div>
     <p class="b-redup">Nomor pesanan <b>${esc(r.nomor)}</b> · ${esc(r.paket || p.nama)}${r.diskon_rp ? ` · voucher ${esc(r.voucher)} hemat <b>${rp(r.diskon_rp)}</b>` : ''}</p>
     <div class="b-total"><div><span>Total bayar</span><b>${rp(r.harga_rp)}</b></div>${salinNom}</div>
+    ${T.midtrans && r.harga_rp > 0 ? `<div class="b-otomatis"><div class="b-oto-kepala"><span class="b-oto-ik">⚡</span><div><b>Bayar otomatis</b><small>QRIS, GoPay atau VA bank. Langsung terkonfirmasi tanpa kirim bukti.</small></div></div>
+      <button type="button" class="b-btn b-btn-utama" data-bayar-otomatis>Bayar otomatis sekarang</button><p class="b-oto-info" data-oto-info aria-live="polite"></p></div>${metode.length ? '<p class="b-atau"><span>atau bayar manual</span></p>' : ''}` : ''}
     ${metode.length ? `<p class="b-langkah">Pilih cara bayar:</p>${tab}${metode.map(([k, , isi], i) => `<div class="b-panel-bayar" data-panel="${k}"${i ? ' hidden' : ''}>${isi}</div>`).join('')}` : ''}
     <p class="b-redup b-kecil">Bayar tepat ${rp(r.harga_rp)}. Biaya admin dari aplikasi bank/e-wallet pembayar (jika ada) ditanggung pembayar. Pesanan yang belum dibayar dalam 3 hari batal otomatis.</p>
     <form class="b-bukti" id="bBukti"><b>Sudah bayar? Kirim bukti bayar</b><small>Foto atau screenshot bukti transfer. Bukti tersimpan di sistem kami, jadi tidak hilang walau chat WhatsApp terhapus.</small>
@@ -281,6 +320,8 @@ document.addEventListener('submit', async (e) => {
 
 (async () => {
   try { T = DEMO ? DEMO_TOKO : await rpc('toko_publik'); } catch { T = null; }
+  // V1.7.45: bayar otomatis lewat Midtrans (dinyalakan di Portal › Website & Toko › Pembayaran).
+  if (T) { try { T.midtrans = DEMO ? new URLSearchParams(location.search).has('mt') : !!(await rpc('midtrans_publik')).aktif; } catch { T.midtrans = false; } }
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   // Paket produk yang dipilih (bawaan KGK Pro Dental). Produk lain yang memakai halaman ini: beli.html?p=<kode>.
   const prP = (T.produk || []).find((x) => x.kode === KODE_P);
@@ -303,7 +344,7 @@ document.addEventListener('submit', async (e) => {
   document.querySelectorAll('#coba-gratis .muncul, .s-upgrade.muncul, .s-banding.muncul').forEach((e) => e.classList.add('tampak'));
   gambarForm(); gambarRingkas(); pulihkanDraf();
   const q = new URLSearchParams(location.search);
-  if (q.get('bayar')) bukaTagihan(q.get('bayar'), q.get('wa') || ''); else tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+  if (q.get('bayar')) bukaTagihanAtauLunas(q.get('bayar'), q.get('wa') || '', q.get('transaction_status')); else tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
 })();
 
 // Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).
