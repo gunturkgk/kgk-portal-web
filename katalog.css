@@ -93,3 +93,5 @@
 .k-kaki a.k-sm{display:inline-grid;padding:0;color:#fff}
 .b-bagian[id]{scroll-margin-top:72px}
 .k-hak a{color:inherit;text-decoration:underline}
+/* V1.7.38 */
+.k-coba{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#0f7a4a;background:#e3f6ec;border-radius:999px;padding:2px 10px;vertical-align:middle}

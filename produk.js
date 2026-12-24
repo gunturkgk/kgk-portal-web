@@ -3,7 +3,7 @@
 //  produk.html?p=<kode>   -> halaman produk (bila produk tidak punya halaman khusus seperti beli.html)
 // Produk "Segera hadir" menampilkan form "Kabari saya" (daftar_minat). Harga hanya tampil saat toko dibuka & produk Dijual.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
-import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding } from './situs.js?v=1.7.37';
+import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding, bagianCoba, pasangCoba, infoUpgrade, hariCoba } from './situs.js?v=1.7.38';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), KODE = Q.get('p');
 const $ = (s) => document.querySelector(s);
@@ -98,7 +98,7 @@ function kartuUnggulan(p) {
       <div class="k-kepala"><span class="k-ikon">${ikon(p.ikon)}</span><span class="k-status ${st[0]}">${st[1]}</span></div>
       ${p.untuk ? `<p class="k-untuk">${esc(p.untuk)}</p>` : ''}<h3>${esc(p.nama)}</h3><p>${esc(p.tagline || '')}</p>
       ${(p.fitur || []).length ? `<ul class="k-fitur dua">${p.fitur.slice(0, 6).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-      ${m != null ? `<p class="k-harga"><small>Mulai</small> ${rp(m)}</p>` : ''}
+      ${m != null ? `<p class="k-harga"><small>Mulai</small> ${rp(m)}${p.status === 'TERSEDIA' && hariCoba(p) ? ` <span class="k-coba">Coba gratis ${hariCoba(p)} hari</span>` : ''}</p>` : ''}
       ${tombolProduk(p)}
     </div>
     ${g ? `<div class="k-unggul-gambar" aria-hidden="true"><img class="pc" src="${g.pc}" alt="" loading="lazy" width="1280" height="768"><img class="hp" src="${g.hp}" alt="" loading="lazy" width="360" height="738"></div>` : `<div class="k-unggul-gambar polos" aria-hidden="true"><span class="k-ikon besar">${ikon(p.ikon)}</span></div>`}
@@ -216,10 +216,11 @@ function halDetail(p) {
   $('#kIsi').innerHTML = `<section class="b-hero k-hero" style="--warna:${esc(warnaOk(p.warna) ? p.warna : '#0f766e')}"><span class="b-gelembung g1"></span><div class="b-hero-wadah"><div class="b-hero-isi">
       <a class="k-kembali" href="produk.html${DEMO ? '?demo' : ''}">‹ Semua produk</a>
       <span class="b-eyebrow">${esc((p.untuk || '').toUpperCase())}</span><h1>${esc(p.nama)}</h1><p>${esc(p.tagline || '')}</p>
-      <div class="b-hero-tombol"><span class="k-status ${st[0]}">${st[1]}</span>${p.demo ? `<a class="b-btn b-btn-putih" href="${esc(p.demo)}">Coba demo</a>` : ''}</div></div></div></section>
+      <div class="b-hero-tombol"><span class="k-status ${st[0]}">${st[1]}</span>${p.status === 'TERSEDIA' && hariCoba(p) ? `<a class="b-btn b-btn-putih" href="#coba-gratis">Coba gratis ${hariCoba(p)} hari</a>` : ''}${p.demo ? `<a class="b-btn ${p.status === 'TERSEDIA' && hariCoba(p) ? 'b-btn-kaca' : 'b-btn-putih'}" href="${esc(p.demo)}">Coba demo</a>` : ''}</div></div></div></section>
     ${p.deskripsi || (p.fitur || []).length ? `<section class="b-bagian"><span class="b-label">TENTANG</span><h2>Apa yang bisa dilakukan</h2>${p.deskripsi ? `<p class="k-deskripsi">${esc(p.deskripsi)}</p>` : ''}${(p.fitur || []).length ? `<ul class="k-fitur besar">${p.fitur.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</section>` : ''}
     ${galeriProduk(p)}
-    ${harga ? `<section class="b-bagian"><span class="b-label">HARGA</span><h2>Paket</h2>${harga}${tabelBanding(p, pk)}</section>` : ''}
+    ${harga ? `<section class="b-bagian"><span class="b-label">HARGA</span><h2>Paket</h2>${harga}${tabelBanding(p, pk)}${infoUpgrade(p, T.whatsapp ? waLink(T.whatsapp, 'Halo, klinik saya sudah pakai ' + p.nama + ' Lite dan ingin upgrade ke paket langganan.') : '')}</section>` : ''}
+    ${bagianCoba(p)}
     ${p.status !== 'TERSEDIA' ? `<section class="b-bagian" id="kabari"><span class="b-label">KABARI SAYA</span><h2>Daftar tunggu</h2><div id="kFormIsi">${form}</div></section>` : ''}`;
 }
 
@@ -244,6 +245,7 @@ document.addEventListener('submit', async (e) => {
   const p = KODE && T.produk.find((x) => x.kode === KODE);
   if (KODE && !p) { $('#kIsi').innerHTML = `<div class="b-bagian"><div class="b-kotak b-tutup"><p class="b-redup">Produk tidak ditemukan.</p><a class="b-btn b-btn-utama" href="produk.html${DEMO ? '?demo' : ''}">Lihat semua produk</a></div></div>`; return; }
   if (p) halDetail(p); else halKatalog();
+  pasangCoba({ rpc, demo: DEMO });
   pasangNavKaki();
   pasangSitus(T, { demo: DEMO, seo: !KODE }); pasangGaleri();
   const el = document.querySelectorAll('.muncul');

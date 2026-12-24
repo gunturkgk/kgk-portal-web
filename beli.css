@@ -284,3 +284,11 @@ a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-we
 .s-bd-tidak{color:#94a3b8}
 .s-bd-teks{font-weight:700;color:#0f172a;font-size:13px}
 @media (max-width:560px){.s-banding{padding:14px;border-radius:16px}.s-banding th,.s-banding td{padding:9px 8px}}
+/* V1.7.38: coba gratis & upgrade */
+.s-coba{display:flex;flex-direction:column;gap:12px}.s-coba small{display:block}
+.s-upgrade{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 30%,#fff);background:color-mix(in srgb,var(--accent) 7%,#fff)}
+.s-upgrade>div{flex:1;min-width:0}.s-upgrade b{display:block}.s-upgrade small{display:block;color:#4b5b70;font-size:13.5px;line-height:1.5;margin-top:2px}
+.s-up-ik{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:18px}
+.s-upgrade .b-btn{flex:none}
+@media (max-width:640px){.s-upgrade{flex-wrap:wrap}.s-upgrade .b-btn{width:100%}}
+.b-tagihan-kepala{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#fff);border-radius:999px;padding:4px 12px;margin-bottom:8px}

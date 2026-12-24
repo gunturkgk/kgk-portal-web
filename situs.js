@@ -142,3 +142,38 @@ export function tabelBanding(p, paket) {
   return `<div class="s-banding muncul"><h3>Bandingkan paket</h3><div class="s-banding-gulir"><table><thead><tr><th scope="col">Fitur</th>${K.map((x) => `<th scope="col">${esc(x.nama)}</th>`).join('')}</tr></thead>
     <tbody>${R.map((r) => `<tr><th scope="row">${esc(r.fitur)}</th>${K.map((x) => `<td>${sel((r.nilai || {})[x.kode])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
+// V1.7.38: masa coba gratis per produk dan info potongan upgrade dari Lite (Portal › Produk › Coba & upgrade).
+export const hariCoba = (p) => Math.max(0, Math.min(60, Number(((p && p.ekstra) || {}).coba_hari) || 0));
+export function bagianCoba(p) {
+  const n = hariCoba(p); if (!n || !p || p.status !== 'TERSEDIA') return '';
+  return `<section class="b-bagian" id="coba-gratis"><span class="b-label muncul">COBA GRATIS</span><h2 class="muncul">Coba ${esc(p.nama)} gratis ${n} hari</h2>
+    <p class="b-redup muncul">Pakai aplikasi asli di Google Drive klinik Anda sendiri, lengkap dengan semua fitur. Tanpa bayar dan tanpa kartu kredit. Setelah kami setujui, kode aktivasi dikirim ke email Anda. Data tetap milik klinik walau masa coba selesai.</p>
+    <div id="sCobaIsi"><form class="b-kotak s-coba muncul" id="sCoba" data-produk="${esc(p.kode)}" novalidate><div class="b-form">
+      <label>Nama klinik / praktik<input name="klinik" required minlength="3" maxlength="120" autocomplete="organization"></label>
+      <label>Nama pemilik<input name="pemilik" required minlength="3" maxlength="120" autocomplete="name"></label>
+      <label>Nomor WhatsApp<input name="wa" required inputmode="tel" maxlength="20" placeholder="08xx" autocomplete="tel"></label>
+      <label>Email Gmail klinik<input name="email" type="email" required maxlength="120" placeholder="nama@gmail.com" autocomplete="email"></label>
+      <label class="penuh">Kota<input name="kota" maxlength="80" autocomplete="address-level2"></label></div>
+      <p class="b-galat" id="sCobaGalat" role="alert"></p><div class="b-aksi"><button class="b-btn b-btn-utama" type="submit" id="sCobaKirim">Minta masa coba ${n} hari</button></div>
+      <small class="b-redup">Satu klinik bisa mencoba satu kali. Kami hubungi lewat WhatsApp bila perlu konfirmasi.</small></form></div></section>`;
+}
+export function pasangCoba({ rpc, demo = false }) {
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'sCoba') return;
+    e.preventDefault();
+    const f = e.target, g = f.querySelector('#sCobaGalat'), b = f.querySelector('#sCobaKirim'), v = (n) => (f.elements[n].value || '').trim();
+    if (v('klinik').length < 3 || v('pemilik').length < 3) { g.textContent = 'Isi nama klinik dan nama pemilik (minimal 3 huruf).'; return; }
+    if (v('wa').replace(/[^0-9]/g, '').length < 9) { g.textContent = 'Nomor WhatsApp belum benar.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { g.textContent = 'Email belum benar.'; return; }
+    g.textContent = ''; b.disabled = true; const teks = b.textContent; b.textContent = 'Mengirim…';
+    try {
+      const r = demo ? { nomor: 'CBA-DEMO-' + Math.random().toString(36).slice(2, 6).toUpperCase(), hari: 14 } : await rpc('minta_coba', { p_produk: f.dataset.produk, p_nama_klinik: v('klinik'), p_nama_pemilik: v('pemilik'), p_whatsapp: v('wa'), p_email: v('email'), p_kota: v('kota') || null, p_sumber: 'website · coba gratis' });
+      document.getElementById('sCobaIsi').innerHTML = `<div class="b-kotak"><div class="b-sukses-kepala">✓ Permintaan masa coba diterima</div><p>Nomor permintaan <b>${esc(r.nomor)}</b>. Kami cek dulu, lalu kode aktivasi dan cara memasang dikirim ke <b>${esc(v('email'))}</b>. Biasanya di hari yang sama pada jam kerja.${demo ? ' (Mode demo: data tidak disimpan.)' : ''}</p></div>`;
+    } catch (er) { g.textContent = er.message; b.disabled = false; b.textContent = teks; }
+  });
+}
+export function infoUpgrade(p, waHref) {
+  const u = ((p && p.ekstra) || {}).upgrade; if (!u || !u.nilai) return '';
+  const nilai = u.jenis === 'PERSEN' ? u.nilai + '%' : 'Rp' + Number(u.nilai).toLocaleString('id-ID');
+  return `<div class="s-upgrade muncul"><span class="s-up-ik">★</span><div><b>Sudah pakai paket Lite?</b><small>Pindah ke paket langganan dapat potongan ${esc(nilai)}${u.jenis === 'RP' ? ' (paling banyak separuh harga paket)' : ''}. Data dan pengaturan klinik tetap, tidak perlu pasang ulang.</small></div>${waHref ? `<a class="b-btn b-btn-biasa" target="_blank" rel="noopener" href="${esc(waHref)}">Minta tagihan upgrade</a>` : ''}</div>`;
+}
