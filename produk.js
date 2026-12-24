@@ -3,7 +3,7 @@
 //  produk.html?p=<kode>   -> halaman produk (bila produk tidak punya halaman khusus seperti beli.html)
 // Produk "Segera hadir" menampilkan form "Kabari saya" (daftar_minat). Harga hanya tampil saat toko dibuka & produk Dijual.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
-import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding, bagianCoba, pasangCoba, infoUpgrade, hariCoba } from './situs.js?v=1.7.38';
+import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding, bagianCoba, pasangCoba, infoUpgrade, hariCoba } from './situs.js?v=1.7.39';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), KODE = Q.get('p');
 const $ = (s) => document.querySelector(s);
@@ -38,6 +38,7 @@ const DEMO_TOKO = { situs: { banner: { teks: 'Contoh banner promo: hemat 30% pak
   { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
     { kode: 'kgk-basic', nama: 'KGK Pro Dental', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA' },
+    { kode: 'kgk-pro-terapis-gigi', nama: 'KGK Pro Terapis Gigi', untuk: 'Terapis gigi & mulut', tagline: 'Rekam asuhan kesehatan gigi dan mulut, jadwal, kasir dan laporan praktik terapis gigi di Google Drive milik sendiri.', fitur: ['Rekam asuhan kesehatan gigi & mulut', 'Odontogram, OHI-S & DMF-T', 'Penyuluhan & rujukan', 'Jadwal & antrean pasien'], ikon: 'gigi', warna: '#0e7490', halaman: 'beli.html?p=kgk-pro-terapis-gigi', status: 'TERSEDIA' },
     { kode: 'contoh-bidan', nama: 'Contoh: Aplikasi Bidan', untuk: 'Bidan praktik mandiri', tagline: 'Contoh produk berstatus Segera hadir.', deskripsi: 'Ini hanya contoh tampilan. Isi deskripsi produk diatur dari Portal Bisnis › Produk.', fitur: ['Contoh fitur 1', 'Contoh fitur 2', 'Contoh fitur 3'], ikon: 'bayi', warna: '#be185d', status: 'SEGERA' },
     { kode: 'contoh-psikolog', nama: 'Contoh: Aplikasi Psikoterapi', untuk: 'Psikolog & terapis', tagline: 'Contoh produk berstatus Segera hadir.', fitur: [], ikon: 'otak', warna: '#7c3aed', status: 'SEGERA' }] };
 
@@ -51,7 +52,7 @@ function toast(t) { const el = $('#bToast'); el.textContent = t; el.hidden = fal
 
 let T = null;
 const namaWeb = () => T.nama_website || 'KGK Production';
-const tautanProduk = (p) => (p.halaman ? p.halaman : 'produk.html?p=' + encodeURIComponent(p.kode)) + (DEMO ? (p.halaman ? '?demo' : '&demo') : '');
+const tautanProduk = (p) => { const u = p.halaman ? p.halaman : 'produk.html?p=' + encodeURIComponent(p.kode); return u + (DEMO ? (u.includes('?') ? '&demo' : '?demo') : ''); };
 const STATUS = { TERSEDIA: ['ok', 'Tersedia'], TERSEDIA_TUTUP: ['segera', 'Segera dibuka'], SEGERA: ['segera', 'Segera hadir'] };
 
 function terapkanTema() {
