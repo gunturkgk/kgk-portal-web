@@ -3,7 +3,7 @@
 //  produk.html?p=<kode>   -> halaman produk (bila produk tidak punya halaman khusus seperti beli.html)
 // Produk "Segera hadir" menampilkan form "Kabari saya" (daftar_minat). Harga hanya tampil saat toko dibuka & produk Dijual.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
-import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq } from './situs.js?v=1.7.33';
+import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding } from './situs.js?v=1.7.37';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), KODE = Q.get('p');
 const $ = (s) => document.querySelector(s);
@@ -20,6 +20,12 @@ const SVG = {
   medis: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   otak: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   aplikasi: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  mata: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  jantung: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/>',
+  obat: '<rect x="1.5" y="8.5" width="21" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/>',
+  lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/>',
+  gizi: '<path d="M12 7c-1-2-3-3-5-2.5C4 5.5 3 9 4 12.5 5 16.5 8 21 10.5 21c.8 0 1-.5 1.5-.5s.7.5 1.5.5c2.5 0 5.5-4.5 6.5-8.5 1-3.5 0-7-3-8C15 4 13 5 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
+  tulang: '<path d="M17 10c.7.7 2.1.6 2.8-.1a2 2 0 0 0-1.4-3.4 2 2 0 0 0-3.4-1.4c-.7.7-.8 2.1-.1 2.8l-6.8 6.8c-.7-.7-2.1-.6-2.8.1a2 2 0 0 0 1.4 3.4 2 2 0 0 0 3.4 1.4c.7-.7.8-2.1.1-2.8Z"/>',
 };
 const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG.aplikasi}</svg>`;
 
@@ -212,7 +218,8 @@ function halDetail(p) {
       <span class="b-eyebrow">${esc((p.untuk || '').toUpperCase())}</span><h1>${esc(p.nama)}</h1><p>${esc(p.tagline || '')}</p>
       <div class="b-hero-tombol"><span class="k-status ${st[0]}">${st[1]}</span>${p.demo ? `<a class="b-btn b-btn-putih" href="${esc(p.demo)}">Coba demo</a>` : ''}</div></div></div></section>
     ${p.deskripsi || (p.fitur || []).length ? `<section class="b-bagian"><span class="b-label">TENTANG</span><h2>Apa yang bisa dilakukan</h2>${p.deskripsi ? `<p class="k-deskripsi">${esc(p.deskripsi)}</p>` : ''}${(p.fitur || []).length ? `<ul class="k-fitur besar">${p.fitur.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</section>` : ''}
-    ${harga ? `<section class="b-bagian"><span class="b-label">HARGA</span><h2>Paket</h2>${harga}</section>` : ''}
+    ${galeriProduk(p)}
+    ${harga ? `<section class="b-bagian"><span class="b-label">HARGA</span><h2>Paket</h2>${harga}${tabelBanding(p, pk)}</section>` : ''}
     ${p.status !== 'TERSEDIA' ? `<section class="b-bagian" id="kabari"><span class="b-label">KABARI SAYA</span><h2>Daftar tunggu</h2><div id="kFormIsi">${form}</div></section>` : ''}`;
 }
 

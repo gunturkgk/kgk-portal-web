@@ -269,3 +269,18 @@ a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-we
 .s-titik button{width:9px;height:9px;padding:0;border:0;border-radius:999px;background:#c5d0de;cursor:pointer;transition:width .2s}
 .s-titik button.on{width:24px;background:var(--accent)}
 @media(max-width:560px){.s-geser{width:36px;height:36px;font-size:22px}}
+
+/* V1.7.37 tabel perbandingan paket */
+.s-banding{margin-top:28px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:18px;box-shadow:0 10px 30px #0f172a0d}
+.s-banding h3{margin:0 0 12px;font-size:18px}
+.s-banding-gulir{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.s-banding table{width:100%;border-collapse:collapse;min-width:480px;font-size:14px}
+.s-banding th,.s-banding td{padding:11px 12px;border-bottom:1px solid #eef2f7;text-align:center}
+.s-banding thead th{font-size:13px;color:#475569;font-weight:700;vertical-align:bottom}
+.s-banding th[scope=row],.s-banding thead th:first-child{text-align:left;font-weight:600;color:#0f172a}
+.s-banding tbody tr:last-child>*{border-bottom:0}
+.s-banding tbody tr:hover{background:#f8fafc}
+.s-bd-ya{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--warna,#0f766e) 14%,#fff);color:var(--warna,#0f766e);font-weight:800}
+.s-bd-tidak{color:#94a3b8}
+.s-bd-teks{font-weight:700;color:#0f172a;font-size:13px}
+@media (max-width:560px){.s-banding{padding:14px;border-radius:16px}.s-banding th,.s-banding td{padding:9px 8px}}
