@@ -199,6 +199,25 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-pesan-baru]')) { simpanLokal(K_PSN, null); const el = $('#bLanjut'); if (el) el.remove(); if (!$('#bForm')) { gambarForm(); gambarRingkas(); } }
 });
 let BAYAR = null;
+// V1.7.49: kartu fitur dan tangkapan layar untuk produk di luar profesi gigi.
+const ISI_PRODUK = {
+  'kgk-pro-fisioterapi': {
+    fitur: {
+      'Rekam medis & odontogram': ['Asesmen & rekam medis', 'Skala nyeri, gerak sendi, kekuatan otot, fungsi, diagnosis ICD-10 dan ICF, serta persetujuan tindakan.'],
+      'Resep & farmasi': ['Program latihan & grafik nyeri', 'Catat latihan di rumah dan lihat perkembangan nyeri pasien di setiap kunjungan.'],
+    },
+    ikon: '<circle cx="13" cy="4.5" r="2"/><path d="M5 21l4-6 3-6 4 3 4-1M12 9L8 8 5 11M9.5 14l4.5 2 1 5"/>',
+    gambar: './gambar/fisioterapi/',
+    layar: { 'rekam-medis': ['rekam-medis', 'Rekam Medis', 'Daftar rekam medis dengan skala nyeri dan biaya'], farmasi: ['riwayat', 'Grafik Nyeri', 'Grafik perkembangan nyeri pasien antar kunjungan'] },
+  },
+};
+function sesuaikanIsi(isi) {
+  document.querySelectorAll('svg path[d^="M7 3c-2.5"]').forEach((g) => { g.parentNode.innerHTML = isi.ikon; }); // ikon gigi
+  document.querySelectorAll('.b-modul .b-kartu').forEach((k) => { const b = k.querySelector('b'), g = b && isi.fitur[b.textContent.trim()]; if (g) { b.textContent = g[0]; k.querySelector('p').textContent = g[1]; } });
+  document.querySelectorAll('.b-hero-visual img').forEach((i) => { i.src = i.getAttribute('src').replace('./gambar/', isi.gambar); });
+  document.querySelectorAll('#bLayar img').forEach((i) => { const l = isi.layar[i.dataset.layar]; i.src = isi.gambar + 'app-' + (l ? l[0] : i.dataset.layar) + '.webp'; if (l) i.alt = l[2]; });
+  document.querySelectorAll('.b-tab [data-layar]').forEach((t) => { const l = isi.layar[t.dataset.layar]; if (l) t.textContent = l[1]; });
+}
 // V1.7.39: teks halaman mengikuti produk yang dipilih (mis. KGK Pro Terapis Gigi).
 function sesuaikanProduk(p) {
   NAMA = p.nama || NAMA;
@@ -209,6 +228,7 @@ function sesuaikanProduk(p) {
   document.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach((m) => m.setAttribute('content', NAMA + ': ' + (p.tagline || '')));
   const og = $('meta[property="og:title"]'); if (og) og.setAttribute('content', NAMA);
   document.querySelectorAll('a[href="demo/"]').forEach((a) => { if (p.demo) a.href = p.demo; else a.remove(); });
+  if (ISI_PRODUK[p.kode]) sesuaikanIsi(ISI_PRODUK[p.kode]);
 }
 // V1.7.45: buka tagihan; kalau sudah lunas (mis. baru kembali dari Midtrans) tampilkan hasilnya.
 async function bukaTagihanAtauLunas(nomor, wa, dariMidtrans) {
