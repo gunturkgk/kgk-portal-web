@@ -292,3 +292,16 @@ a.b-nama{display:flex;flex-direction:column;line-height:1.15;min-width:0;font-we
 .s-upgrade .b-btn{flex:none}
 @media (max-width:640px){.s-upgrade{flex-wrap:wrap}.s-upgrade .b-btn{width:100%}}
 .b-tagihan-kepala{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#fff);border-radius:999px;padding:4px 12px;margin-bottom:8px}
+
+/* V1.7.45: bayar otomatis (Midtrans) */
+.b-otomatis{margin:14px 0 4px;padding:16px;border:2px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,#fff);display:flex;flex-direction:column;gap:12px}
+.b-oto-kepala{display:flex;gap:12px;align-items:center}.b-oto-kepala b{display:block;font-size:16px}.b-oto-kepala small{color:var(--redup,#586b84);font-size:13px}
+.b-oto-ik{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:20px}
+.b-otomatis .b-btn{width:100%;justify-content:center}
+.b-oto-info{margin:0;font-size:13px;color:#b42318;min-height:0}.b-oto-info:empty{display:none}
+.b-atau{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:var(--redup,#586b84);font-size:13px}.b-atau::before,.b-atau::after{content:"";flex:1;height:1px;background:var(--garis)}
+.b-oto-tunggu{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px 16px}
+.b-putar{width:34px;height:34px;border-radius:50%;border:3px solid var(--garis);border-top-color:var(--accent);animation:b-putar 1s linear infinite}@keyframes b-putar{to{transform:rotate(360deg)}}
+.b-lunas{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.b-lunas-ik{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#e7f6ec;color:#16803c;font-size:28px;font-weight:700}
+.b-lunas p{margin:0;max-width:460px;line-height:1.6}
