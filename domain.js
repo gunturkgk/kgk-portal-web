@@ -1,6 +1,6 @@
 // Halaman panduan alamat pendek & domain sendiri: identitas website (logo, nama, tema, WhatsApp) dari toko_publik().
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
-import { pasangSitus } from './situs.js?v=1.7.39';
+import { pasangSitus } from './situs.js?v=1.7.40';
 const $ = (s) => document.querySelector(s);
 const TEMA = { biru: ['#17345c', '#3284e8'], laut: ['#0b4a5e', '#14a3b8'], hijau: ['#0f4d3c', '#22a37a'], ungu: ['#3b2463', '#8b5cf6'], marun: ['#5c1a2b', '#e0566f'], cokelat: ['#4a3222', '#d08a3c'], grafit: ['#1f2937', '#3b82f6'] };
 const warnaOk = (w) => /^#[0-9a-f]{6}$/i.test(w || '');

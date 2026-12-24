@@ -3,7 +3,7 @@
 //  produk.html?p=<kode>   -> halaman produk (bila produk tidak punya halaman khusus seperti beli.html)
 // Produk "Segera hadir" menampilkan form "Kabari saya" (daftar_minat). Harga hanya tampil saat toko dibuka & produk Dijual.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
-import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding, bagianCoba, pasangCoba, infoUpgrade, hariCoba } from './situs.js?v=1.7.39';
+import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq, galeriProduk, tabelBanding, bagianCoba, pasangCoba, infoUpgrade, hariCoba } from './situs.js?v=1.7.40';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), KODE = Q.get('p');
 const $ = (s) => document.querySelector(s);
@@ -26,6 +26,7 @@ const SVG = {
   lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/>',
   gizi: '<path d="M12 7c-1-2-3-3-5-2.5C4 5.5 3 9 4 12.5 5 16.5 8 21 10.5 21c.8 0 1-.5 1.5-.5s.7.5 1.5.5c2.5 0 5.5-4.5 6.5-8.5 1-3.5 0-7-3-8C15 4 13 5 12 7Z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
   tulang: '<path d="M17 10c.7.7 2.1.6 2.8-.1a2 2 0 0 0-1.4-3.4 2 2 0 0 0-3.4-1.4c-.7.7-.8 2.1-.1 2.8l-6.8 6.8c-.7-.7-2.1-.6-2.8.1a2 2 0 0 0 1.4 3.4 2 2 0 0 0 3.4 1.4c.7-.7.8-2.1.1-2.8Z"/>',
+  sikat: '<path d="M5.5 7.5c-1.75 0-2.8 1.4-2.8 3.15 0 1.4 .56 2.38 .98 3.5 .42 1.26 .56 2.8 .98 4.34 .28 1.12 .7 1.61 1.19 1.61 .84 0 .91-1.54 1.26-2.8 .28-.98 .63-1.54 1.89-1.54s1.61 .56 1.89 1.54c.35 1.26 .42 2.8 1.26 2.8 .49 0 .91-.49 1.19-1.61 .42-1.54 .56-3.08 .98-4.34 .42-1.12 .98-2.1 .98-3.5C15.3 8.9 14.25 7.5 12.5 7.5c-1.4 0-2.1 .7-3.5 .7S6.9 7.5 5.5 7.5Z"/><path d="M20 11v10.5"/><rect x="18.5" y="2" width="3" height="9" rx="1.5"/><path d="M15.5 4h3M15.5 6.5h3M15.5 9h3"/>',
 };
 const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG.aplikasi}</svg>`;
 
@@ -38,7 +39,7 @@ const DEMO_TOKO = { situs: { banner: { teks: 'Contoh banner promo: hemat 30% pak
   { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
     { kode: 'kgk-basic', nama: 'KGK Pro Dental', untuk: 'Dokter gigi & klinik gigi', tagline: 'Rekam medis, antrean, kasir dan laporan klinik gigi di Google Drive milik klinik sendiri.', fitur: ['Rekam medis & odontogram', 'Antrean & booking', 'Kasir & laporan', 'Data di Google Drive klinik'], ikon: 'gigi', warna: '#0f766e', halaman: 'beli.html', demo: 'demo/', status: 'TERSEDIA' },
-    { kode: 'kgk-pro-terapis-gigi', nama: 'KGK Pro Terapis Gigi', untuk: 'Terapis gigi & mulut', tagline: 'Rekam asuhan kesehatan gigi dan mulut, jadwal, kasir dan laporan praktik terapis gigi di Google Drive milik sendiri.', fitur: ['Rekam asuhan kesehatan gigi & mulut', 'Odontogram, OHI-S & DMF-T', 'Penyuluhan & rujukan', 'Jadwal & antrean pasien'], ikon: 'gigi', warna: '#0e7490', halaman: 'beli.html?p=kgk-pro-terapis-gigi', status: 'TERSEDIA' },
+    { kode: 'kgk-pro-terapis-gigi', nama: 'KGK Pro Terapis Gigi', untuk: 'Terapis gigi & mulut', tagline: 'Rekam asuhan kesehatan gigi dan mulut, jadwal, kasir dan laporan praktik terapis gigi di Google Drive milik sendiri.', fitur: ['Rekam asuhan kesehatan gigi & mulut', 'Odontogram, OHI-S & DMF-T', 'Penyuluhan & rujukan', 'Jadwal & antrean pasien'], ikon: 'sikat', warna: '#0e7490', halaman: 'beli.html?p=kgk-pro-terapis-gigi', demo: 'demo-terapis/', status: 'TERSEDIA' },
     { kode: 'contoh-bidan', nama: 'Contoh: Aplikasi Bidan', untuk: 'Bidan praktik mandiri', tagline: 'Contoh produk berstatus Segera hadir.', deskripsi: 'Ini hanya contoh tampilan. Isi deskripsi produk diatur dari Portal Bisnis › Produk.', fitur: ['Contoh fitur 1', 'Contoh fitur 2', 'Contoh fitur 3'], ikon: 'bayi', warna: '#be185d', status: 'SEGERA' },
     { kode: 'contoh-psikolog', nama: 'Contoh: Aplikasi Psikoterapi', untuk: 'Psikolog & terapis', tagline: 'Contoh produk berstatus Segera hadir.', fitur: [], ikon: 'otak', warna: '#7c3aed', status: 'SEGERA' }] };
 
