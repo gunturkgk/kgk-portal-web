@@ -53,7 +53,8 @@ function toast(t) { const el = $('#bToast'); el.textContent = t; el.hidden = fal
 
 let T = null;
 const namaWeb = () => T.nama_website || 'KGK Production';
-const tautanProduk = (p) => { const u = p.halaman ? p.halaman : 'produk.html?p=' + encodeURIComponent(p.kode); return u + (DEMO ? (u.includes('?') ? '&demo' : '?demo') : ''); };
+// Produk "Segera hadir" memakai halaman ringkas yang punya formulir daftar tunggu, walau halaman belinya sudah disiapkan.
+const tautanProduk = (p) => { const u = p.halaman && p.status !== 'SEGERA' ? p.halaman : 'produk.html?p=' + encodeURIComponent(p.kode); return u + (DEMO ? (u.includes('?') ? '&demo' : '?demo') : ''); };
 const STATUS = { TERSEDIA: ['ok', 'Tersedia'], TERSEDIA_TUTUP: ['segera', 'Segera dibuka'], SEGERA: ['segera', 'Segera hadir'] };
 
 function terapkanTema() {
@@ -67,7 +68,8 @@ function terapkanTema() {
 }
 
 // V1.7.17: katalog dirombak — hero dengan tampilan aplikasi, produk unggulan, cara kerja, FAQ, ajakan WhatsApp.
-const GAMBAR = { 'kgk-basic': { pc: './gambar/app-beranda.webp', hp: './gambar/hp-beranda.webp' } };
+const GAMBAR = { 'kgk-basic': { pc: './gambar/app-beranda.webp', hp: './gambar/hp-beranda.webp' },
+  'kgk-pro-fisioterapi': { pc: './gambar/fisioterapi/app-beranda.webp', hp: './gambar/fisioterapi/hp-beranda.webp' } };
 const IK = {
   awan: '<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M12 12v9M9 18l3 3 3-3"/>',
   hp: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -206,7 +208,7 @@ function halKatalog() {
 }
 
 function halDetail(p) {
-  if (p.halaman) { location.replace(tautanProduk(p)); return; }
+  if (p.halaman && p.status !== 'SEGERA') { location.replace(tautanProduk(p)); return; }
   document.title = p.nama + ' · ' + namaWeb();
   const pk = (T.paket || []).filter((x) => x.produk === p.kode), st = STATUS[p.status] || STATUS.SEGERA;
   const harga = p.status === 'TERSEDIA' && pk.length ? `<div class="b-paket">${pk.map((x) => `<article class="b-kartu-paket">${x.label_promo ? `<span class="b-promo">${esc(x.label_promo)}</span>` : ''}<h3>${esc(x.nama)}</h3>${x.harga_coret ? `<div class="b-coret"><s>${rp(x.harga_coret)}</s></div>` : ''}<div class="b-harga">${rp(x.harga_rp)}<small>${satuan(x)}</small></div>${x.keterangan ? `<p class="b-redup">${esc(x.keterangan)}</p>` : ''}${T.whatsapp ? `<a class="b-btn b-btn-utama" target="_blank" rel="noopener" href="${esc(waLink(T.whatsapp, 'Halo, saya ingin memesan ' + x.nama + '.'))}">Pesan lewat WhatsApp</a>` : ''}</article>`).join('')}</div>` : '';
