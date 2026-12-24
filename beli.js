@@ -161,9 +161,12 @@ document.addEventListener('submit', async (e) => {
   if (!fm._foto) { info.textContent = 'Pilih foto bukti bayar dulu.'; return; }
   tb.disabled = true; info.textContent = 'Mengirim bukti…';
   try {
-    const r = DEMO ? { ok: true } : await rpc('kirim_bukti', { p_nomor: BAYAR.nomor, p_whatsapp: BAYAR.wa, p_metode: BAYAR.metode, p_gambar: fm._foto });
+    const r = DEMO ? { ok: true, sementara_sampai: BAYAR.jenis === 'PERPANJANG' ? new Date(Date.now() + 3 * 864e5 + 7 * 36e5).toISOString().slice(0, 10) : null } : await rpc('kirim_bukti', { p_nomor: BAYAR.nomor, p_whatsapp: BAYAR.wa, p_metode: BAYAR.metode, p_gambar: fm._foto });
     if (!r || !r.ok) throw new Error((r && r.pesan) || 'Bukti belum terkirim.');
-    fm.innerHTML = '<div class="b-bukti-ok">✓ Bukti bayar diterima. Kami cek mutasinya, lalu kode aktivasi dikirim ke email Anda.</div>';
+    // V1.7.48: perpanjangan bukan pembelian baru: tidak ada kode aktivasi. Bisa ada perpanjangan sementara selama dicek.
+    const tglId = (d) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+    const lanjut = BAYAR.jenis === 'BELI' ? 'lalu kode aktivasi dikirim ke email Anda.' : BAYAR.jenis === 'UPGRADE' ? 'lalu paket aplikasi Anda naik ke Premium.' : 'lalu masa aktif aplikasi Anda diperpanjang.';
+    fm.innerHTML = `<div class="b-bukti-ok">✓ Bukti bayar diterima. Kami cek mutasinya, ${lanjut}${r.sementara_sampai ? `<br><b>Sambil menunggu, masa aktif diperpanjang sementara sampai ${esc(tglId(r.sementara_sampai))}.</b> Aplikasi tetap bisa dipakai seperti biasa.` : ''}</div>`;
     const sp = bacaLokal(K_PSN); if (sp) simpanLokal(K_PSN, { ...sp, bukti: true });
   } catch (er) { info.textContent = er.message + ' Coba lagi atau kirim lewat WhatsApp.'; tb.disabled = false; }
 });
@@ -247,8 +250,8 @@ document.addEventListener('click', async (e) => {
 // V1.7.38: tagihan dari Portal (upgrade, perpanjangan) dibuka dari link WA: beli.html?bayar=<nomor>&wa=<nomor WA>.
 async function bukaTagihan(nomor, wa) {
   try {
-    const r = DEMO ? { nomor, klinik: 'Klinik Contoh', email: 'contoh@gmail.com', paket: 'KGK Pro Dental Premium tahunan', jenis: 'UPGRADE', harga_rp: 2490000, harga_normal_rp: 2990000, diskon_rp: 500000, voucher: 'UPGRADE' } : await rpc('lihat_tagihan', { p_nomor: nomor, p_whatsapp: wa });
-    gambarSukses({ nomor: r.nomor, paket: r.paket, harga_rp: r.harga_rp, diskon_rp: r.diskon_rp, voucher: r.voucher === 'UPGRADE' ? 'upgrade' : r.voucher }, { klinik: r.klinik, wa, email: r.email }, true);
+    const r = DEMO ? { nomor, klinik: 'Klinik Contoh', email: 'contoh@gmail.com', paket: 'KGK Pro Dental Premium tahunan', ...(new URLSearchParams(location.search).has('perpanjang') ? { jenis: 'PERPANJANG', paket: 'KGK Pro Dental Premium bulanan', harga_rp: 299000, harga_normal_rp: 299000, diskon_rp: 0, voucher: null } : { jenis: 'UPGRADE', harga_rp: 2490000, harga_normal_rp: 2990000, diskon_rp: 500000, voucher: 'UPGRADE' }) } : await rpc('lihat_tagihan', { p_nomor: nomor, p_whatsapp: wa });
+    gambarSukses({ nomor: r.nomor, jenis: r.jenis, paket: r.paket, harga_rp: r.harga_rp, diskon_rp: r.diskon_rp, voucher: r.voucher === 'UPGRADE' ? 'upgrade' : r.voucher }, { klinik: r.klinik, wa, email: r.email }, true);
     const k = $('.b-sukses-kepala'); if (k) k.outerHTML = `<span class="b-tagihan-kepala">Tagihan untuk ${esc(r.klinik)}</span><div class="b-sukses-kepala">${r.jenis === 'UPGRADE' ? 'Upgrade paket' : r.jenis === 'PERPANJANG' ? 'Perpanjangan langganan' : 'Tagihan pembelian'}</div>`;
     const nb = $('#bPesanIsi .b-bayar > .b-redup'); if (nb) nb.innerHTML = nb.innerHTML.replace('voucher upgrade hemat', 'potongan upgrade hemat');
     const ak = $('#bPesanIsi .b-redup.b-kecil:last-of-type'); if (ak && /tersimpan di perangkat/.test(ak.textContent)) ak.remove();
@@ -259,7 +262,7 @@ async function bukaTagihan(nomor, wa) {
 }
 function gambarSukses(r, f, lanjutan = false) {
   if (!lanjutan) { simpanLokal(K_PSN, { r, f, t: Date.now() }); simpanLokal(K_DRAF, null); }
-  BAYAR = { nomor: r.nomor, wa: f.wa, metode: null };
+  BAYAR = { nomor: r.nomor, wa: f.wa, metode: null, jenis: r.jenis || 'BELI' };
   const p = T.paket.find((x) => x.kode === f.paket) || {};
   const teks = `Halo, saya sudah memesan ${NAMA}.\nNo. pesanan: ${r.nomor}\nKlinik: ${f.klinik}\nPaket: ${r.paket || p.nama}\n${r.diskon_rp ? 'Voucher: ' + r.voucher + ' (-' + rp(r.diskon_rp) + ')\n' : ''}Total: ${rp(r.harga_rp)}\nBukti pembayaran saya lampirkan.`;
   const nominal = String(r.harga_rp), salinNom = `<button class="b-salin" type="button" data-salin="${esc(nominal)}">Salin nominal</button>`;
