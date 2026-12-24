@@ -109,8 +109,9 @@ export function bagianGaleri(T) {
     <div class="s-galeri muncul" data-s-galeri><div class="s-galeri-jalur">${L.map((x, i) => `<figure class="s-slide"><img src="${esc(x.url)}" alt="${esc(x.teks || 'Tampilan aplikasi ' + (i + 1))}" loading="lazy">${x.teks ? `<figcaption>${esc(x.teks)}</figcaption>` : ''}</figure>`).join('')}</div>
     ${L.length > 1 ? `<button type="button" class="s-geser kiri" data-s-geser="-1" aria-label="Sebelumnya">‹</button><button type="button" class="s-geser kanan" data-s-geser="1" aria-label="Berikutnya">›</button><div class="s-titik">${L.map((_, i) => `<button type="button" data-s-titik="${i}" aria-label="Gambar ${i + 1}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}</div></section>`;
 }
-export function pasangGaleri() {
-  const g = document.querySelector('[data-s-galeri]'); if (!g) return;
+export function pasangGaleri() { document.querySelectorAll('[data-s-galeri]').forEach(pasangSatuGaleri); }
+function pasangSatuGaleri(g) {
+  if (g.dataset.siap) return; g.dataset.siap = '1';
   const jalur = g.querySelector('.s-galeri-jalur'), titik = [...g.querySelectorAll('[data-s-titik]')], n = jalur.children.length;
   let i = 0, t = 0;
   const ke = (x) => { i = (x + n) % n; jalur.scrollTo({ left: jalur.children[i].offsetLeft - jalur.offsetLeft, behavior: 'smooth' }); titik.forEach((b, k) => b.classList.toggle('on', k === i)); };
@@ -124,4 +125,20 @@ export function pasangGaleri() {
 export function daftarFaq(T, bawaan) {
   const L = (((T && T.situs) || {}).faq || []).filter((x) => x && x.tanya && x.jawab);
   return L.length ? L.map((x) => [esc(x.tanya), esc(x.jawab).replace(/\n/g, '<br>')]) : bawaan;
+}
+
+// V1.7.37: galeri screenshot & tabel perbandingan paket per produk (Portal › Produk › Ubah produk).
+export function galeriProduk(p) {
+  const L = (((p && p.ekstra) || {}).galeri || []).filter((x) => gambarOk(x.url));
+  if (!L.length) return '';
+  return `<section class="b-bagian" id="galeri-produk"><span class="b-label muncul">TAMPILAN</span><h2 class="muncul">Lihat aplikasinya</h2>
+    <div class="s-galeri muncul" data-s-galeri><div class="s-galeri-jalur">${L.map((x, i) => `<figure class="s-slide"><img src="${esc(x.url)}" alt="${esc(x.judul || 'Tampilan ' + p.nama + ' ' + (i + 1))}" loading="lazy">${x.judul ? `<figcaption>${esc(x.judul)}</figcaption>` : ''}</figure>`).join('')}</div>
+    ${L.length > 1 ? `<button type="button" class="s-geser kiri" data-s-geser="-1" aria-label="Sebelumnya">‹</button><button type="button" class="s-geser kanan" data-s-geser="1" aria-label="Berikutnya">›</button><div class="s-titik">${L.map((_, i) => `<button type="button" data-s-titik="${i}" class="${i ? '' : 'on'}" aria-label="Gambar ${i + 1}"></button>`).join('')}</div>` : ''}</div></section>`;
+}
+export function tabelBanding(p, paket) {
+  const R = (((p && p.ekstra) || {}).banding || []).filter((r) => r && r.fitur), K = (paket || []).filter((x) => R.some((r) => (r.nilai || {})[x.kode]));
+  if (!R.length || !K.length) return '';
+  const sel = (v) => v === 'ya' ? '<span class="s-bd-ya" aria-label="Ada">✓</span>' : v === 'tidak' ? '<span class="s-bd-tidak" aria-label="Tidak ada">—</span>' : v ? `<span class="s-bd-teks">${esc(v)}</span>` : '<span class="s-bd-tidak" aria-label="Tidak ada">—</span>';
+  return `<div class="s-banding muncul"><h3>Bandingkan paket</h3><div class="s-banding-gulir"><table><thead><tr><th scope="col">Fitur</th>${K.map((x) => `<th scope="col">${esc(x.nama)}</th>`).join('')}</tr></thead>
+    <tbody>${R.map((r) => `<tr><th scope="row">${esc(r.fitur)}</th>${K.map((x) => `<td>${sel((r.nilai || {})[x.kode])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }

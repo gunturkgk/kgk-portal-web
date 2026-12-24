@@ -2,7 +2,7 @@
 // Rekening, WhatsApp, harga dan status buka/tutup diatur di Portal Bisnis > Pengaturan > Toko & Pembayaran.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
 import { PROVINSI, KOTA } from './kota-id.js?v=1.7.6';
-import { pasangSitus } from './situs.js?v=1.7.33';
+import { pasangSitus, galeriProduk, tabelBanding, pasangGaleri } from './situs.js?v=1.7.37';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const $ = (s) => document.querySelector(s);
@@ -11,7 +11,7 @@ const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const TEMA = { biru: ['#17345c', '#3284e8'], laut: ['#0b4a5e', '#14a3b8'], hijau: ['#0f4d3c', '#22a37a'], ungu: ['#3b2463', '#8b5cf6'], marun: ['#5c1a2b', '#e0566f'], cokelat: ['#4a3222', '#d08a3c'], grafit: ['#1f2937', '#3b82f6'] };
 const warnaOk = (w) => /^#[0-9a-f]{6}$/i.test(w || '');
 
-const DEMO_TOKO = { nama_portal: 'KGK', produk: [{ kode: 'kgk-basic' }, { kode: 'contoh-bidan' }], buka: true, ada_voucher: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', ewallet: { dana: '081200000000', gopay: '081200000000', atas_nama: 'Contoh Nama' }, qris: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z" fill="#000"/><path d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z" fill="#fff"/><path d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 2h1v3h-1zM9 9h3v1H9zM13 10h2v2h-2zM10 13h4v1h-4zM16 14h3v3h-3zM12 17h2v2h-2z" fill="#000"/><text x="10.5" y="11.5" font-size="2" text-anchor="middle" fill="#c00">CONTOH</text></svg>'), paket: [
+const DEMO_TOKO = { nama_portal: 'KGK', produk: [{ kode: 'kgk-basic', nama: 'KGK Pro Dental', ekstra: { galeri: [{ url: './gambar/app-rekam-medis.webp', judul: 'Rekam medis & odontogram' }, { url: './gambar/app-antrean.webp', judul: 'Antrean pasien' }], banding: [{ fitur: 'Rekam medis & odontogram', nilai: { LITE: 'ya', PREMIUM_BULANAN: 'ya', PREMIUM_TAHUNAN: 'ya' } }, { fitur: 'Pengingat WhatsApp', nilai: { LITE: 'tidak', PREMIUM_BULANAN: 'ya', PREMIUM_TAHUNAN: 'ya' } }, { fitur: 'Akun staf', nilai: { LITE: '2 akun', PREMIUM_BULANAN: 'Tanpa batas', PREMIUM_TAHUNAN: 'Tanpa batas' } }] } }, { kode: 'contoh-bidan' }], buka: true, ada_voucher: true, whatsapp: '6281200000000', bank: 'Bank Dummy', rekening: '000 111 2222', atas_nama: 'Contoh Pemilik Rekening', catatan: 'Kode aktivasi dikirim lewat WhatsApp setelah transfer dicek.', ewallet: { dana: '081200000000', gopay: '081200000000', atas_nama: 'Contoh Nama' }, qris: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><path d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z" fill="#000"/><path d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z" fill="#fff"/><path d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 2h1v3h-1zM9 9h3v1H9zM13 10h2v2h-2zM10 13h4v1h-4zM16 14h3v3h-3zM12 17h2v2h-2z" fill="#000"/><text x="10.5" y="11.5" font-size="2" text-anchor="middle" fill="#c00">CONTOH</text></svg>'), paket: [
   { kode: 'LITE', nama: 'KGK Pro Dental Lite (sekali bayar)', harga_rp: 1250000, bulan: null, keterangan: 'Sekali bayar untuk praktik kecil. RME, odontogram, resep, kasir, laporan dan stok dasar.' },
   { kode: 'PREMIUM_BULANAN', nama: 'KGK Pro Dental Premium bulanan', harga_rp: 299000, bulan: 1, keterangan: 'Langganan bulanan. Semua modul yang sudah dirilis.' },
   { kode: 'PREMIUM_TAHUNAN', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, harga_coret: 3588000, label_promo: 'Hemat 2 bulan', bulan: 12, keterangan: 'Langganan tahunan, lebih hemat. Semua modul yang sudah dirilis.' }] };
@@ -254,7 +254,11 @@ document.addEventListener('submit', async (e) => {
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   // Halaman ini khusus KGK Pro Dental; paket produk lain tampil di produk.html.
   T.paket = (T.paket || []).filter((x) => !x.produk || x.produk === 'kgk-basic');
-  terapkanTema(); pasangSitus(T, { demo: DEMO }); gambarPaket(); gambarForm(); gambarRingkas(); pulihkanDraf(); tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+  terapkanTema(); pasangSitus(T, { demo: DEMO }); gambarPaket();
+  // V1.7.37: tabel perbandingan & galeri dari Portal › Produk.
+  const pr = (T.produk || []).find((x) => x.kode === 'kgk-basic');
+  if (pr && T.buka) { const bd = tabelBanding(pr, T.paket); if (bd) $('#bPaket').insertAdjacentHTML('afterend', bd); }
+  if (pr) { const gl = galeriProduk(pr); if (gl) { $('#paket').insertAdjacentHTML('beforebegin', gl); pasangGaleri(); } } gambarForm(); gambarRingkas(); pulihkanDraf(); tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
 })();
 
 // Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).
