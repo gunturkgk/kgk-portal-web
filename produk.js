@@ -3,6 +3,7 @@
 //  produk.html?p=<kode>   -> halaman produk (bila produk tidak punya halaman khusus seperti beli.html)
 // Produk "Segera hadir" menampilkan form "Kabari saya" (daftar_minat). Harga hanya tampil saat toko dibuka & produk Dijual.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
+import { pasangSitus, bagianTestimoni, bagianGaleri, pasangGaleri, daftarFaq } from './situs.js?v=1.7.33';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo'), KODE = Q.get('p');
 const $ = (s) => document.querySelector(s);
@@ -23,7 +24,10 @@ const SVG = {
 const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n] || SVG.aplikasi}</svg>`;
 
 // Mode ?demo: data contoh saja, tidak menyentuh database.
-const DEMO_TOKO = { profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh', tiktok: 'contoh', facebook: 'contoh', youtube: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
+const DEMO_TOKO = { situs: { banner: { teks: 'Contoh banner promo: hemat 30% paket tahunan', tombol: 'Lihat paket', link: 'beli.html?demo', warna: 'merah', sampai: new Date(Date.now() + 3 * 864e5).toISOString(), hitung: true },
+    jam_cs: { hari: [{ buka: false, dari: '08:00', sampai: '17:00' }, ...Array.from({ length: 5 }, () => ({ buka: true, dari: '08:00', sampai: '17:00' })), { buka: true, dari: '08:00', sampai: '14:00' }], catatan: '' },
+    testimoni: [{ nama: 'drg. Contoh Satu', peran: 'Klinik Gigi Contoh, Pontianak', bintang: 5, isi: 'Contoh testimoni. Diatur dari Portal Bisnis › Website & Toko › Testimoni.' }, { nama: 'Contoh Dua', peran: 'Terapis gigi', bintang: 4, isi: 'Contoh testimoni kedua dengan rating empat bintang.' }],
+    galeri: [{ url: './gambar/app-beranda.webp', teks: 'Beranda' }, { url: './gambar/app-rekam-medis.webp', teks: 'Rekam medis' }, { url: './gambar/app-antrean.webp', teks: 'Antrean' }], faq: [] }, profil: { pengelola: 'Nama Pengelola Contoh', peran: 'Contoh: tenaga kesehatan & pengembang aplikasi', teks: 'Contoh cerita singkat. Teks ini diatur dari Portal Bisnis › Website & Toko › Profil usaha.', kota: 'Kota Contoh', sejak: '2024', email: 'halo@contoh.id', instagram: 'contoh', tiktok: 'contoh', facebook: 'contoh', youtube: 'contoh' }, nama_website: 'Nama Website Contoh', slogan_website: 'Contoh slogan: aplikasi praktik kesehatan yang datanya tetap milik Anda.', buka: true, whatsapp: '6281200000000', paket: [
   { kode: 'LITE', produk: 'kgk-basic', nama: 'KGK Pro Dental Lite (sekali bayar)', harga_rp: 1250000, bulan: null },
   { kode: 'PREMIUM_TAHUNAN', produk: 'kgk-basic', nama: 'KGK Pro Dental Premium tahunan', harga_rp: 2990000, bulan: 12 }],
   produk: [
@@ -178,15 +182,17 @@ function halKatalog() {
         ['perisai', 'Bantuan dengan izin', 'Bantuan jarak jauh hanya setelah Pemilik praktik menyalakan izinnya.'],
       ].map(([i, b, t]) => `<div class="b-kartu muncul"><span class="b-ik">${ik2(i)}</span><b>${b}</b><p class="b-redup">${t}</p></div>`).join('')}</div></section>
 
+    ${bagianGaleri(T)}
+    ${bagianTestimoni(T)}
     ${profil()}
     <section class="b-bagian" id="tanya"><span class="b-label muncul">PERTANYAAN</span><h2 class="muncul">Yang sering ditanyakan</h2>
-      <div class="b-faq">${[
+      <div class="b-faq">${daftarFaq(T, [
         ['Di mana data pasien disimpan?', 'Di Google Sheets dan Google Drive milik akun Google praktik Anda. Kami tidak menyimpan data pasien di server kami.'],
         ['Apakah perlu internet?', 'Ya. Aplikasi berjalan di Google, jadi perangkat perlu tersambung ke internet saat dipakai.'],
         ['Bisa dipakai di HP?', 'Bisa. Aplikasi dibuka lewat browser dan tampilannya menyesuaikan HP, tablet maupun PC.'],
         ['Bagaimana cara bayar?', 'Lewat transfer bank, QRIS atau e-wallet sesuai yang tersedia di halaman bayar. Setelah pembayaran dicek, kode aktivasi dikirim ke email Anda.'],
         ['Kalau kesulitan memasang?', 'Hubungi kami lewat WhatsApp. Kami pandu langkah demi langkah sampai aplikasi bisa dipakai.'],
-      ].map(([q, a]) => `<details class="muncul"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
+      ]).map(([q, a]) => `<details class="muncul"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
 
     ${T.whatsapp ? `<section class="b-bagian"><div class="k-ajak muncul"><div><h2>Belum yakin aplikasi mana yang cocok?</h2><p>Ceritakan praktik Anda, kami bantu pilihkan. Gratis konsultasi lewat WhatsApp.</p></div><a class="b-btn b-btn-putih" target="_blank" rel="noopener" href="${wa('Halo, saya ingin konsultasi aplikasi untuk praktik saya.')}"><span class="b-ik">${ik2('wa')}</span>Chat WhatsApp</a></div></section>` : ''}`;
 }
@@ -232,6 +238,7 @@ document.addEventListener('submit', async (e) => {
   if (KODE && !p) { $('#kIsi').innerHTML = `<div class="b-bagian"><div class="b-kotak b-tutup"><p class="b-redup">Produk tidak ditemukan.</p><a class="b-btn b-btn-utama" href="produk.html${DEMO ? '?demo' : ''}">Lihat semua produk</a></div></div>`; return; }
   if (p) halDetail(p); else halKatalog();
   pasangNavKaki();
+  pasangSitus(T, { demo: DEMO, seo: !KODE }); pasangGaleri();
   const el = document.querySelectorAll('.muncul');
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.forEach((x) => x.classList.add('tampak')); return; }
   const io = new IntersectionObserver((xs) => xs.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('tampak'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });

@@ -2,6 +2,7 @@
 // Rekening, WhatsApp, harga dan status buka/tutup diatur di Portal Bisnis > Pengaturan > Toko & Pembayaran.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
 import { PROVINSI, KOTA } from './kota-id.js?v=1.7.6';
+import { pasangSitus } from './situs.js?v=1.7.33';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const $ = (s) => document.querySelector(s);
@@ -253,7 +254,7 @@ document.addEventListener('submit', async (e) => {
   if (!T) { T = { buka: false, paket: [] }; $('#bPaket').innerHTML = '<p class="b-galat">Data toko belum bisa dimuat. Muat ulang halaman.</p>'; $('#bPesanIsi').innerHTML = ''; return; }
   // Halaman ini khusus KGK Pro Dental; paket produk lain tampil di produk.html.
   T.paket = (T.paket || []).filter((x) => !x.produk || x.produk === 'kgk-basic');
-  terapkanTema(); gambarPaket(); gambarForm(); gambarRingkas(); pulihkanDraf(); tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
+  terapkanTema(); pasangSitus(T, { demo: DEMO }); gambarPaket(); gambarForm(); gambarRingkas(); pulihkanDraf(); tawarkanLanjutan(); document.querySelectorAll('#bPaket .b-kartu-paket').forEach((e) => e.classList.add('muncul', 'tampak'));
 })();
 
 // Etalase layar: tab + ganti otomatis tiap 4,5 detik (berhenti saat disentuh).

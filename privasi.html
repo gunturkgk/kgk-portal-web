@@ -73,6 +73,11 @@ code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
   <h2>5. Demo</h2>
   <p>Demo di <a href="demo/">kgkproduction.my.id/demo</a> memakai data klinik fiktif yang dibuat dan disimpan di browser pengunjung. Isian di demo tidak dikirim ke server kami.</p>
 
+  <div id="pemantauSitus" hidden>
+  <h2>5a. Pemantau pengunjung website</h2>
+  <p>Website ini memakai <span id="pemantauNama"></span> untuk menghitung jumlah pengunjung dan halaman yang dibuka. Alat ini memakai cookie dan bisa mengirim data teknis (alamat IP yang disamarkan, jenis perangkat, halaman yang dibuka) ke penyedianya. Tidak ada data pasien yang ikut dikirim. Anda bisa menolak cookie lewat pengaturan browser.</p>
+  </div>
+
   <h2>6. Hak Anda</h2>
   <p>Anda bisa meminta salinan, perbaikan, atau penghapusan data Anda di Portal KGK. Anda juga bisa mencabut izin Halaman Pemasangan kapan saja di <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. Aplikasi yang sudah terpasang tetap milik dan tetap berada di akun Anda.</p>
 
@@ -95,5 +100,11 @@ code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
 </section>
 <p class="kaki">© KGK Production · <a href="./">kgkproduction.my.id</a></p>
 </main>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1.4.4';
+fetch(`${SUPABASE_URL}/rest/v1/rpc/toko_publik`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+  .then((r) => r.json()).then((T) => { const a = (T && T.situs && T.situs.analitik) || {}, n = [a.ga && 'Google Analytics', a.pixel && 'Meta Pixel'].filter(Boolean);
+    if (n.length) { document.getElementById('pemantauNama').textContent = n.join(' dan '); document.getElementById('pemantauSitus').hidden = false; } }).catch(() => {});
+</script>
 </body>
 </html>
