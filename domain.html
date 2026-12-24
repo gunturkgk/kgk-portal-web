@@ -8,86 +8,120 @@
 <title>Alamat aplikasi & domain sendiri · KGK Production</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./beli.css?v=1.7.19">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:400 15.5px/1.7 'Plus Jakarta Sans',system-ui,sans-serif;color:#1f2937;background:#f3f6fa}
-a{color:#1d4ed8}
-.atas{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#17345c;color:#fff}
-.atas a{color:#fff;text-decoration:none;font-weight:700}
-.atas small{display:block;font-weight:500;opacity:.8;font-size:12px}
-.atas .spasi{flex:1}
-.atas .tab{font-size:13.5px;padding:6px 12px;border:1px solid #ffffff55;border-radius:9px}
-main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
-.kartu{scroll-margin-top:80px;background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:26px 28px;margin-bottom:20px;box-shadow:0 2px 10px #0f223a0d}
-h1{font-size:26px;line-height:1.25;margin:0 0 6px;color:#17345c}
-h2{font-size:19px;margin:26px 0 8px;color:#17345c}
-h2:first-of-type{margin-top:6px}
-.tgl{color:#5b6b7c;font-size:13.5px;margin:0 0 18px}
-.ringkas{background:#eef4fb;border:1px solid #c7d7ec;border-radius:12px;padding:12px 16px;margin:0 0 6px}
-ul{padding-left:20px}li{margin:4px 0}
-code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
-.kaki{text-align:center;color:#5b6b7c;font-size:13px}
-@media(max-width:560px){.kartu{padding:20px 18px}h1{font-size:22px}.atas .tab{display:none}}
-
-.langkah{counter-reset:l;list-style:none;padding:0;margin:14px 0}
-.langkah>li{counter-increment:l;position:relative;padding:0 0 18px 46px;margin:0}
-.langkah>li::before{content:counter(l);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#17345c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
-.langkah>li b.j{display:block;color:#17345c;font-size:16px}
+/* V1.7.30: panduan alamat pendek & domain dengan identitas website KGK Production. */
+body{background:var(--bg)}
+.d-ik{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.d-kembali{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:14px;padding:8px 12px 8px 8px;border-radius:10px;background:#ffffff1a;margin-right:4px}
+.d-kembali:hover{background:#ffffff2e}
+.d-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 70%,var(--accent)));color:#fff;padding:clamp(36px,7vw,72px) clamp(16px,4vw,40px) clamp(64px,9vw,96px)}
+.d-hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:60px solid #ffffff10}
+.d-hero-isi{position:relative;max-width:980px;margin:0 auto}
+.d-label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#ffffff1f;border:1px solid #ffffff33;padding:5px 11px;border-radius:99px}
+.d-hero h1{font-size:clamp(26px,4.4vw,42px);line-height:1.15;margin:14px 0 10px;max-width:760px}
+.d-hero p{font-size:clamp(15px,1.8vw,17.5px);opacity:.9;max-width:680px;margin:0 0 22px}
+.d-hero-aksi{display:flex;flex-wrap:wrap;gap:10px}
+.d-isi{max-width:980px;margin:-48px auto 0;padding:0 clamp(14px,4vw,40px) 40px;position:relative}
+.d-kartu{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:clamp(20px,3.5vw,34px);margin-bottom:22px;box-shadow:0 8px 30px #0f223a12;scroll-margin-top:80px}
+.d-kepala{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.d-kepala .d-bulat{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--brand);flex:none}
+.d-kepala h2{margin:0;font-size:clamp(20px,2.6vw,25px);color:var(--brand);line-height:1.25}
+.d-kepala p{margin:4px 0 0;color:var(--redup);font-size:14px}
+.d-ringkas{background:color-mix(in srgb,var(--accent) 8%,#fff);border:1px solid color-mix(in srgb,var(--accent) 25%,#fff);border-radius:14px;padding:14px 16px;margin:6px 0 18px;line-height:1.65}
+.d-kartu h3{font-size:17px;color:var(--brand);margin:24px 0 10px}
+.langkah{counter-reset:l;list-style:none;padding:0;margin:6px 0;display:grid;gap:12px}
+.langkah>li{counter-increment:l;position:relative;padding:14px 16px 14px 62px;border:1px solid var(--garis);border-radius:14px;background:#fbfcfe;line-height:1.6}
+.langkah>li::before{content:counter(l);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.langkah>li b.j{display:block;color:var(--brand);font-size:15.5px;margin-bottom:2px}
 .ilustrasi{margin:12px 0 4px;border:1px solid #c7d7ec;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 16px #0f223a12;max-width:560px}
 .ilustrasi .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#eef2f7;border-bottom:1px solid #dbe3ee;font-size:12.5px;color:#5b6b7c}
 .ilustrasi .bar i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:inline-block}
 .ilustrasi .isi{padding:16px}
 .ilustrasi label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin:10px 0 4px}
 .ilustrasi .kolom{border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:14px;background:#fff;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
-.ilustrasi .kolom.sorot{border-color:#1d4ed8;background:#eff6ff}
+.ilustrasi .kolom.sorot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
 .ilustrasi .pilih{display:flex;gap:8px;flex-wrap:wrap}
 .ilustrasi .pilih span{border:1.5px solid #cbd5e1;border-radius:9px;padding:6px 10px;font-size:13px}
 .ilustrasi .pilih span.ya{border-color:#15803d;background:#f0fdf4;color:#15803d;font-weight:700}
 .ilustrasi .pilih span.tidak{color:#94a3b8;text-decoration:line-through}
-.ilustrasi .simpan{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13.5px}
-.catatan{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 16px;margin:12px 0}
-.ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;margin:12px 0}
-details{border:1px solid #dbe3ee;border-radius:12px;padding:10px 14px;margin:8px 0;background:#fbfcfe}
-summary{cursor:pointer;font-weight:700;color:#17345c}
-.alur{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:13.5px}
-.alur span{background:#eef4fb;border:1px solid #c7d7ec;border-radius:10px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace}
-.alur em{font-style:normal;color:#5b6b7c}
+.ilustrasi .simpan{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+.d-info{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.6}
+.d-info.oranye{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
+.d-info.hijau{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.d-info.merah{background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d}
+.d-info .d-ik{margin-top:2px}
+.alur{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:13.5px}
+.alur span{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:8px 12px;font-family:ui-monospace,Consolas,monospace;box-shadow:0 2px 8px #0f223a0d}
+.alur span.ujung{background:var(--brand);color:#fff;border-color:var(--brand);font-family:inherit;font-weight:700}
+.alur em{font-style:normal;color:var(--redup);font-weight:700}
+code{background:#eef2f7;border-radius:6px;padding:1px 6px;font-size:13px}
+.d-tab{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 0 10px}
+.d-tab::-webkit-scrollbar{display:none}
+.d-tab button{flex:none;font:inherit;font-weight:700;font-size:13.5px;padding:9px 14px;border-radius:10px;border:1px solid var(--garis);background:#fff;color:var(--teks);cursor:pointer}
+.d-tab button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.d-panel{border:1px solid var(--garis);border-radius:14px;padding:14px 16px;background:#fbfcfe;line-height:1.65}
+.d-panel p{margin:0}
+.d-tanya details{border:1px solid var(--garis);border-radius:12px;padding:12px 16px;margin:8px 0;background:#fff}
+.d-tanya summary{cursor:pointer;font-weight:700;color:var(--brand)}
+.d-tanya details p{margin:8px 0 2px;line-height:1.65}
+.d-ajak{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 75%,var(--accent)));color:#fff;border-radius:18px;padding:clamp(20px,3.5vw,30px)}
+.d-ajak h2{margin:0 0 4px;font-size:clamp(19px,2.4vw,23px)}
+.d-ajak p{margin:0;opacity:.88}
+.b-kaki a{color:inherit}
+@media(max-width:640px){.b-nav{display:none}.b-atas>[data-wa]{display:none}.d-kembali span{display:none}.d-kembali{padding:8px}.langkah>li{padding:56px 14px 14px}.langkah>li::before{top:14px}}
 </style>
 </head>
 <body>
-<header class="atas">
-  <a href="./">KGK Production<small>Alamat aplikasi & domain sendiri</small></a>
+<header class="b-atas">
+  <a class="d-kembali" id="dKembali" href="produk.html" aria-label="Kembali"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Kembali</span></a>
+  <a class="b-logo" id="bLogo" href="produk.html" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></a>
+  <a class="b-nama" id="bNama" href="produk.html">KGK Production</a>
+  <nav class="b-nav" aria-label="Bagian"><a href="#pendek">Alamat pendek</a><a href="#domain">Domain sendiri</a><a href="#tanya">Tanya jawab</a></nav>
   <span class="spasi"></span>
-  <a class="tab" href="#pendek">Alamat pendek</a><a class="tab" href="#domain">Domain sendiri</a>
+  <a class="b-btn b-btn-garis" data-wa href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
 </header>
-<main>
-<section class="kartu" id="pendek">
-  <h1>Alamat pendek untuk aplikasi klinik</h1>
-  <p class="tgl">Untuk Pemilik klinik pengguna KGK Pro</p>
-  <p class="ringkas"><b>Ringkasnya:</b> alamat asli aplikasi Anda panjang (script.google.com/macros/s/…/exec). Supaya mudah diketik staf dan pasien, setiap klinik bisa memakai alamat pendek gratis dari KGK, misalnya <b>kgkproduction.my.id/klinik-sehat</b>.</p>
-  <h2>Cara membuat alamat pendek</h2>
+
+<section class="d-hero">
+  <div class="d-hero-isi">
+    <span class="d-label"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Panduan Pemilik klinik</span>
+    <h1>Alamat aplikasi yang mudah diingat</h1>
+    <p>Pakai alamat pendek gratis dari KGK seperti <b>kgkproduction.my.id/klinik-sehat</b>, atau arahkan domain milik klinik Anda sendiri ke aplikasi KGK Pro.</p>
+    <div class="d-hero-aksi">
+      <a class="b-btn b-btn-putih" href="#pendek">Buat alamat pendek</a>
+      <a class="b-btn b-btn-kaca" href="#domain">Pakai domain sendiri</a>
+    </div>
+  </div>
+</section>
+
+<main class="d-isi">
+<section class="d-kartu" id="pendek">
+  <div class="d-kepala"><span class="d-bulat"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+    <div><h2>Alamat pendek untuk aplikasi klinik</h2><p>Gratis untuk setiap klinik pengguna KGK Pro</p></div></div>
+  <p class="d-ringkas"><b>Ringkasnya:</b> alamat asli aplikasi Anda panjang (script.google.com/macros/s/…/exec). Supaya mudah diketik staf dan pasien, setiap klinik bisa memakai alamat pendek gratis dari KGK, misalnya <b>kgkproduction.my.id/klinik-sehat</b>.</p>
+  <h3>Cara membuat alamat pendek</h3>
   <ol class="langkah">
     <li><b class="j">Buka aplikasi sebagai Pemilik</b>Masuk ke aplikasi KGK Pro dengan akun Pemilik klinik.</li>
-    <li><b class="j">Buka Pengaturan › Lisensi & Bantuan KGK</b>Aplikasi harus sudah diaktivasi dengan kode aktivasi dari KGK.</li>
+    <li><b class="j">Buka menu akun › Lisensi & Bantuan KGK</b>Aplikasi harus sudah diaktivasi dengan kode aktivasi dari KGK.</li>
     <li><b class="j">Isi kolom Alamat pendek, lalu tekan Simpan</b>Gunakan huruf kecil, angka dan tanda minus, 3–40 huruf. Contoh: <code>klinik-sehat</code>, <code>drg-ani-ketapang</code>.
       <div class="ilustrasi" aria-hidden="true"><div class="bar"><i></i><i></i><i></i>&nbsp;Lisensi & Bantuan KGK</div><div class="isi">
         <label>Alamat aplikasi (asli)</label><div class="kolom">https://script.google.com/macros/s/AKfy…/exec</div>
         <label>Alamat pendek</label><div class="kolom sorot">kgkproduction.my.id/ <b>klinik-sehat</b></div>
-        <span class="simpan">Simpan</span></div></div></li>
-    <li><b class="j">Bagikan alamatnya</b>Tekan <b>Salin</b> lalu kirim ke staf. Alamat ini tetap sama walau aplikasi diperbarui.</li>
+        <span class="simpan">Simpan alamat</span></div></div></li>
+    <li><b class="j">Bagikan alamatnya</b>Tekan <b>Salin</b> lalu kirim ke staf dan pasien. Alamat ini tetap sama walau aplikasi diperbarui.</li>
   </ol>
-  <p class="catatan">Setelah alamat pendek dibuka, alamat di browser akan berubah menjadi <b>script.google.com/…</b>. Ini aturan Google dan normal: aplikasi tetap aplikasi Anda, dan login tetap aman.</p>
-  <p>Tidak bisa mengisi sendiri? Hubungi Tim KGK lewat WhatsApp; kami bisa membuatkannya dari Portal.</p>
+  <div class="d-info oranye"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div>Setelah alamat pendek dibuka, alamat di browser akan berubah menjadi <b>script.google.com/…</b>. Ini aturan Google dan normal: aplikasi tetap aplikasi Anda, dan login tetap aman.</div></div>
+  <p>Tidak bisa mengisi sendiri? Hubungi Tim KGK lewat WhatsApp. Kami bisa membuatkannya dari Portal.</p>
 </section>
 
-<section class="kartu" id="domain">
-  <h1>Memakai domain milik klinik sendiri</h1>
-  <p class="tgl">Misalnya <b>rme.kliniksehat.com</b> atau <b>kliniksehat.id</b></p>
-  <p>Google tidak mengizinkan aplikasi Apps Script dipasang langsung di domain lain. Caranya adalah <b>mengalihkan (redirect)</b> domain Anda ke alamat pendek KGK. Alurnya seperti ini:</p>
-  <div class="alur"><span>rme.kliniksehat.com</span><em>→ dialihkan ke →</em><span>kgkproduction.my.id/klinik-sehat</span><em>→</em><span>aplikasi Anda</span></div>
-  <p class="ok"><b>Kenapa diarahkan ke alamat pendek, bukan ke alamat asli?</b> Kalau suatu saat aplikasi dipasang ulang dan alamat aslinya berubah, cukup alamat pendek yang diperbarui. Pengaturan domain Anda tidak perlu diubah lagi.</p>
+<section class="d-kartu" id="domain">
+  <div class="d-kepala"><span class="d-bulat"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+    <div><h2>Memakai domain milik klinik sendiri</h2><p>Misalnya <b>rme.kliniksehat.com</b> atau <b>kliniksehat.id</b></p></div></div>
+  <p>Google tidak mengizinkan aplikasi Apps Script dipasang langsung di domain lain. Caranya adalah <b>mengalihkan (redirect)</b> domain Anda ke alamat pendek KGK:</p>
+  <div class="alur"><span>rme.kliniksehat.com</span><em>→</em><span>kgkproduction.my.id/klinik-sehat</span><em>→</em><span class="ujung">Aplikasi Anda</span></div>
+  <div class="d-info hijau"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Kenapa ke alamat pendek, bukan ke alamat asli?</b> Kalau suatu saat aplikasi dipasang ulang dan alamat aslinya berubah, cukup alamat pendek yang diperbarui. Pengaturan domain Anda tidak perlu diubah lagi.</div></div>
 
-  <h2>Langkah umum (semua penyedia domain)</h2>
+  <h3>Langkah umum (semua penyedia domain)</h3>
   <ol class="langkah">
     <li><b class="j">Buat alamat pendek dulu</b>Ikuti bagian <a href="#pendek">Alamat pendek</a> di atas, misalnya <code>kgkproduction.my.id/klinik-sehat</code>.</li>
     <li><b class="j">Masuk ke panel tempat Anda membeli domain</b>Biasanya disebut Client Area, Member Area, atau hPanel.</li>
@@ -97,21 +131,44 @@ summary{cursor:pointer;font-weight:700;color:#17345c}
         <label>Domain / subdomain</label><div class="kolom">rme.kliniksehat.com</div>
         <label>Alihkan ke (URL tujuan)</label><div class="kolom sorot">https://kgkproduction.my.id/klinik-sehat</div>
         <label>Jenis pengalihan</label><div class="pilih"><span class="ya">✓ Redirect 301 / 302</span><span class="tidak">Frame / Masking / Cloaking</span></div>
-        <span class="simpan">Simpan</span></div></div>
-      Pilih jenis <b>Redirect (301 atau 302)</b>. Jangan pilih <b>Frame, Masking, Stealth, atau Cloaking</b>: Google menolak aplikasi dibuka di dalam bingkai, sehingga halaman akan kosong.</li>
+        <span class="simpan">Simpan</span></div></div></li>
     <li><b class="j">Tunggu, lalu coba</b>Perubahan biasanya aktif dalam 5–60 menit, paling lama 24 jam. Buka domain Anda di browser; aplikasi harus terbuka.</li>
   </ol>
+  <div class="d-info merah"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Pilih Redirect (301 atau 302). Jangan pilih Frame, Masking, Stealth, atau Cloaking.</b> Aplikasi KGK Pro menolak dibuka di dalam bingkai demi keamanan data pasien, sehingga halaman akan kosong.</div></div>
 
-  <h2>Petunjuk per penyedia</h2>
-  <p class="tgl">Nama menu bisa sedikit berbeda karena tampilan penyedia sering diperbarui.</p>
-  <details><summary>IDwebhost</summary><p>Masuk Member Area › <b>Domains</b> › pilih domain › <b>Manage</b>. Cari <b>URL Forwarding</b> / <b>Domain Forwarding</b> (kadang di dalam DNS Management). Isi URL tujuan dan pilih Redirect. Kalau domain Anda memakai hosting cPanel di IDwebhost, Anda juga bisa memakai cara cPanel di bawah.</p></details>
-  <details><summary>Niagahoster / Hostinger (hPanel)</summary><p>Masuk hPanel › <b>Domain</b> › pilih domain › <b>Redirect</b> (atau <b>Pengalihan</b>). Isi URL tujuan, pilih 301 atau 302, lalu simpan. Hostinger juga punya panduan resmi "Cara Mengalihkan/Redirect Domain Tanpa Paket Hosting".</p></details>
-  <details><summary>Rumahweb</summary><p>Masuk Clientzone › <b>Domain</b> › pilih domain › <b>Kelola</b>. Cari menu <b>URL Forwarding</b> / <b>Domain Forwarding</b>, isi URL tujuan, dan pilih jenis Redirect (bukan Frame). Kalau menu itu tidak ada, minta bantuan CS Rumahweb untuk "redirect domain ke URL", atau pakai cara cPanel.</p></details>
-  <details><summary>Cloudflare (bila DNS domain Anda di Cloudflare)</summary><p>Tambahkan record DNS untuk subdomain (misalnya <code>rme</code>, tipe A ke <code>192.0.2.1</code>, Proxy <b>menyala/oranye</b>). Lalu buka <b>Rules › Redirect Rules › Create rule</b>: jika Hostname sama dengan <code>rme.kliniksehat.com</code>, alihkan (Static) ke <code>https://kgkproduction.my.id/klinik-sehat</code> dengan kode 302.</p></details>
-  <details><summary>Hosting dengan cPanel (penyedia mana pun)</summary><p>Masuk cPanel › <b>Domains › Redirects</b>. Type: <b>Temporary (302)</b>, pilih domain, isi "redirects to" dengan alamat pendek Anda, pilih <b>Redirect with or without www</b>, lalu <b>Add</b>.</p></details>
-  <p>Butuh bantuan? Kirim nama domain dan nama penyedianya ke Tim KGK lewat WhatsApp. Kami pandu langkah demi langkah. Jangan kirim kata sandi akun domain Anda.</p>
+  <h3>Petunjuk per penyedia</h3>
+  <div class="d-tab" role="tablist" aria-label="Penyedia domain">
+    <button type="button" role="tab" data-penyedia aria-selected="true" aria-controls="pIdw">IDwebhost</button>
+    <button type="button" role="tab" data-penyedia aria-selected="false" aria-controls="pHos">Niagahoster / Hostinger</button>
+    <button type="button" role="tab" data-penyedia aria-selected="false" aria-controls="pRw">Rumahweb</button>
+    <button type="button" role="tab" data-penyedia aria-selected="false" aria-controls="pCf">Cloudflare</button>
+    <button type="button" role="tab" data-penyedia aria-selected="false" aria-controls="pCp">cPanel</button>
+  </div>
+  <div class="d-panel" role="tabpanel" id="pIdw"><p>Masuk Member Area › <b>Domains</b> › pilih domain › <b>Manage</b>. Cari <b>URL Forwarding</b> / <b>Domain Forwarding</b> (kadang di dalam DNS Management). Isi URL tujuan dan pilih Redirect. Kalau domain Anda memakai hosting cPanel di IDwebhost, Anda juga bisa memakai cara cPanel.</p></div>
+  <div class="d-panel" role="tabpanel" id="pHos" hidden><p>Masuk hPanel › <b>Domain</b> › pilih domain › <b>Redirect</b> (atau <b>Pengalihan</b>). Isi URL tujuan, pilih 301 atau 302, lalu simpan. Hostinger juga punya panduan resmi "Cara Mengalihkan/Redirect Domain Tanpa Paket Hosting".</p></div>
+  <div class="d-panel" role="tabpanel" id="pRw" hidden><p>Masuk Clientzone › <b>Domain</b> › pilih domain › <b>Kelola</b>. Cari menu <b>URL Forwarding</b> / <b>Domain Forwarding</b>, isi URL tujuan, dan pilih jenis Redirect (bukan Frame). Kalau menu itu tidak ada, minta bantuan CS Rumahweb untuk "redirect domain ke URL", atau pakai cara cPanel.</p></div>
+  <div class="d-panel" role="tabpanel" id="pCf" hidden><p>Tambahkan record DNS untuk subdomain (misalnya <code>rme</code>, tipe A ke <code>192.0.2.1</code>, Proxy <b>menyala/oranye</b>). Lalu buka <b>Rules › Redirect Rules › Create rule</b>: jika Hostname sama dengan <code>rme.kliniksehat.com</code>, alihkan (Static) ke <code>https://kgkproduction.my.id/klinik-sehat</code> dengan kode 302.</p></div>
+  <div class="d-panel" role="tabpanel" id="pCp" hidden><p>Masuk cPanel › <b>Domains › Redirects</b>. Type: <b>Temporary (302)</b>, pilih domain, isi "redirects to" dengan alamat pendek Anda, pilih <b>Redirect with or without www</b>, lalu <b>Add</b>.</p></div>
+  <p class="b-redup" style="font-size:13px;margin-top:8px">Nama menu bisa sedikit berbeda karena tampilan penyedia sering diperbarui.</p>
 </section>
-<p class="kaki">© KGK Production · <a href="privasi.html">Kebijakan Privasi & Ketentuan</a></p>
+
+<section class="d-kartu d-tanya" id="tanya">
+  <div class="d-kepala"><span class="d-bulat"><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></span>
+    <div><h2>Tanya jawab</h2></div></div>
+  <details><summary>Kenapa alamat di browser berubah jadi script.google.com?</summary><p>Aplikasi KGK Pro berjalan di Google Drive milik klinik. Alamat pendek dan domain sendiri hanya pintu masuk yang mudah diingat; setelah dibuka, browser menampilkan alamat asli dari Google. Ini normal dan aman.</p></details>
+  <details><summary>Apakah alamat pendek berubah kalau aplikasi diperbarui?</summary><p>Tidak. Alamat pendek tetap sama. Bila alamat asli aplikasi berubah, Halaman Pemasangan KGK mencatat alamat barunya dan alamat pendek ikut menuju ke sana.</p></details>
+  <details><summary>Boleh ganti nama alamat pendek?</summary><p>Boleh, kapan saja, dari Lisensi & Bantuan KGK. Nama lama langsung tidak berlaku, jadi kabari staf dan perbarui pengalihan domain Anda bila memakainya.</p></details>
+  <details><summary>Domain saya sudah dialihkan, tapi halamannya kosong.</summary><p>Hampir pasti jenis pengalihannya Frame/Masking. Ganti ke Redirect 301 atau 302, tunggu beberapa menit, lalu coba lagi.</p></details>
+  <details><summary>Apakah Tim KGK perlu kata sandi domain saya?</summary><p>Tidak. Jangan pernah mengirim kata sandi akun domain. Cukup kirim nama domain dan nama penyedianya, kami pandu langkah demi langkah.</p></details>
+</section>
+
+<section class="d-ajak">
+  <div><h2>Butuh bantuan mengatur alamat?</h2><p>Kirim nama domain dan penyedianya ke Tim KGK. Kami bantu sampai jalan.</p></div>
+  <a class="b-btn b-btn-hijau" data-wa href="#" target="_blank" rel="noopener" hidden><svg class="d-ik" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>Chat WhatsApp Tim KGK</a>
+</section>
 </main>
+<a class="b-wa-melayang" data-wa href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp Tim KGK" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg></a>
+<footer class="b-kaki"><span id="bKaki">© KGK Production</span> · <a href="produk.html">Beranda</a> · <a href="privasi.html">Kebijakan Privasi &amp; Ketentuan</a></footer>
+<script type="module" src="./domain.js?v=1.7.30"></script>
 </body>
 </html>
